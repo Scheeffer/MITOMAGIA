@@ -89,7 +89,7 @@ Notação: − privado, + público. Getters simples omitidos.
 | CategoriaCriatura | Monstro, Lacaio | Só visual e balanceamento |
 | TipoEfeito | Dano, Cura, ComprarCarta, GanharDracmas, Buff, AumentarRenda, RoubarDracmas, ReduzirRenda | Qual efeito aplicar |
 | Gatilho | AoJogar, AoEntrarEmCampo, AoMorrer, EnquantoNaMesa | Quando o efeito dispara |
-| TipoAlvo | Escolhido, ProprioHeroi, HeroiInimigo, Nenhum | Quem recebe o efeito |
+| TipoAlvo | Escolhido, CriaturaEscolhida, CriaturaAliada, ProprioHeroi, HeroiInimigo, Nenhum | Quem recebe o efeito (CriaturaEscolhida e CriaturaAliada: desvio da Etapa 1, seção 7.1) |
 | ResultadoPartida | EmAndamento, Vitoria, Derrota | Estado final, visto pelo jogador |
 
 ## 5. Relacionamentos
@@ -149,6 +149,40 @@ No diagrama 7 do Astah, os membros citados nesta tabela aparecem como atributos:
 | DP09 | Efeitos de renda como ModificadorRenda dentro do Tesouro | Controle de duração espalhado pela Partida | O Tesouro concentra todas as regras de Dracmas (encapsulamento) |
 | DP10 | Buff apenas permanente na v1 | Buff por N turnos | Nenhuma carta da v1 usa; evita um sistema de desfazer efeitos |
 | DP11 | Regras em C++ puro; a interface só lê o estado e chama métodos públicos | Regras dentro das telas Qt | Regras testáveis no terminal; interface substituível |
+
+### 7.1 Desvios aprovados na implementação
+
+Mudanças feitas no código em relação às seções 3 a 5, aprovadas pelo autor. O código já segue esta tabela; os diagramas do Astah devem ser regerados com ela.
+
+| Etapa | Classe | Mudança | Justificativa |
+| --- | --- | --- | --- |
+| 1 | TipoAlvo | Novos valores `CriaturaEscolhida` e `CriaturaAliada` | T3 ("dano a uma criatura"), D4 e S2 ("criatura aliada") restringem o alvo; com só `Escolhido` seria preciso mudar as cartas |
+| 1 | Jogador, Catalogo, Partida | Construtor de cópia e `operator=` privados e sem implementação | São donos de memória (new/delete); uma cópia faria delete duplicado. Usa só encapsulamento, sem `= delete` |
+| 1 | Jogador | `+virtual fazerMulligan(Partida&) = 0`; JogadorHumano não faz nada (a troca vem da TelaMulligan), JogadorIA troca as cartas de custo ≥ 5 | A Partida pede o mulligan da IA sem saber o tipo concreto (polimorfismo, sem dynamic_cast) |
+| 1 | Jogador | `−danoCausado, −cartasJogadas: int` com `+registrarDanoCausado(int)`, `+registrarCartaJogada()` e getters | Resumo da tela de resultado (RF14) |
+| 1 | Jogador | Getters não-const e const das zonas, do herói e do tesouro; `+quantidadeCartas(): int` | A Partida e as cartas alteram as zonas; a interface só lê (const) |
+| 1 | Carta | `+virtual podeSerJogada(const Partida&, const Jogador& dono, const Alvo&): bool = 0` | Cada tipo tem sua regra (mesa cheia; alvo obrigatório). A Partida confere antes de cobrar, então uma jogada recusada não muda nada |
+| 1 | Carta | `+virtual texto(): string` (Criatura acrescenta as palavras-chave), `+precisaDeAlvo(Gatilho): bool`, `+getEfeitos()` | Texto da carta para o WidgetCarta e para o `operator<<` |
+| 1 | Criatura | `+reiniciar()`: volta aos atributos base e recupera a Proteção ao ir para o descarte | O descarte volta a ser deck (RN31); a carta reaparece como nova |
+| 1 | Criatura | `+novoTurno()` (chamado por `Mesa::novoTurno()`), `−protecaoAtiva: bool` (a palavra-chave `protecao` não muda; o estado consumido fica à parte) | Libera o ataque; separa a palavra-chave do estado para o `reiniciar()` |
+| 1 | Efeito | `aplicar(Partida&, Jogador&, const Alvo&, const Criatura* origem = nullptr)`; `+alvoEhValido(...)`, `+existeAlvoValido(...)`, `+precisaDeAlvo()`, `+texto()` | `origem` cria o ModificadorRenda "enquanto na mesa" (parâmetro padrão); as validações centralizam as restrições de alvo |
+| 1 | Alvo | `+descricao(): string`, `+getCriatura()`, `+getHeroi()` | Log e efeitos que precisam da criatura (Buff) |
+| 1 | PilhaDeCartas | `+substituir(int, Carta*): Carta*`, `+contem(const Carta*): bool`; constante `SEM_LIMITE = 0` | Mulligan mantém a posição da carta trocada; testes e validação |
+| 1 | Mesa | `+contem(const Criatura*)`, `+quantidade()`, `+criaturaEm(int)`, `+estaVazia()` | Validação de alvo e leitura pela interface |
+| 1 | Partida | `+Partida(Catalogo&, string, int semente)` (sobrecarga) | Semente fixa (RNF08) e testes reproduzíveis |
+| 1 | Partida | `+comprarCarta(Jogador&)`, `+adversarioDe(const Jogador&)` (sobrecarga por const), `+alvoEstaEmJogo(const Alvo&)`, `+jogadorDaVez()`, `+ehVezDoHumano()`, `+terminou()`, `+getLog()` | Usados por Efeito e JogadorIA; a IA e a interface usam a mesma porta de entrada |
+| 1 | Catalogo | Implementado já na Etapa 1 com `+adicionarModelo(Carta*)` e `+adicionarHeroi(const Heroi&)`; `carregar()` fica para a Etapa 2 | A Partida depende do Catalogo; os testes preenchem por código e o `carregar()` usará os mesmos métodos |
+
+Regras interpretadas (onde o documento de projeto não fixa o detalhe):
+
+- A renda começa em 0, então o primeiro turno já dá renda 1.
+- "Por N turnos" vale nos próximos N inícios de turno do jogador afetado.
+- O bônus de 1 ou 2 Dracmas de quem joga em segundo vai para o estoque em `iniciar()`.
+- O poder do herói ignora Provocar, como no Hearthstone.
+- Um efeito de entrada sem alvo válido em jogo não dispara, mas a criatura entra mesmo assim. Se existe alvo válido, é preciso escolhê-lo.
+- Se os dois heróis morrem na mesma ação, vence quem está na vez.
+- `turno` soma os turnos dos dois lados.
+- O mulligan só vale antes do primeiro turno. A carta nova é comprada antes de a antiga voltar ao deck.
 
 ## 8. Rastreabilidade dos conceitos de POO
 

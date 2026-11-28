@@ -1,0 +1,28 @@
+#ifndef TESTES_H
+#define TESTES_H
+
+#include "Verificador.h"
+
+// ------------------- GRUPOS DE TESTES --- //
+// Uma funcao por area do modelo; cada uma fica no seu arquivo Testes<Area>.cpp
+// e e chamada pelo main.
+
+/* GeradorAleatorio: limites do sorteio e repeticao com semente fixa */
+void testarGeradorAleatorio(Verificador& verificador);
+
+/* Tesouro: renda 1 a 6, estoque ate 10, pagar/retirar e modificadores de renda */
+void testarTesouro(Verificador& verificador);
+
+/* Heroi: escudo antes da vida, cura e poder 1 vez por turno */
+void testarHeroi(Verificador& verificador);
+
+/* Atributos, Carta, Criatura: operadores, clonar, Protecao, dano mutuo, buff e texto */
+void testarCartas(Verificador& verificador);
+
+/* PilhaDeCartas, Mesa e compra de cartas do Jogador */
+void testarZonas(Verificador& verificador);
+
+/* Partida: turno, combate, efeitos, gatilhos e partidas simuladas contra a IA */
+void testarPartida(Verificador& verificador);
+
+#endif // TESTES_H
