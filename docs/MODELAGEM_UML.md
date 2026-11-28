@@ -1,0 +1,155 @@
+# MITOMAGIA — Documento de Modelagem (UML)
+
+28/11/2026 · Henzo Gabriel Scheeffer
+
+> Cópia de trabalho da modelagem mantida no Claude Docs. **A UML é o artefato autoritativo:** o código segue este documento. Todo desvio feito na implementação deve ser registrado aqui (seção 7 ou na tabela da classe afetada).
+
+O modelo tem 21 classes e 8 enum class em C++, divididos em três camadas: interface (Qt), modelo (regras) e persistência. A decisão central é de ownership: cada Jogador cria (new) e destrói (delete) todas as suas cartas, enquanto deck, mão, descarte e mesa apenas guardam ponteiros. Requisitos e regras de negócio estão em [DOCUMENTO_DE_PROJETO.md](DOCUMENTO_DE_PROJETO.md).
+
+## 1. Visão da arquitetura
+
+| Camada | Responsabilidade | Classes | Depende de |
+| --- | --- | --- | --- |
+| Interface | Exibir o estado, capturar cliques, timers de turno e da IA | JanelaPrincipal, TelaMenu, TelaSelecaoHeroi, TelaMulligan, TelaPartida, TelaResultado, TelaHistorico, WidgetCarta | Modelo, Persistência, Qt Widgets |
+| Modelo | Regras do jogo, turnos, combate, efeitos e IA | Partida, Jogador, JogadorHumano, JogadorIA, Heroi, Tesouro, ModificadorRenda, PilhaDeCartas, Mesa, Carta, Criatura, Feitico, Efeito, Atributos, Alvo, LogPartida, GeradorAleatorio | C++ padrão (QRandomGenerator isolado no GeradorAleatorio) |
+| Persistência | Ler cartas, heróis e opções; gravar o histórico | Catalogo, Historico, RegistroPartida, Opcoes | Modelo (Carta, Heroi), fstream/sstream |
+
+A interface depende do modelo e da persistência; o modelo não conhece a interface.
+
+## 2. Diagrama de classes
+
+![Diagrama de classes](uml/diagrama_classes.png)
+
+O diagrama mostra as classes centrais do modelo. Alvo, ModificadorRenda, Historico, RegistroPartida e Opcoes aparecem no dicionário (seção 3); multiplicidades na seção 5.
+
+## 3. Dicionário de classes
+
+Notação: − privado, + público. Getters simples omitidos.
+
+### 3.1 Partida e jogadores
+
+| Classe | Responsabilidade | Atributos | Métodos principais |
+| --- | --- | --- | --- |
+| Partida | Controla turnos, aplica as regras e decide o fim | −humano: Jogador* · −ia: Jogador* · −daVez: int · −turno: int · −resultado: ResultadoPartida · −log: LogPartida · −gerador: GeradorAleatorio · −catalogo: Catalogo& | +Partida(Catalogo&, string personagem) · +~Partida() · +iniciar() · +trocarCartasMulligan(Jogador&, int indice) · +iniciarTurno() · +jogarCarta(int indiceMao, const Alvo&): bool · +atacar(int atacante, int defensor): bool · +atacar(int atacante): bool (herói — sobrecarga) · +usarPoder(const Alvo&): bool · +encerrarTurno() · +desistir() · −resolverMortes() · −verificarFim() |
+| Jogador «abstrata» | Estado de um lado da mesa; dono das cartas | −nome: string · −heroi: Heroi · −tesouro: Tesouro · −deck, mao, descarte: PilhaDeCartas · −mesa: Mesa · −cartas: vector<Carta*> | +Jogador(string, Heroi) · +virtual ~Jogador() (delete das cartas) · +receberCarta(Carta*) · +comprarCarta(GeradorAleatorio&) · +estaDerrotado(): bool · +virtual executarProximaAcao(Partida&): bool = 0 · +virtual controladoPorIA(): bool = 0 |
+| JogadorHumano | Lado controlado pela interface | — | executarProximaAcao() retorna false (ações vêm dos cliques) · controladoPorIA() retorna false |
+| JogadorIA | Decide jogadas por regras fixas, uma ação por chamada | — | executarProximaAcao(Partida&): bool — 1) joga a carta mais cara que pode pagar; 2) usa o poder se sobrar Dracma; 3) ataca: Provocar primeiro, depois troca vantajosa, senão o herói · −escolherCarta() · −escolherAlvo() · −escolherAtaque() |
+| Heroi | Personagem com vida, escudo e poder | −personagem: string · −classe: ClasseHeroi · −vida, vidaMaxima, escudo: int · −danoPoder, custoPoder: int · −poderUsado: bool | +Heroi(string, ClasseHeroi, int vida, int escudo, int dano, int custo) · +receberDano(int) (escudo primeiro) · +curar(int) · +podeUsarPoder(int dracmas): bool · +marcarPoderUsado() · +novoTurno() · +estaVivo(): bool |
+
+### 3.2 Recursos e zonas
+
+| Classe | Responsabilidade | Atributos | Métodos principais |
+| --- | --- | --- | --- |
+| Tesouro | Dracmas: estoque, renda e modificadores | −estoque, renda: int · −RENDA_MAXIMA = 6, ESTOQUE_MAXIMO = 10, RENDA_MINIMA = 1 (const) · −modificadores: vector<ModificadorRenda> | +iniciarTurno() · +pagar(int): bool · +receber(int) · +retirar(int): int (roubo) · +adicionarModificador(const ModificadorRenda&) · +removerModificadoresDe(const Criatura*) · +rendaEfetiva(): int |
+| ModificadorRenda | Um efeito de renda ativo | −valor: int (+1 ou −1) · −turnosRestantes: int (−1 = enquanto na mesa) · −origem: const Criatura* | +ModificadorRenda(int valor, int turnos) · +ModificadorRenda(int valor, const Criatura*) (sobrecarga) · +passarTurno(): bool (expirou?) |
+| PilhaDeCartas | Sequência de cartas com limite opcional (deck, mão, descarte) | −cartas: vector<Carta*> · −limite: int (0 = sem limite) | +PilhaDeCartas(int limite = 0) · +adicionar(Carta*): bool · +retirarTopo(): Carta* · +remover(int): Carta* · +embaralhar(GeradorAleatorio&) (Fisher-Yates) · +transferirTudoPara(PilhaDeCartas&) · +quantidade(), cartaEm(int), estaVazia(), estaCheia() |
+| Mesa | Criaturas em campo | −criaturas: vector<Criatura*> · −LIMITE = 7 (const) | +adicionar(Criatura*): bool · +remover(int): Criatura* · +temProvocar(): bool · +estaCheia(): bool · +novoTurno() (libera ataques) |
+
+### 3.3 Cartas e efeitos
+
+| Classe | Responsabilidade | Atributos | Métodos principais |
+| --- | --- | --- | --- |
+| Carta «abstrata» | Dados e comportamento comuns de toda carta | −id, nome, caminhoArte: string · −custo: int · −classe: ClasseCarta · −efeitos: vector<Efeito> | +Carta(id, nome, custo, classe, arte) · +virtual ~Carta() · +virtual jogar(Partida&, Jogador& dono, const Alvo&) = 0 · +virtual tipo(): TipoCarta = 0 · +virtual clonar(): Carta* = 0 · +adicionarEfeito(const Efeito&) · +operator==(const Carta&) (mesmo id) · operator<<(ostream&, const Carta&) |
+| Criatura | Carta que fica na mesa e combate | −categoria: CategoriaCriatura · −base: Atributos · −ataque, vida, vidaMaxima: int · −provocar, investida, protecao: bool · −jaAtacou, entrouNesteTurno: bool | jogar() override (vai para a mesa, dispara AoEntrarEmCampo, registra EnquantoNaMesa) · +atacar(Criatura&) (dano mútuo) · +atacar(Heroi&) (sobrecarga) · +receberDano(int) (Proteção absorve o primeiro) · +curar(int) · +aplicarBuff(const Atributos&) · +podeAtacar(): bool · +estaViva(): bool · clonar() override |
+| Feitico | Carta de efeito imediato | — | jogar() override (aplica os efeitos AoJogar e vai para o descarte) · +precisaDeAlvo(): bool · clonar() override |
+| Efeito | Um efeito de carta como valor | −tipo: TipoEfeito · −valor: int · −bonus: Atributos · −gatilho: Gatilho · −alvo: TipoAlvo · −duracao: int (0 = imediato) | +Efeito(TipoEfeito, int valor, Gatilho, TipoAlvo, int duracao = 0) · +Efeito(Atributos bonus, Gatilho, TipoAlvo) (Buff — sobrecarga) · +aplicar(Partida&, Jogador& dono, const Alvo&) · operator<< (texto da carta) |
+| Atributos | Par ataque/vida | −ataque, vida: int | +Atributos(int ataque = 0, int vida = 0) · +operator+(const Atributos&): Atributos · +operator==(const Atributos&): bool |
+| Alvo | Referência leve ao alvo escolhido (criatura ou herói) | −criatura: Criatura* · −heroi: Heroi* | +Alvo() (nenhum) · +Alvo(Criatura&) · +Alvo(Heroi&) (sobrecarga de construtores) · +receberDano(int) · +curar(int) · +ehCriatura(), ehHeroi(), ehValido(): bool |
+
+### 3.4 Persistência e utilitários
+
+| Classe | Responsabilidade | Atributos | Métodos principais |
+| --- | --- | --- | --- |
+| Catalogo | Lê cartas e heróis dos arquivos e monta decks | −modelos: vector<Carta*> · −herois: vector<Heroi> | +carregar(const string& cartas, const string& herois): bool · +~Catalogo() (delete dos modelos) · +montarDeck(Jogador&, ClasseHeroi) (5 neutras + 5 da classe, via clonar()) · +heroiPorNome(string): Heroi · +heroiAleatorio(GeradorAleatorio&): Heroi |
+| Historico | Histórico e estatísticas | −registros: vector<RegistroPartida> | +registrar(const RegistroPartida&) · +salvar(const string&): bool · +carregar(const string&): bool · +vitorias(ClasseHeroi): int · +derrotas(ClasseHeroi): int |
+| RegistroPartida | Uma partida terminada | −data, heroiJogador, heroiIA: string · −resultado: ResultadoPartida · −turnos: int | +RegistroPartida(data, heroiJogador, heroiIA, resultado, turnos) · +RegistroPartida(const string& linha) (lê do arquivo — sobrecarga) · operator<< (grava a linha) |
+| Opcoes | Preferências do jogador | −pausaIA: int (ms) | +carregar(const string&): bool · +salvar(const string&): bool |
+| LogPartida | Eventos exibidos no canto esquerdo | −linhas: vector<string> | +registrar(const string&) · +ultimas(int n): vector<string> |
+| GeradorAleatorio | Único ponto de aleatoriedade; encapsula o QRandomGenerator — única classe do modelo que inclui um cabeçalho do Qt | −semente: int | +GeradorAleatorio() (semente aleatória) · +GeradorAleatorio(int semente) (fixa — sobrecarga) · +inteiro(int min, int max): int |
+
+## 4. Enumerações
+
+| enum class | Valores | Uso |
+| --- | --- | --- |
+| ClasseHeroi | Deus, Semideus, Tita | Classe do herói |
+| ClasseCarta | Neutra, Deus, Semideus, Tita | A que classe a carta pertence |
+| TipoCarta | Criatura, Feitico | Leitura do arquivo e exibição |
+| CategoriaCriatura | Monstro, Lacaio | Só visual e balanceamento |
+| TipoEfeito | Dano, Cura, ComprarCarta, GanharDracmas, Buff, AumentarRenda, RoubarDracmas, ReduzirRenda | Qual efeito aplicar |
+| Gatilho | AoJogar, AoEntrarEmCampo, AoMorrer, EnquantoNaMesa | Quando o efeito dispara |
+| TipoAlvo | Escolhido, ProprioHeroi, HeroiInimigo, Nenhum | Quem recebe o efeito |
+| ResultadoPartida | EmAndamento, Vitoria, Derrota | Estado final, visto pelo jogador |
+
+## 5. Relacionamentos
+
+| Origem | Relação | Destino | Mult. | Justificativa |
+| --- | --- | --- | --- | --- |
+| Partida | Composição | Jogador | 2 | Partida cria o JogadorHumano e o JogadorIA com new e os destrói no seu destrutor |
+| Partida | Composição | LogPartida | 1 | O log só existe durante a partida |
+| Partida | Composição | GeradorAleatorio | 1 | Único ponto de aleatoriedade; encapsula o QRandomGenerator (semente fixa para ensaiar) |
+| Partida | Associação | Catalogo | 1 | Usa o catálogo para montar os decks; o catálogo vive na JanelaPrincipal |
+| JogadorHumano, JogadorIA | Herança | Jogador | — | Mesmas regras, decisões diferentes: o humano age por cliques, a IA por método polimórfico |
+| Jogador | Composição | Heroi | 1 | O herói não existe fora do jogador |
+| Jogador | Composição | Tesouro | 1 | Dracmas, renda e modificadores do jogador |
+| Jogador | Composição | PilhaDeCartas | 3 | Deck, mão (limite 10) e descarte — mesma classe, instâncias diferentes |
+| Jogador | Composição | Mesa | 1 | Até 7 criaturas em campo |
+| Jogador | Composição (dono) | Carta | 0..* (10) | Recebe as cópias do catálogo e faz delete de todas no destrutor; único dono |
+| PilhaDeCartas | Agregação | Carta | 0..* | Só referencia (vector<Carta*>) |
+| Mesa | Agregação | Criatura | 0..7 | Só referencia (vector<Criatura*>) |
+| Criatura, Feitico | Herança | Carta | — | jogar(), tipo() e clonar() polimórficos |
+| Carta | Composição | Efeito | 0..* | Efeitos são valores (vector<Efeito>) |
+| Criatura | Composição | Atributos | 1 | Ataque/vida base; operator+ aplica buff |
+| Tesouro | Composição | ModificadorRenda | 0..* | Efeitos de renda ativos (por N turnos ou enquanto a criatura de origem estiver na mesa) |
+| ModificadorRenda | Associação | Criatura | 0..1 | Origem do efeito "enquanto na mesa"; nullptr quando é por turnos |
+| Catalogo | Composição | Carta | 20 | Modelos lidos de cartas.txt; o deck recebe cópias via clonar() |
+| Historico | Composição | RegistroPartida | 0..* | Uma linha de historico.txt por partida |
+| Efeito, Carta, Heroi | Dependência | Alvo | — | Alvo chega como parâmetro; não é guardado |
+
+## 6. Camada de interface (Qt)
+
+| Classe | Herda de | Papel |
+| --- | --- | --- |
+| JanelaPrincipal | QMainWindow | QStackedWidget com as telas; dona do Catalogo, Historico, Opcoes e da Partida atual (new ao começar, delete ao terminar) |
+| TelaMenu | QWidget | Botões Jogar, Histórico e Sair |
+| TelaSelecaoHeroi | QWidget | Lista os 9 personagens com vida, escudo e poder |
+| TelaMulligan | QWidget | Mostra a mão inicial e permite trocar cartas |
+| TelaPartida | QWidget | Desenha heróis, mesa e mão a partir da Partida; QTimer de 60 s do turno; QTimer da pausa chama JogadorIA::executarProximaAcao(); log no canto esquerdo |
+| WidgetCarta | QFrame | Arte, custo, ataque/vida e efeito; emite um sinal ao ser clicada |
+| TelaResultado | QWidget | Vitória/Derrota e resumo da partida |
+| TelaHistorico | QWidget | Partidas anteriores e estatísticas por herói |
+
+As telas guardam apenas ponteiros para a Partida e chamam seus métodos públicos. Os widgets seguem a posse por parent do Qt (QObject), um mecanismo separado do new/delete do modelo.
+
+## 7. Decisões de projeto
+
+| ID | Decisão | Alternativa descartada | Justificativa |
+| --- | --- | --- | --- |
+| DP01 | O Jogador é o único dono (new/delete) de todas as suas cartas; as zonas guardam ponteiros | Cada zona é dona das cartas que contém | Mover carta entre zonas exigiria transferir posse a cada jogada, com risco de delete duplicado ou vazamento |
+| DP02 | Monstro e Lacaio como atributo categoria (enum class) de Criatura | Duas subclasses de Criatura | Mesmos atributos e comportamento; herança sem comportamento diferente não se justifica |
+| DP03 | Classes de herói definidas por dados (vida, escudo, poder) | Subclasses HeroiDeus, HeroiSemideus, HeroiTita | Na v1 só os números mudam; os dados vêm de herois.txt |
+| DP04 | Deck, mão e descarte como instâncias de PilhaDeCartas com limite configurável | Três classes (Deck, Mao, Descarte) | Diferem só no limite e no uso; evita código repetido (DRY) |
+| DP05 | JogadorIA executa uma ação por chamada | IA joga o turno inteiro de uma vez | Permite a pausa entre jogadas com QTimer sem travar a interface |
+| DP06 | GeradorAleatorio encapsula o QRandomGenerator | rand()/srand() de C | Melhor aleatoriedade; dependência do Qt isolada em uma classe; semente fixa para ensaio |
+| DP07 | Alvo como referência leve com construtores sobrecarregados (Criatura& ou Heroi&) | Classe base comum para Criatura e Heroi | Criatura já herda de Carta; uma segunda base exigiria herança múltipla, fora do escopo |
+| DP08 | Efeito como valor (vector<Efeito>) com o tipo em enum class | Hierarquia de classes de efeito | Os efeitos da v1 diferem só em tipo, valor e alvo; mantém as cartas definíveis por arquivo de texto |
+| DP09 | Efeitos de renda como ModificadorRenda dentro do Tesouro | Controle de duração espalhado pela Partida | O Tesouro concentra todas as regras de Dracmas (encapsulamento) |
+| DP10 | Buff apenas permanente na v1 | Buff por N turnos | Nenhuma carta da v1 usa; evita um sistema de desfazer efeitos |
+| DP11 | Regras em C++ puro; a interface só lê o estado e chama métodos públicos | Regras dentro das telas Qt | Regras testáveis no terminal; interface substituível |
+
+## 8. Rastreabilidade dos conceitos de POO
+
+| Conceito | Onde aparece | Argumento |
+| --- | --- | --- |
+| Encapsulamento | Todas as classes: atributos privados, regras dentro dos métodos (ex.: Tesouro::pagar() recusa se faltar Dracma) | Ninguém altera vida ou Dracmas por fora |
+| Classe abstrata + polimorfismo | Carta::jogar(), tipo() e clonar(); Jogador::executarProximaAcao() | A Partida chama jogar() sem saber se é Criatura ou Feitiço |
+| Herança só com comportamento diferente | Criatura/Feitico; JogadorHumano/JogadorIA | Monstro × Lacaio e as classes de herói diferem só em dados (DP02, DP03) |
+| Composição | Jogador com Heroi, Tesouro, 3 PilhaDeCartas e Mesa; Carta com Efeito | A parte nasce e morre com o todo |
+| Agregação e ownership | PilhaDeCartas e Mesa só referenciam; o Jogador é o único dono (DP01) | Evita delete duplicado e vazamento quando a carta muda de zona |
+| Destrutor virtual | Carta e Jogador | delete por ponteiro da base chama o destrutor da filha |
+| Sobrecarga de métodos | Criatura::atacar(Criatura&) / atacar(Heroi&); Partida::atacar() | Mesma ação, alvos diferentes |
+| Sobrecarga de construtores | Alvo, Efeito, ModificadorRenda, RegistroPartida, GeradorAleatorio | Diferentes formas válidas de criar o objeto |
+| Sobrecarga de operadores | Atributos + (buff); == (Carta, Atributos); << (Carta, Efeito, RegistroPartida) | Cada operador tem sentido no domínio |
+| enum class | As 8 enumerações da seção 4 | Conjuntos fechados, sem números ou textos mágicos |
+| std::vector | Cartas, efeitos, criaturas, registros, modificadores | Coleções de tamanho variável |
+| Persistência | Catalogo (cartas.txt, herois.txt), Historico (historico.txt), Opcoes (opcoes.txt) | ifstream/ofstream + stringstream, campos separados por ; |
+| Biblioteca gráfica | Camada de interface (seção 6) | Qt Widgets, sinais/slots e QTimer |

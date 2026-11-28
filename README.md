@@ -1,2 +1,163 @@
 # MITOMAGIA
 
+Jogo de cartas por turnos, estilo Hearthstone, ambientado na mitologia grega: você escolhe um deus, semideus ou titã e enfrenta a IA com um deck de 10 cartas. Desenvolvido em **C++17 com Qt 6 (Qt Widgets)** como projeto final da unidade curricular **PRG203405 — Programação Orientada a Objetos** (CST em Eletrônica Industrial, IFSC Campus Florianópolis).
+
+> **Status:** em desenvolvimento — versão 1 (v1) em implementação. Apresentação prevista para 11/12/2026.
+
+---
+
+## Sumário
+
+- [Visão geral](#visão-geral)
+- [Como jogar](#como-jogar)
+- [Requisitos](#requisitos)
+- [Como compilar e executar](#como-compilar-e-executar)
+- [Testes do modelo](#testes-do-modelo)
+- [Estrutura do repositório](#estrutura-do-repositório)
+- [Dados editáveis](#dados-editáveis)
+- [Arquitetura e conceitos de POO](#arquitetura-e-conceitos-de-poo)
+- [Documentação](#documentação)
+- [Roadmap](#roadmap)
+- [Autor e créditos](#autor-e-créditos)
+
+---
+
+## Visão geral
+
+| | |
+| --- | --- |
+| Gênero | Jogo de cartas por turnos (1 jogador contra IA) |
+| Tema | Mitologia grega, com tom cômico |
+| Linguagem | C++17 |
+| Interface | Qt 6.12.1 — Qt Widgets |
+| Build | CMake (Qt Creator 21) |
+| Plataforma | Windows, janela de 1366×768 |
+
+O objetivo acadêmico é demonstrar, de forma justificada, os conceitos de POO da disciplina: encapsulamento, herança, classe abstrata, polimorfismo, associação, agregação, composição, sobrecarga, ciclo de vida de objetos, coleções, persistência e biblioteca gráfica.
+
+## Como jogar
+
+1. Escolha um dos 9 personagens. A IA recebe um personagem aleatório.
+
+   | Classe | Vida | Escudo | Poder (dano / custo) | Personagens |
+   | --- | --- | --- | --- | --- |
+   | Deus | 30 | 10 | 5 / 5 | Zeus, Poseidon, Hades |
+   | Semideus | 20 | 15 | 2 / 1 | Hércules, Perseu, Jasão |
+   | Titã | 40 | 5 | 2 / 2 | Cronos, Oceano, Hiperião |
+
+2. Cada lado recebe um deck de **10 cartas** (5 neutras + 5 da classe do herói), compra 3 e pode fazer **mulligan**.
+3. A cada turno a **renda** de Dracmas sobe +1 (até 6), o estoque acumula até 10 e você compra 1 carta.
+4. No seu turno, em qualquer ordem: jogue **Criaturas** e **Feitiços** pagando Dracmas, ataque com suas criaturas e use o **poder do herói** (1 vez). O turno dura no máximo 60 segundos.
+5. Vence quem zerar a vida do herói adversário (o escudo absorve o dano antes da vida).
+
+Palavras-chave das criaturas: **Provocar** (deve ser atacada primeiro), **Investida** (ataca no turno em que entra) e **Proteção** (ignora o primeiro dano).
+
+As regras completas estão em [`docs/DOCUMENTO_DE_PROJETO.md`](docs/DOCUMENTO_DE_PROJETO.md).
+
+## Requisitos
+
+- **Qt 6.12.1** com o módulo Qt Widgets (instalado pelo Qt Online Installer / Maintenance Tool)
+- **Qt Creator 21** (recomendado) ou CMake 3.16+ na linha de comando
+- Compilador com suporte a **C++17**: o mesmo do kit Qt instalado (MSVC 2022 64-bit ou MinGW 64-bit)
+
+## Como compilar e executar
+
+### Pelo Qt Creator (recomendado)
+
+1. **Arquivo → Abrir Arquivo ou Projeto…** e selecione o `CMakeLists.txt` da raiz.
+2. Escolha o kit **Qt 6.12.1** e confirme.
+3. Selecione o alvo **mitomagia** e clique em **Executar** (Ctrl+R).
+
+### Pela linha de comando
+
+```bash
+cmake -S . -B build -DCMAKE_PREFIX_PATH="<pasta-do-kit-Qt>"   # ex.: C:/Qt/6.12.1/msvc2022_64
+cmake --build build --config Release
+```
+
+O executável fica em `build/` (ou `build/Release/`, conforme o gerador). A pasta `dados/` é copiada para junto do executável durante o build.
+
+## Testes do modelo
+
+As regras do jogo ficam em C++ puro e são testadas no terminal, sem interface gráfica:
+
+```bash
+cmake --build build --target mitomagia_testes
+./build/mitomagia_testes        # no Windows: build\mitomagia_testes.exe
+```
+
+O programa imprime o resultado de cada verificação e termina com código diferente de zero se alguma falhar.
+
+## Estrutura do repositório
+
+```
+MITOMAGIA/
+├── CMakeLists.txt          # build: biblioteca do modelo, jogo (Qt) e testes
+├── CLAUDE.md               # contexto do projeto para o Claude Code
+├── README.md
+├── dados/                  # cartas.txt e herois.txt (editáveis sem recompilar)
+├── docs/
+│   ├── DOCUMENTO_DE_PROJETO.md   # requisitos, regras de negócio, catálogo de cartas
+│   ├── MODELAGEM_UML.md          # dicionário de classes, relações, decisões de projeto
+│   ├── uml/                      # diagrama de classes (imagem e arquivo do Astah)
+│   └── prompts/                  # prompts usados no desenvolvimento
+├── recursos/
+│   └── arte/               # artes das cartas e dos heróis (.qrc)
+├── src/
+│   ├── modelo/             # regras do jogo — C++ puro
+│   ├── persistencia/       # leitura e gravação dos arquivos .txt
+│   ├── interface/          # telas e widgets Qt
+│   └── main.cpp
+└── testes/                 # testes do modelo no terminal
+```
+
+## Dados editáveis
+
+| Arquivo | Conteúdo | Quando é usado |
+| --- | --- | --- |
+| `dados/cartas.txt` | As 20 cartas da v1: tipo, categoria, classe, custo, atributos e efeitos | Lido ao iniciar |
+| `dados/herois.txt` | Classes e personagens: vida, escudo e poder | Lido ao iniciar |
+| `historico.txt` | Uma linha por partida: data, heróis, resultado, turnos | Gerado pelo jogo |
+| `opcoes.txt` | Preferências do jogador (pausa da IA) | Gerado pelo jogo |
+
+Os arquivos usam texto simples, uma linha por registro e campos separados por `;`. Para criar ou balancear cartas, basta editar `dados/cartas.txt` — não é preciso recompilar.
+
+## Arquitetura e conceitos de POO
+
+O código é dividido em três camadas; a interface depende do modelo, nunca o contrário.
+
+| Camada | Pasta | Responsabilidade |
+| --- | --- | --- |
+| Modelo | `src/modelo/` | Regras, turnos, combate, efeitos e IA (C++ puro) |
+| Persistência | `src/persistencia/` | Ler cartas/heróis/opções e gravar o histórico |
+| Interface | `src/interface/` | Telas Qt, cliques, timers |
+
+Principais decisões:
+
+- **Ownership explícito:** cada `Jogador` cria (`new`) e destrói (`delete`) todas as suas cartas; deck, mão, descarte e mesa apenas guardam ponteiros.
+- **Polimorfismo:** `Carta` é abstrata (`jogar()`, `tipo()`, `clonar()`), com `Criatura` e `Feitico`; `Jogador` é abstrato, com `JogadorHumano` e `JogadorIA`.
+- **Herança só onde o comportamento muda:** Monstro/Lacaio e as classes de herói diferem apenas em dados e são modelados com `enum class` e atributos.
+- **Sobrecarga com sentido no domínio:** `Atributos + Atributos` (buff), `Criatura::atacar(Criatura&)` / `atacar(Heroi&)`, `operator<<` para o log e para os arquivos.
+
+A rastreabilidade completa (conceito → classe → justificativa) está em [`docs/MODELAGEM_UML.md`](docs/MODELAGEM_UML.md).
+
+![Diagrama de classes](docs/uml/diagrama_classes.png)
+
+## Documentação
+
+| Documento | Conteúdo |
+| --- | --- |
+| [Documento de Projeto](docs/DOCUMENTO_DE_PROJETO.md) | Requisitos (RF/RNF), regras de negócio (RN01–RN34), catálogo de cartas, interface, persistência, critérios de aceite, backlog |
+| [Modelagem UML](docs/MODELAGEM_UML.md) | Arquitetura, diagrama e dicionário de classes, enumerações, relacionamentos, decisões de projeto (DP01–DP11) |
+
+## Roadmap
+
+A v1 cobre: partida completa contra a IA, 3 classes de herói, 20 cartas, interface Qt e persistência em `.txt`. Ideias para versões seguintes (novas classes de herói, Armadilhas, Equipamentos, deck maior, IA com níveis de dificuldade e outras) estão no backlog da seção 12 do [Documento de Projeto](docs/DOCUMENTO_DE_PROJETO.md).
+
+## Autor e créditos
+
+- **Autor:** Henzo Gabriel Scheeffer
+- **Unidade curricular:** PRG203405 — Programação Orientada a Objetos, IFSC Campus Florianópolis
+- **Regras:** inspiradas em Hearthstone; onde a documentação não define uma regra, vale a do Hearthstone.
+- **Nome:** homenagem ao jogo fictício *Mitomagia* da série *Percy Jackson e os Olimpianos*. Projeto acadêmico, sem fins comerciais.
+- **Arte:** apenas imagens próprias ou de licença livre (domínio público / CC0), com a origem registrada.

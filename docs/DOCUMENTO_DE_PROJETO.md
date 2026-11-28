@@ -1,0 +1,332 @@
+# MITOMAGIA — Documento de Projeto
+
+28/11/2026 · Henzo Gabriel Scheeffer
+
+> Cópia de trabalho do documento de projeto mantido no Claude Docs. Em caso de divergência, a versão mais recente prevalece; ao alterar regras, atualize este arquivo.
+
+MITOMAGIA é um jogo de cartas por turnos, estilo Hearthstone, ambientado na mitologia grega, em que 1 jogador enfrenta a IA. É o projeto final de PRG203405 — Programação Orientada a Objetos, desenvolvido em C++ com Qt e apresentado em 11/12/2026. Este documento define requisitos, regras e escopo; a modelagem de classes está em [MODELAGEM_UML.md](MODELAGEM_UML.md).
+
+| Identificação | |
+| --- | --- |
+| Projeto | MITOMAGIA — jogo de cartas por turnos |
+| Unidade curricular | PRG203405 — Programação Orientada a Objetos, 5º semestre |
+| Curso | CST em Eletrônica Industrial — IFSC Campus Florianópolis |
+| Versão do documento | 1.0 |
+| Apresentação | 11/12/2026 (último dia de aula: 18/12/2026) |
+| Avaliação | O professor confere o código, vê o jogo funcionando e faz questionamentos |
+
+## 1. Introdução
+
+### 1.1 Objetivo
+
+Desenvolver um jogo funcional que demonstre, de forma justificada, os conceitos de POO da disciplina: classes e encapsulamento, herança, classe abstrata, polimorfismo, associação, agregação, composição, sobrecarga, ciclo de vida de objetos, coleções, persistência e biblioteca gráfica (Qt).
+
+### 1.2 Escopo
+
+A versão 1 (v1) inclui uma partida completa contra a IA, 3 classes de herói, 20 cartas (Criaturas e Feitiços), interface gráfica em Qt e persistência em arquivos de texto. Tudo o que foi adiado está no backlog (seção 12). Onde este documento não definir uma regra, vale a regra do Hearthstone.
+
+### 1.3 Glossário
+
+| Termo | Significado |
+| --- | --- |
+| Dracma | Antiga moeda utilizada durante a Grécia Antiga, que serviu de inspiração para a moeda do jogo; paga cartas e o poder do herói |
+| Renda | Dracmas recebidos no início de cada turno (1 a 6) |
+| Estoque | Dracmas acumulados pelo jogador (máximo 10) |
+| Herói | Personagem do jogador; perde quem tiver a vida do herói zerada |
+| Escudo | Pontos que absorvem dano antes da vida do herói |
+| Poder | Ataque do herói: 1 vez por turno, com custo em Dracmas |
+| Criatura | Carta que fica na mesa e combate; categorias Monstro e Lacaio |
+| Feitiço | Carta de efeito imediato |
+| Carta neutra | Carta que pode estar no deck de qualquer classe |
+| Deck | Cartas ainda não compradas (10 no início) |
+| Mão | Cartas compradas e ainda não jogadas (máximo 10) |
+| Mesa | Criaturas em campo (máximo 7 por jogador) |
+| Descarte | Cartas usadas, destruídas ou perdidas; volta a ser deck quando o deck acaba |
+| Mulligan | Troca de cartas da mão inicial |
+| Palavra-chave | Habilidade fixa de uma criatura: Provocar, Investida, Proteção |
+| Gatilho | Momento em que um efeito dispara: ao entrar em campo, ao morrer |
+| Buff | Aumento de ataque e/ou vida de uma criatura |
+
+### 1.4 Referências
+
+- Ementa de PRG203405 — PPC do CST em Eletrônica Industrial, IFSC Campus Florianópolis (2021).
+- Material das Aulas 1 a 9 da disciplina.
+- DEITEL, P. J.; DEITEL, H. M. C++: como programar. 5. ed. São Paulo: Pearson Prentice Hall, 2006.
+- BEZERRA, E. Princípios de análise e projeto de sistemas com UML. Rio de Janeiro: Elsevier, 2002.
+- SUMMERFIELD, M.; BLANCHETTE, J. C++ GUI programming with Qt 4. 2. ed. New York: Prentice Hall, 2010.
+- Hearthstone — referência de regras para o que este documento não definir.
+
+## 2. Visão geral do produto
+
+| Item | Definição |
+| --- | --- |
+| Gênero | Jogo de cartas por turnos (estilo Hearthstone) |
+| Tema | Mitologia grega — deuses, semideuses, titãs, criaturas e figuras famosas |
+| Tom | Cômico, estilo Hearthstone: nomes e efeitos com humor |
+| Inspirações | Hearthstone (base), Magic, Yu-Gi-Oh, Legends of Runeterra, Pokémon TCG, Gwent, Clash Royale. MITOMAGIA (jogo fictício dentro do universo de Percy Jackson) |
+| Modo | 1 jogador contra IA |
+| Plataforma | Windows, aplicação desktop, janela de 1366×768 |
+
+## 3. Requisitos funcionais
+
+Todos fazem parte da v1.
+
+| ID | Requisito |
+| --- | --- |
+| RF01 | Exibir menu inicial com Jogar, Histórico e Sair |
+| RF02 | Permitir escolher um dos 9 personagens (3 por classe); a IA recebe um personagem aleatório |
+| RF03 | Montar o deck de cada lado com 5 cartas neutras + 5 da classe do herói, embaralhadas |
+| RF04 | Distribuir a mão inicial de 3 cartas e permitir mulligan |
+| RF05 | Sortear quem começa e dar o bônus de Dracmas a quem joga em segundo |
+| RF06 | No início do turno, aplicar a renda e comprar 1 carta |
+| RF07 | Jogar cartas da mão pagando Dracmas e escolhendo o alvo quando houver |
+| RF08 | Atacar com criaturas da mesa |
+| RF09 | Usar o poder do herói 1 vez por turno |
+| RF10 | Encerrar o turno por botão ou automaticamente após 60 s |
+| RF11 | Permitir ao jogador desistir pela aba Opções |
+| RF12 | IA joga seu turno sozinha, uma ação por vez, com pausa entre ações |
+| RF13 | Exibir o log de eventos da partida |
+| RF14 | Exibir tela de vitória/derrota com resumo (turnos, dano causado, cartas jogadas) |
+| RF15 | Gravar cada partida no histórico e exibir histórico e estatísticas por herói |
+| RF16 | Carregar cartas e heróis de arquivos de texto ao iniciar |
+| RF17 | Salvar e carregar as preferências do jogador (pausa da IA) |
+
+## 4. Requisitos não funcionais
+
+| ID | Requisito |
+| --- | --- |
+| RNF01 | C++17, Qt 6.12.1 (Qt Widgets), CMake, Qt Creator 21.0.0 |
+| RNF02 | Código 100% autoral; conceitos das aulas podem ser usados, código do professor não |
+| RNF03 | Apenas recursos de C++ vistos no semestre: classes, encapsulamento, construtores/destrutores, herança, classe abstrata, virtual/override, destrutor virtual, sobrecarga de métodos/construtores/operadores, new/delete com ownership explícito, std::vector, std::string, enum class, ofstream/ifstream/stringstream |
+| RNF04 | Não usar: unique_ptr/shared_ptr, templates próprios, std::map, \<algorithm\>, lambdas, try/catch, dynamic_cast, herança múltipla, friend, static, move semantics |
+| RNF05 | Regras do jogo em C++ puro, sem dependência do Qt; única exceção isolada: GeradorAleatorio encapsula o QRandomGenerator |
+| RNF06 | Cartas e heróis editáveis em arquivos .txt, sem recompilar |
+| RNF07 | Arte das cartas própria ou de licença livre (domínio público/CC0), incluída como recurso do Qt (.qrc) |
+| RNF08 | Semente aleatória fixa opcional, para reproduzir uma partida na apresentação |
+| RNF09 | Interface legível em 1366×768 |
+
+## 5. Regras de negócio
+
+### 5.1 Partida
+
+| ID | Regra |
+| --- | --- |
+| RN01 | O jogador escolhe um personagem; a IA recebe um personagem aleatório |
+| RN02 | Cada deck tem 10 cartas: 5 neutras + 5 da classe do herói, embaralhadas |
+| RN03 | Cada lado compra 3 cartas e pode fazer mulligan |
+| RN04 | Quem começa é sorteado; quem joga em segundo recebe 1 ou 2 Dracmas (aleatório), uma única vez |
+| RN05 | Início do turno: a renda sobe +1 (até 6), o jogador recebe a renda (estoque até 10) e compra 1 carta |
+| RN06 | Durante o turno, em qualquer ordem: jogar cartas, atacar com criaturas e usar o poder (1 vez) |
+| RN07 | O turno termina pelo botão "Encerrar turno" ou após 60 s; o limite vale também para a IA |
+| RN08 | Vence quem zerar a vida do herói adversário |
+| RN09 | Desistir conta como derrota; só o jogador pode desistir, a IA nunca desiste |
+
+### 5.2 Dracmas
+
+| ID | Regra |
+| --- | --- |
+| RN10 | Renda inicial de 1 Dracma por turno, +1 a cada turno, até 6 |
+| RN11 | Estoque máximo de 10 Dracmas; o excedente é perdido |
+| RN12 | Dracmas pagam cartas e o poder do herói; não existe compra de cartas com Dracmas |
+| RN13 | Cartas podem aumentar a própria renda, reduzir a do adversário ou roubar Dracmas, enquanto estiverem na mesa ou por N turnos; a renda fica sempre entre 1 e 6 |
+
+Os limites de 6 e 10 vieram de uma simulação de balanceamento: com custos de 1 a 6 e deck de 10 cartas, renda 10 e estoque 20 geravam sobra de Dracmas a partir do turno 8.
+
+### 5.3 Heróis
+
+| Classe | Vida | Escudo | Dano do poder | Custo do poder | Personagens |
+| --- | --- | --- | --- | --- | --- |
+| Deus | 30 | 10 | 5 | 5 | Zeus, Poseidon, Hades |
+| Semideus | 20 | 15 | 2 | 1 | Hércules, Perseu, Jasão |
+| Titã | 40 | 5 | 2 | 2 | Cronos, Oceano, Hiperião |
+
+| ID | Regra |
+| --- | --- |
+| RN14 | Vida, escudo e poder são definidos pela classe; personagens da mesma classe mudam apenas nome e arte |
+| RN15 | O escudo absorve dano antes da vida |
+| RN16 | O herói não ataca diretamente: seu ataque é o poder, usado no máximo 1 vez por turno |
+| RN17 | Na v1, todos os poderes causam dano |
+
+### 5.4 Cartas
+
+| Tipo | Atributos | Descrição |
+| --- | --- | --- |
+| Criatura — Monstro | Custo, ataque, vida, palavras-chave | Monstros míticos: mais caros, menos frequentes, mais dano e/ou vida |
+| Criatura — Lacaio | Custo, ataque, vida, palavras-chave | Guerreiros comuns: mais baratos e frequentes, equilibram o deck |
+| Feitiço | Custo, efeito, alvo | Efeito imediato |
+
+| ID | Regra |
+| --- | --- |
+| RN18 | Monstro e Lacaio são categorias da mesma carta Criatura; mudam apenas visual e balanceamento |
+| RN19 | Raridade é apenas estética na v1 (bordas e detalhes em ouro ou diamante) |
+| RN20 | Cada carta tem arte individual |
+
+### 5.5 Palavras-chave, gatilhos e efeitos
+
+| Elemento | Tipo | Comportamento |
+| --- | --- | --- |
+| Provocar | Palavra-chave | Inimigos só atacam outros alvos depois de destruir esta criatura |
+| Investida | Palavra-chave | Pode atacar no turno em que entra em campo |
+| Proteção | Palavra-chave | Ignora o primeiro dano recebido |
+| Ao entrar em campo | Gatilho | Efeito disparado quando a criatura é jogada |
+| Ao morrer | Gatilho | Efeito disparado quando a criatura é destruída |
+| Dano | Efeito | Causa X de dano a uma criatura ou herói |
+| Cura | Efeito | Restaura X de vida, sem passar do máximo |
+| Comprar carta | Efeito | Compra X cartas do deck |
+| Ganhar Dracmas | Efeito | +X Dracmas, respeitando o estoque máximo de 10 |
+| Buff | Efeito | +X de ataque e/ou vida, permanente, em uma criatura na mesa |
+| Aumentar renda | Efeito | +X de renda, enquanto a carta estiver na mesa ou por N turnos |
+| Roubar Dracmas | Efeito | Retira X Dracmas do adversário e adiciona ao próprio estoque |
+| Reduzir renda | Efeito | −X de renda do adversário, enquanto a carta estiver na mesa ou por N turnos |
+
+| ID | Regra |
+| --- | --- |
+| RN21 | O jogador escolhe o alvo de cada efeito que exige alvo |
+
+### 5.6 Combate
+
+| ID | Regra |
+| --- | --- |
+| RN22 | Criaturas atacam criaturas ou o herói adversário; havendo Provocar, a criatura com Provocar é atacada primeiro |
+| RN23 | Dano mútuo: atacante e defensor causam dano um ao outro |
+| RN24 | Criatura recém-jogada não ataca no mesmo turno, salvo com Investida |
+| RN25 | Cada criatura ataca no máximo 1 vez por turno |
+| RN26 | O dano persiste entre turnos até a criatura ser curada |
+| RN27 | Criatura com vida 0 é destruída e vai para o descarte |
+
+### 5.7 Deck, mão, mesa e descarte
+
+| ID | Regra |
+| --- | --- |
+| RN28 | Limite da mão: 10 cartas; carta comprada com a mão cheia vai direto para o descarte |
+| RN29 | Limite da mesa: 7 criaturas por jogador |
+| RN30 | O descarte recebe criaturas destruídas, feitiços usados e cartas perdidas por mão cheia |
+| RN31 | Quando o deck acaba, o descarte é embaralhado e vira o novo deck |
+
+### 5.8 Inteligência artificial
+
+| ID | Regra |
+| --- | --- |
+| RN32 | IA simples, por regras fixas, com comportamento equilibrado |
+| RN33 | A IA não vê a mão do jogador |
+| RN34 | A IA executa uma ação por vez, com pausa entre elas, e respeita o limite de 60 s |
+
+## 6. Catálogo de cartas (v1)
+
+20 cartas: 5 neutras + 5 por classe — 11 Criaturas (6 Monstros, 5 Lacaios) e 9 Feitiços, com custos de 1 a 6. Todas usam apenas os elementos da seção 5.5.
+
+| # | Nome | Classe | Tipo | Custo | Atq/Vida | Efeito |
+| --- | --- | --- | --- | --- | --- | --- |
+| N1 | Hoplita Estagiário | Neutra | Criatura — Lacaio | 1 | 1/2 | Provocar (ainda está lendo o manual do escudo) |
+| N2 | Mercador de Azeite | Neutra | Criatura — Lacaio | 2 | 1/3 | Ao entrar em campo: ganha 2 Dracmas |
+| N3 | Centauro Atrasado | Neutra | Criatura — Monstro | 4 | 4/3 | Investida (chega correndo, como sempre) |
+| N4 | Oráculo com Spoiler | Neutra | Feitiço | 2 | — | Compra 2 cartas |
+| N5 | Imposto do Olimpo | Neutra | Feitiço | 3 | — | Rouba 3 Dracmas do adversário |
+| D1 | Raio Mal Calibrado | Deus | Feitiço | 3 | — | Causa 4 de dano a um alvo |
+| D2 | Néctar Vencido | Deus | Feitiço | 2 | — | Cura 5 de vida de um alvo |
+| D3 | Sacerdote Dizimista | Deus | Criatura — Lacaio | 3 | 2/3 | Enquanto estiver na mesa: +1 de renda |
+| D4 | Ciclope Ferreiro | Deus | Criatura — Monstro | 5 | 4/6 | Ao entrar em campo: +2 de ataque em uma criatura aliada |
+| D5 | Cérbero Carente | Deus | Criatura — Monstro | 6 | 5/5 | Provocar; Ao morrer: causa 2 de dano ao herói inimigo |
+| S1 | Argonauta Remador | Semideus | Criatura — Lacaio | 1 | 2/1 | Investida |
+| S2 | Treino com Quíron | Semideus | Feitiço | 1 | — | +1/+1 permanente em uma criatura aliada |
+| S3 | Pégaso sem Freio | Semideus | Criatura — Monstro | 3 | 3/2 | Investida; Proteção |
+| S4 | Velo de Ouro Falsificado | Semideus | Feitiço | 4 | — | Ganha 2 Dracmas; +1 de renda por 3 turnos |
+| S5 | Hidra Indecisa | Semideus | Criatura — Monstro | 5 | 3/6 | Ao morrer: compra 1 carta (cresceu outra cabeça) |
+| T1 | Carregador de Céu Júnior | Titã | Criatura — Lacaio | 2 | 1/4 | Provocar |
+| T2 | Ninfa de Oceano | Titã | Criatura — Lacaio | 2 | 2/2 | Ao entrar em campo: cura 3 de vida do seu herói |
+| T3 | Fogo de Prometeu (Sem Nota) | Titã | Feitiço | 3 | — | Causa 3 de dano a uma criatura e compra 1 carta |
+| T4 | Hora do Lanche de Cronos | Titã | Feitiço | 4 | — | Causa 2 de dano a um alvo; −1 de renda do adversário por 2 turnos |
+| T5 | Talos, o Portão de Bronze | Titã | Criatura — Monstro | 6 | 4/8 | Provocar; Proteção |
+
+Identidade das classes: Deus = dano direto e cura, cartas caras e fortes; Semideus = ataques rápidos e buffs baratos; Titã = defesa (Provocar, vida alta) e controle da renda do adversário.
+
+## 7. Interface do usuário
+
+| Item | Definição |
+| --- | --- |
+| Janela | 1366×768 |
+| Disposição | Campo do jogador embaixo, IA em cima |
+| Interação | Clicar na carta e depois no alvo |
+| Cartas | Arte, custo, ataque/vida e texto do efeito |
+| Log de eventos | Canto esquerdo da tela |
+| Opções na partida | Aba "Opções" com o botão "Desistir" |
+
+Fluxo de telas da v1:
+
+1. Menu inicial — Jogar, Histórico, Sair.
+2. Seleção de herói — os 9 personagens com vida, escudo e poder.
+3. Mulligan — mão inicial com troca de cartas.
+4. Partida.
+5. Resultado — vitória ou derrota com resumo; volta ao menu.
+6. Histórico e estatísticas — acessado pelo menu.
+
+## 8. Persistência de dados
+
+| Arquivo | Conteúdo | Operação |
+| --- | --- | --- |
+| cartas.txt | As 20 cartas: tipo, categoria, classe, custo, atributos e efeitos | Leitura ao iniciar |
+| herois.txt | Classes e personagens: vida, escudo e poder | Leitura ao iniciar |
+| historico.txt | Uma linha por partida: data, herói do jogador, herói da IA, resultado, turnos | Gravação ao fim da partida; leitura na tela de histórico |
+| opcoes.txt | Preferências do jogador (pausa da IA) | Leitura e gravação |
+
+Formato: texto, uma linha por registro, campos separados por ponto e vírgula. Estatísticas por herói são calculadas a partir do histórico, sem arquivo próprio.
+
+## 9. Arquitetura e modelagem
+
+| Camada | Responsabilidade | Tecnologia |
+| --- | --- | --- |
+| Interface | Exibir o estado, capturar cliques, timers de turno e da IA | Qt Widgets |
+| Modelo | Regras do jogo, turnos, combate, efeitos e IA | C++ puro |
+| Persistência | Ler cartas, heróis e opções; gravar o histórico | ifstream/ofstream + stringstream |
+
+A interface depende do modelo, nunca o contrário. Diagrama de classes, dicionário de classes, relacionamentos, decisões de projeto e rastreabilidade dos conceitos de POO: [MODELAGEM_UML.md](MODELAGEM_UML.md).
+
+## 10. Critérios de aceite da v1
+
+- [ ] Partida completa funcional, com timer e desistência (RF04–RF11, RN01–RN09)
+- [ ] 3 classes de herói e 9 personagens (RF02, RN14–RN17)
+- [ ] 20 cartas com arte, entre Criaturas e Feitiços (seção 6)
+- [ ] Palavras-chave, gatilhos e efeitos da seção 5.5
+- [ ] IA simples jogando com pausa (RF12, RN32–RN34)
+- [ ] Telas da v1 (RF01, RF13, RF14, seção 7)
+- [ ] Persistência em arquivos de texto (RF15–RF17, seção 8)
+
+## 11. Itens em aberto
+
+1. Revisar o catálogo de cartas (seção 6): nomes, custos, atributos e efeitos.
+2. Revisar a modelagem UML.
+
+## 12. Backlog de melhorias
+
+| Melhoria | Descrição | Status |
+| --- | --- | --- |
+| Classe Criatura (renomear, ex.: Besta) | Classe de herói extra do briefing original | Ideia |
+| Classe Seres da Natureza | Classe de herói extra do briefing original | Ideia |
+| Classe Mercenários | Dano rápido, armadilhas e roubo de Dracmas | Ideia |
+| Classe Comerciantes | Bônus, feitiços e combos que aumentam geração e rendimento de Dracmas | Ideia |
+| Carta Armadilha | Carta oculta acionada por gatilhos e combos; destrói ou causa dano de surpresa | Ideia |
+| Carta Equipamento | Definir se é aplicada no herói ou numa criatura e o que altera | Ideia |
+| Carta Arma | Diferenciar de Equipamento | Ideia |
+| Carta Personagem | Ser ou herói diferente do herói do jogador; definir diferença mecânica para Criatura | Ideia |
+| Poderes além de dano | Cura, regenerar escudo, gerar Dracma | Ideia |
+| Raridade funcional | Raridade passa a indicar cartas mais raras e mais poderosas | Ideia |
+| Palavras-chave extras | Roubo de vida, veneno, furtividade | Ideia |
+| Efeitos extras | Destruir, invocar, regenerar escudo; buff em cartas na mão ou no deck; buff temporário (por N turnos) | Ideia |
+| Gatilhos extras | Início e fim de turno | Ideia |
+| Tribos | Criaturas de um mesmo grupo que se fortalecem entre si | Ideia |
+| Combos entre tipos | Sequências Monstro → Feitiço → Armadilha com efeito extra | Ideia |
+| Deck maior | 15 cartas e depois 30 | Ideia |
+| IA mais complexa | Níveis de dificuldade | Ideia |
+| Montagem de baralho | Jogador escolhe as cartas do deck | Ideia |
+| Tela de Regras | Como jogar | Ideia |
+| Tela de Opções completa | Velocidade da IA, ligar/desligar timer | Ideia |
+| Salvar partida em andamento | Gravar e reconstruir o estado completo (mão, mesa, deck, efeitos) | Ideia |
+
+## 13. Histórico de revisões
+
+| Versão | Data | Alterações |
+| --- | --- | --- |
+| 1.0 | 28/11/2026 | Documento reestruturado como documentação de projeto; modelagem UML criada |
+| 0.3 | 28/11/2026 | Simulação de balanceamento (renda máx. 6, estoque máx. 10); catálogo de 20 cartas |
+| 0.2 | 28/11/2026 | Regras fechadas em rodadas de esclarecimento; escopo da v1 definido |
+| 0.1 | 27/11/2026 | Escolha do projeto, tema MITOMAGIA e briefing inicial |

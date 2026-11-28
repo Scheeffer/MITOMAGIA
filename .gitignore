@@ -1,0 +1,42 @@
+# ------------------- Build --- #
+build/
+build-*/
+out/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+*.exe
+*.obj
+*.o
+*.a
+*.lib
+*.dll
+*.pdb
+*.ilk
+
+# ------------------- Qt Creator / CMake --- #
+CMakeLists.txt.user*
+*.pro.user*
+.qtcreator/
+.qmake.stash
+compile_commands.json
+
+# ------------------- Gerados pelo Qt --- #
+moc_*.cpp
+moc_*.h
+qrc_*.cpp
+ui_*.h
+
+# ------------------- Arquivos gerados pelo jogo --- #
+historico.txt
+opcoes.txt
+
+# ------------------- IDEs e sistema --- #
+.vscode/
+.vs/
+*.swp
+Thumbs.db
+desktop.ini
+.DS_Store
