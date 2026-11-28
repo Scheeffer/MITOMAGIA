@@ -14,7 +14,7 @@ Apresentação: **11/12/2026**.
 | --- | --- |
 | `docs/DOCUMENTO_DE_PROJETO.md` | Requisitos (RF01–RF17, RNF01–RNF09), regras de negócio (RN01–RN34), catálogo das 20 cartas, interface, persistência, critérios de aceite |
 | `docs/MODELAGEM_UML.md` | Camadas, dicionário de classes (atributos e métodos), enumerações, relacionamentos e multiplicidades, decisões de projeto (DP01–DP11), rastreabilidade dos conceitos de POO |
-| `docs/uml/diagrama_classes.png` | Visão geral do diagrama de classes |
+| `docs/uml/MITOMAGIA.asta` e `docs/uml/diagramas/*.png` | Os 7 diagramas UML no Astah (gerados de `MODELAGEM_UML.md` por `docs/uml/gerar_uml_astah.js`) |
 
 **A UML é o artefato autoritativo.** O código segue a modelagem, não o contrário. Se durante a implementação um método, atributo ou relação precisar mudar, **implemente a mudança mínima, registre-a no relatório da etapa e atualize `docs/MODELAGEM_UML.md`** — nunca desvie em silêncio.
 
@@ -23,8 +23,22 @@ Onde a documentação não define uma regra, vale a regra do Hearthstone.
 ## Ambiente
 
 - C++17, **Qt 6.12.1 (Qt Widgets)**, CMake, Qt Creator 21, Windows.
-- O compilador é o do kit Qt instalado (MSVC 2022 ou MinGW 64-bit): o `CMakeLists.txt` deve funcionar com os dois.
-- Avisos do compilador ligados: `-Wall -Wextra` (GCC/MinGW) ou `/W4` (MSVC). O código deve compilar **sem avisos**.
+- Kit instalado: **Qt 6.12.1 MinGW 64-bit (GCC 15.1)**. O `CMakeLists.txt` deve funcionar com esse kit (e não depender de MSVC).
+- Avisos do compilador ligados: `-Wall -Wextra`. O código deve compilar **sem avisos**.
+
+## Qt Creator via MCP (build, execução e diagnósticos)
+
+O repositório tem um `.mcp.json` que registra o servidor MCP do Qt Creator:
+
+| Servidor | Endereço | Requisito |
+| --- | --- | --- |
+| `qtcreator` | `http://127.0.0.1:3901` | Qt Creator aberto (uma única instância), com o projeto MITOMAGIA carregado |
+
+- **Compile, rode o jogo e rode os testes pelo servidor `qtcreator`**, usando o kit já configurado no Qt Creator. Não tente adivinhar caminhos do Qt ou do compilador.
+- Use também as ferramentas de C++ do servidor: diagnósticos do arquivo, busca de símbolos, referências, hierarquia de tipos e renomear símbolo no projeto todo.
+- Para o autor acompanhar, abra no editor do Qt Creator o arquivo que está sendo discutido.
+- Enquanto não existir `CMakeLists.txt`, não há projeto para o Qt Creator abrir. Assim que criá-lo, **peça ao autor para abrir o projeto no Qt Creator** (Arquivo → Abrir Arquivo ou Projeto → `CMakeLists.txt`, kit Qt 6.12.1 MinGW 64-bit) e, a partir daí, use o servidor.
+- Se o servidor não responder: avise o autor (normalmente o Qt Creator está fechado, com mais de uma instância aberta ou com outra porta). Não habilite as ferramentas de interface (clicar em widgets, ler a tela) do servidor.
 
 ## Restrições de linguagem (obrigatórias — RNF03/RNF04)
 
@@ -103,7 +117,7 @@ Arquivos gerados em tempo de execução (`historico.txt`, `opcoes.txt`) ficam ju
 
 Todos os critérios de aceite da seção 10 do `docs/DOCUMENTO_DE_PROJETO.md`, mais:
 
-- compila sem avisos nos dois compiladores suportados;
+- compila sem avisos no kit Qt 6.12.1 MinGW 64-bit (verificado pelo Qt Creator);
 - `mitomagia_testes` passa sem falhas;
 - nenhum vazamento conhecido (todo `new` tem um dono que faz `delete`);
 - nenhum recurso da lista proibida;

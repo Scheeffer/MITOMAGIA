@@ -2,6 +2,8 @@
 
 Prompt para colar no Claude Code, aberto na raiz do repositório. Ele conduz a v1 em 4 etapas, com parada para aprovação ao fim de cada uma.
 
+Antes de colar: deixe o Qt Creator aberto (uma única instância) e, ao abrir o Claude Code na pasta, aprove o servidor `qtcreator` do `.mcp.json` quando ele perguntar. O comando `/mcp` mostra se a conexão está ativa.
+
 ```
 ## Objetivo
 Implementar a versão 1 do MITOMAGIA, jogo de cartas por turnos (1 jogador x IA) em C++17 + Qt 6.12.1, exatamente como especificado na documentação do repositório. Ao final, o jogo deve rodar uma partida completa pela interface Qt, com a IA jogando sozinha, as 20 cartas e os 9 personagens carregados de arquivos .txt e o histórico gravado em disco.
@@ -13,12 +15,14 @@ Implementar a versão 1 do MITOMAGIA, jogo de cartas por turnos (1 jogador x IA)
 - docs/DOCUMENTO_DE_PROJETO.md define as regras (RN01–RN34), requisitos (RF01–RF17, RNF01–RNF09) e o catálogo das 20 cartas (seção 6).
 - O projeto será avaliado por um professor de POO que vai ler o código e perguntar sobre as decisões. Código claro e justificável vale mais que código esperto.
 - Repositório: pastas src/modelo, src/persistencia, src/interface, dados, recursos/arte, testes e docs já existem (vazias, com .gitkeep). Ainda não há CMakeLists.txt nem código.
+- Qt Creator via MCP: o .mcp.json do repositório registra o servidor "qtcreator" (http://127.0.0.1:3901). Antes de começar, confirme que ele está conectado. Toda compilação, execução do jogo e execução dos testes deve passar por ele, usando o kit Qt 6.12.1 MinGW 64-bit já configurado no Qt Creator. Use também as ferramentas de C++ dele (diagnósticos, símbolos, referências, renomear) e abra no editor do Qt Creator os arquivos que estiver explicando no relatório. As regras de uso estão na seção "Qt Creator via MCP" do CLAUDE.md.
 
 ## Requisitos — desenvolvimento em 4 etapas
-Faça UMA etapa por vez. Antes de começar cada etapa, apresente um plano curto (arquivos que vai criar e ordem). Ao terminar, compile, rode os testes e PARE com um relatório: o que foi feito, como testar, desvios da UML (com justificativa) e pendências. Só avance quando eu aprovar.
+Faça UMA etapa por vez. Antes de começar cada etapa, apresente um plano curto (arquivos que vai criar e ordem). Ao terminar, compile e rode os testes pelo servidor qtcreator e PARE com um relatório: o que foi feito, como testar, desvios da UML (com justificativa) e pendências. Só avance quando eu aprovar.
 
 ### Etapa 1 — Build e modelo (sem interface)
-- CMakeLists.txt na raiz com 3 alvos: mitomagia_modelo (biblioteca estática com src/modelo e src/persistencia; liga apenas Qt6::Core, por causa do GeradorAleatorio), mitomagia (executável Qt Widgets; nesta etapa basta um main.cpp que abre uma janela vazia) e mitomagia_testes (executável de console). Deve funcionar com MSVC e MinGW, com /W4 ou -Wall -Wextra.
+- CMakeLists.txt na raiz com 3 alvos: mitomagia_modelo (biblioteca estática com src/modelo e src/persistencia; liga apenas Qt6::Core, por causa do GeradorAleatorio), mitomagia (executável Qt Widgets; nesta etapa basta um main.cpp que abre uma janela vazia) e mitomagia_testes (executável de console). Kit Qt 6.12.1 MinGW 64-bit, com -Wall -Wextra.
+- Crie primeiro o CMakeLists.txt e o main.cpp mínimo e PARE para eu abrir o projeto no Qt Creator. Depois que eu confirmar, compile pelo servidor qtcreator para validar o build vazio e só então siga com o modelo.
 - src/modelo/Enumeracoes.h com as 8 enum class da seção 4 da UML.
 - Todas as classes do modelo da seção 3.1 a 3.3 da UML, mais LogPartida e GeradorAleatorio (seção 3.4).
 - Regras implementadas: fluxo do turno, Dracmas (renda 1→6, estoque 10, modificadores de renda), herói (escudo antes da vida, poder 1x/turno), combate (Provocar, Investida, Proteção, dano mútuo, 1 ataque por turno), zonas (mão 10, mesa 7, mão cheia → descarte, deck vazio → descarte embaralhado), gatilhos Ao entrar em campo / Ao morrer / Enquanto na mesa, e a IA da seção 3.1 da UML.
@@ -65,7 +69,7 @@ Faça UMA etapa por vez. Antes de começar cada etapa, apresente um plano curto 
 - Commit ou push sem eu pedir.
 
 ## Critério de aceite (geral)
-- Compila sem avisos com o kit Qt 6.12.1 (MSVC ou MinGW).
+- Compila sem avisos com o kit Qt 6.12.1 MinGW 64-bit, conferido pelos diagnósticos do Qt Creator (servidor qtcreator).
 - mitomagia_testes passa sem falhas ao fim de cada etapa.
 - Ao fim da Etapa 3, consigo jogar uma partida completa pela interface até vitória ou derrota, e a partida aparece na tela de histórico após reiniciar o programa.
 - Nenhum recurso proibido no código.
@@ -76,5 +80,5 @@ Faça UMA etapa por vez. Antes de começar cada etapa, apresente um plano curto 
 - Detalhes internos (algoritmos, layout com código ou com .ui do Qt Designer, formato exato das colunas dos .txt, estilo visual das telas): você decide e justifica no relatório.
 - Se disponíveis, use engineering:testing-strategy para planejar os testes da Etapa 1, engineering:debug para investigar falhas e engineering:architecture para registrar desvios da UML.
 
-Comece pela Etapa 1: leia os documentos e me apresente o plano da etapa antes de criar arquivos.
+Comece pela Etapa 1: confirme a conexão com o servidor qtcreator, leia os documentos e me apresente o plano da etapa antes de criar arquivos.
 ```

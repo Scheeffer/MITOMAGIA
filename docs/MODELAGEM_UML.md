@@ -16,11 +16,23 @@ O modelo tem 21 classes e 8 enum class em C++, divididos em três camadas: inter
 
 A interface depende do modelo e da persistência; o modelo não conhece a interface.
 
-## 2. Diagrama de classes
+## 2. Diagramas de classes
 
-![Diagrama de classes](uml/diagrama_classes.png)
+Os diagramas estão no projeto do Astah [`uml/MITOMAGIA.asta`](uml/MITOMAGIA.asta) e exportados em PNG em [`uml/diagramas/`](uml/diagramas/). O modelo do Astah é gerado a partir deste documento pelo script [`uml/gerar_uml_astah.js`](uml/gerar_uml_astah.js) (Astah > Tools > Script Editor, em um projeto novo): se este documento mudar, atualize os dados do script e gere de novo.
 
-O diagrama mostra as classes centrais do modelo. Alvo, ModificadorRenda, Historico, RegistroPartida e Opcoes aparecem no dicionário (seção 3); multiplicidades na seção 5.
+| Diagrama | Conteúdo |
+| --- | --- |
+| 1. Visão geral das camadas | Pacotes interface, modelo, persistencia, std e Qt e as dependências entre eles |
+| 2. Visão geral do modelo | As 21 classes do modelo e da persistência só com o nome, com todos os relacionamentos da seção 5 |
+| 3. Partida e jogadores | Partida, Jogador, JogadorHumano, JogadorIA, Heroi, Tesouro, ModificadorRenda, PilhaDeCartas, Mesa, LogPartida e GeradorAleatorio completos |
+| 4. Cartas e efeitos | Carta, Criatura, Feitico, Efeito, Atributos e Alvo completos |
+| 5. Persistência | Catalogo, Historico, RegistroPartida e Opcoes completos |
+| 6. Enumerações | As 8 enum class da seção 4 |
+| 7. Interface (Qt Widgets) | JanelaPrincipal, telas e WidgetCarta com as classes base do Qt (seção 6) |
+
+![Visão geral do modelo](uml/diagramas/2_visao_geral_modelo.png)
+
+Convenções C++ nos diagramas: itálico = classe abstrata ou função virtual pura (= 0); «virtual» = virtual com corpo; «override» = sobrescreve a base; «livre» = função não membro (operator<<) declarada no cabeçalho da classe. Parâmetros aparecem como `Tipo const&`, equivalente a `const Tipo&`.
 
 ## 3. Dicionário de classes
 
@@ -119,6 +131,8 @@ Notação: − privado, + público. Getters simples omitidos.
 | TelaHistorico | QWidget | Partidas anteriores e estatísticas por herói |
 
 As telas guardam apenas ponteiros para a Partida e chamam seus métodos públicos. Os widgets seguem a posse por parent do Qt (QObject), um mecanismo separado do new/delete do modelo.
+
+No diagrama 7 do Astah, os membros citados nesta tabela aparecem como atributos: JanelaPrincipal (−telas: QStackedWidget\*, −catalogo: Catalogo, −historico: Historico, −opcoes: Opcoes, −partida: Partida\*); TelaMulligan, TelaPartida e TelaResultado (−partida: Partida\*); TelaPartida (−timerTurno, −timerIA: QTimer\*); WidgetCarta (−carta: const Carta\* e o sinal +clicada()). Os demais membros das telas ficam a critério da implementação.
 
 ## 7. Decisões de projeto
 

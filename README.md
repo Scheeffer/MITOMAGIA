@@ -58,7 +58,7 @@ As regras completas estão em [`docs/DOCUMENTO_DE_PROJETO.md`](docs/DOCUMENTO_DE
 
 - **Qt 6.12.1** com o módulo Qt Widgets (instalado pelo Qt Online Installer / Maintenance Tool)
 - **Qt Creator 21** (recomendado) ou CMake 3.16+ na linha de comando
-- Compilador com suporte a **C++17**: o mesmo do kit Qt instalado (MSVC 2022 64-bit ou MinGW 64-bit)
+- Kit **Qt 6.12.1 MinGW 64-bit** (GCC 15.1, instalado junto com o Qt), com suporte a **C++17**
 
 ## Como compilar e executar
 
@@ -71,11 +71,15 @@ As regras completas estão em [`docs/DOCUMENTO_DE_PROJETO.md`](docs/DOCUMENTO_DE
 ### Pela linha de comando
 
 ```bash
-cmake -S . -B build -DCMAKE_PREFIX_PATH="<pasta-do-kit-Qt>"   # ex.: C:/Qt/6.12.1/msvc2022_64
+cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_PREFIX_PATH="<pasta-do-kit-Qt>"   # ex.: C:/Qt/6.12.1/mingw_64
 cmake --build build --config Release
 ```
 
-O executável fica em `build/` (ou `build/Release/`, conforme o gerador). A pasta `dados/` é copiada para junto do executável durante o build.
+O executável fica em `build/`. A pasta `dados/` é copiada para junto do executável durante o build.
+
+### Desenvolvimento com o Claude Code
+
+O `.mcp.json` registra o servidor MCP do Qt Creator (`http://127.0.0.1:3901`), que permite ao Claude Code compilar, rodar e analisar o projeto usando o kit configurado no Qt Creator. Para funcionar, o Qt Creator precisa estar aberto (uma instância só), com o servidor ativo em **Editar → Preferências → IA → Qt Creator MCP Server** na porta 3901.
 
 ## Testes do modelo
 
@@ -94,12 +98,13 @@ O programa imprime o resultado de cada verificação e termina com código difer
 MITOMAGIA/
 ├── CMakeLists.txt          # build: biblioteca do modelo, jogo (Qt) e testes
 ├── CLAUDE.md               # contexto do projeto para o Claude Code
+├── .mcp.json               # servidor MCP do Qt Creator (127.0.0.1:3901) para o Claude Code
 ├── README.md
 ├── dados/                  # cartas.txt e herois.txt (editáveis sem recompilar)
 ├── docs/
 │   ├── DOCUMENTO_DE_PROJETO.md   # requisitos, regras de negócio, catálogo de cartas
 │   ├── MODELAGEM_UML.md          # dicionário de classes, relações, decisões de projeto
-│   ├── uml/                      # diagrama de classes (imagem e arquivo do Astah)
+│   ├── uml/                      # MITOMAGIA.asta, diagramas/ (PNG) e gerar_uml_astah.js
 │   └── prompts/                  # prompts usados no desenvolvimento
 ├── recursos/
 │   └── arte/               # artes das cartas e dos heróis (.qrc)
@@ -141,7 +146,9 @@ Principais decisões:
 
 A rastreabilidade completa (conceito → classe → justificativa) está em [`docs/MODELAGEM_UML.md`](docs/MODELAGEM_UML.md).
 
-![Diagrama de classes](docs/uml/diagrama_classes.png)
+![Visão geral do modelo](docs/uml/diagramas/2_visao_geral_modelo.png)
+
+Os 7 diagramas (camadas, visão geral, partida e jogadores, cartas e efeitos, persistência, enumerações e interface) estão no projeto do Astah [`docs/uml/MITOMAGIA.asta`](docs/uml/MITOMAGIA.asta) e em PNG em [`docs/uml/diagramas/`](docs/uml/diagramas/).
 
 ## Documentação
 
