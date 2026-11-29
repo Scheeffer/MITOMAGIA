@@ -26,7 +26,7 @@ endif()
 # Modelo e persistencia em C++ puro. A unica dependencia do Qt e o Qt6::Core,
 # usado apenas pelo GeradorAleatorio (encapsula o QRandomGenerator).
 set(FONTES_MODELO
-    src/modelo/Enumeracoes.h
+    src/modelo/Enumeracoes.h           src/modelo/Enumeracoes.cpp
     src/modelo/GeradorAleatorio.h      src/modelo/GeradorAleatorio.cpp
     src/modelo/Atributos.h             src/modelo/Atributos.cpp
     src/modelo/Alvo.h                  src/modelo/Alvo.cpp
@@ -47,7 +47,11 @@ set(FONTES_MODELO
 )
 
 set(FONTES_PERSISTENCIA
+    src/persistencia/Campos.h          src/persistencia/Campos.cpp
     src/persistencia/Catalogo.h        src/persistencia/Catalogo.cpp
+    src/persistencia/RegistroPartida.h src/persistencia/RegistroPartida.cpp
+    src/persistencia/Historico.h       src/persistencia/Historico.cpp
+    src/persistencia/Opcoes.h          src/persistencia/Opcoes.cpp
 )
 
 add_library(mitomagia_modelo STATIC ${FONTES_MODELO} ${FONTES_PERSISTENCIA})
@@ -55,14 +59,38 @@ target_include_directories(mitomagia_modelo PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/s
 target_link_libraries(mitomagia_modelo PUBLIC Qt6::Core)
 target_compile_options(mitomagia_modelo PRIVATE ${AVISOS_COMPILADOR})
 
+# ------------------- DADOS (cartas.txt, herois.txt) --- #
+# Copiados para junto dos executaveis a cada build, para que uma edicao em
+# dados/ valha sem recompilar o codigo. historico.txt e opcoes.txt sao
+# criados pelo jogo nessa mesma pasta.
+add_custom_target(mitomagia_dados ALL
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+            ${CMAKE_CURRENT_SOURCE_DIR}/dados ${CMAKE_CURRENT_BINARY_DIR}/dados
+    COMMENT "Copiando dados/ para junto do executavel"
+)
+
 # ------------------- JOGO (INTERFACE QT) --- #
+# As telas so leem o estado e chamam os metodos publicos da Partida.
+# recursos.qrc embute a arte de recursos/arte/ (AUTORCC); sem imagem, a
+# interface desenha um placeholder.
 set(FONTES_INTERFACE
+    src/interface/Estilo.h             src/interface/Estilo.cpp
+    src/interface/WidgetCarta.h        src/interface/WidgetCarta.cpp
+    src/interface/TelaMenu.h           src/interface/TelaMenu.cpp
+    src/interface/TelaSelecaoHeroi.h   src/interface/TelaSelecaoHeroi.cpp
+    src/interface/TelaMulligan.h       src/interface/TelaMulligan.cpp
+    src/interface/TelaPartida.h        src/interface/TelaPartida.cpp
+    src/interface/TelaResultado.h      src/interface/TelaResultado.cpp
+    src/interface/TelaHistorico.h      src/interface/TelaHistorico.cpp
+    src/interface/JanelaPrincipal.h    src/interface/JanelaPrincipal.cpp
+    recursos/recursos.qrc
 )
 
 add_executable(mitomagia src/main.cpp ${FONTES_INTERFACE})
 set_target_properties(mitomagia PROPERTIES AUTOMOC ON AUTORCC ON)
 target_link_libraries(mitomagia PRIVATE mitomagia_modelo Qt6::Widgets)
 target_compile_options(mitomagia PRIVATE ${AVISOS_COMPILADOR})
+add_dependencies(mitomagia mitomagia_dados)
 
 # ------------------- TESTES DO MODELO --- #
 set(FONTES_TESTES
@@ -78,11 +106,14 @@ set(FONTES_TESTES
     testes/TestesCartas.cpp
     testes/TestesZonas.cpp
     testes/TestesPartida.cpp
+    testes/TestesPersistencia.cpp
 )
 
 add_executable(mitomagia_testes ${FONTES_TESTES})
 target_link_libraries(mitomagia_testes PRIVATE mitomagia_modelo)
 target_compile_options(mitomagia_testes PRIVATE ${AVISOS_COMPILADOR})
+add_dependencies(mitomagia_testes mitomagia_dados)
 
+# Os testes abrem dados/cartas.txt relativo a pasta do executavel.
 enable_testing()
-add_test(NAME mitomagia_testes COMMAND mitomagia_testes)
+add_test(NAME mitomagia_testes COMMAND mitomagia_testes WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})

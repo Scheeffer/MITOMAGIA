@@ -7,6 +7,7 @@ Carta::Carta(const std::string& id, const std::string& nome, int custo, ClasseCa
     : id(id),
       nome(nome),
       caminhoArte(caminhoArte),
+      frase(),
       custo(custo),
       classe(classe)
 {
@@ -30,6 +31,24 @@ std::string Carta::texto() const
         resultado += efeitos[i].texto();
     }
     return resultado;
+}
+
+/* Feitico nao tem ataque nem vida */
+Atributos Carta::getAtributos() const
+{
+    return Atributos();
+}
+
+// ------------------- FRASE COMICA --- //
+
+void Carta::setFrase(const std::string& novaFrase)
+{
+    frase = novaFrase;
+}
+
+const std::string& Carta::getFrase() const
+{
+    return frase;
 }
 
 // ------------------- EFEITOS --- //

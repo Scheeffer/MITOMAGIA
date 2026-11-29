@@ -38,11 +38,23 @@ public:
 
     virtual TipoCarta tipo() const = 0;
 
+    /* Tipo como aparece na carta (ex.: "Criatura — Monstro", "Feitiço") */
+    virtual std::string descricaoTipo() const = 0;
+
     /* Copia polimorfica: o Catalogo entrega copias dos modelos para o deck */
     virtual Carta* clonar() const = 0;
 
     /* Texto do corpo da carta: palavras-chave e efeitos */
     virtual std::string texto() const;
+
+    /* Ataque e vida atuais (0/0 fora da Criatura): a interface os mostra sem cast */
+    virtual Atributos getAtributos() const;
+
+    // ------------------- FRASE COMICA --- //
+
+    /* Frase de humor da carta (ex.: "ainda esta lendo o manual do escudo"); opcional */
+    void setFrase(const std::string& novaFrase);
+    const std::string& getFrase() const;
 
     // ------------------- EFEITOS --- //
 
@@ -69,6 +81,7 @@ private:
     std::string id;
     std::string nome;
     std::string caminhoArte;
+    std::string frase;
     int custo;
     ClasseCarta classe;
     std::vector<Efeito> efeitos;

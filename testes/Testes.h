@@ -25,4 +25,7 @@ void testarZonas(Verificador& verificador);
 /* Partida: turno, combate, efeitos, gatilhos e partidas simuladas contra a IA */
 void testarPartida(Verificador& verificador);
 
+/* Persistencia: cartas.txt, herois.txt, historico e opcoes */
+void testarPersistencia(Verificador& verificador);
+
 #endif // TESTES_H

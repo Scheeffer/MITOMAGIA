@@ -19,6 +19,7 @@ int main()
     testarCartas(verificador);
     testarZonas(verificador);
     testarPartida(verificador);
+    testarPersistencia(verificador);
 
     verificador.imprimirResumo();
     if (verificador.getFalhas() > 0) {

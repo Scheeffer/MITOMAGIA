@@ -9,8 +9,8 @@
 
 // ------------------- CONSTANTES --- //
 
-const std::string NOME_HUMANO = "Você";
-const std::string NOME_IA = "IA";
+const char* const NOME_HUMANO = "Você";
+const char* const NOME_IA = "IA";
 
 // ------------------- CICLO DE VIDA --- //
 
@@ -124,17 +124,11 @@ void Partida::desistir()
 /* Tudo e conferido antes de cobrar: se recusar, nada muda */
 bool Partida::jogarCarta(int indiceMao, const Alvo& alvo)
 {
-    if (terminou()) {
+    if (!podeJogarCarta(indiceMao, alvo)) {
         return false;
     }
     Jogador& jogador = jogadorDaVez();
     Carta* carta = jogador.getMao().cartaEm(indiceMao);
-    if (carta == nullptr || carta->getCusto() > jogador.getTesouro().getEstoque()) {
-        return false;
-    }
-    if (!carta->podeSerJogada(*this, jogador, alvo)) {
-        return false;
-    }
 
     jogador.getTesouro().pagar(carta->getCusto());
     jogador.getMao().remover(indiceMao);
@@ -148,22 +142,15 @@ bool Partida::jogarCarta(int indiceMao, const Alvo& alvo)
     return true;
 }
 
-/* Com Provocar na mesa inimiga, so uma criatura com Provocar pode ser atacada (RN22) */
 bool Partida::atacar(int atacante, int defensor)
 {
-    if (terminou()) {
+    if (!podeAtacar(atacante, defensor)) {
         return false;
     }
     Jogador& jogador = jogadorDaVez();
     Jogador& adversario = adversarioDe(jogador);
     Criatura* criaturaAtacante = jogador.getMesa().criaturaEm(atacante);
     Criatura* criaturaDefensora = adversario.getMesa().criaturaEm(defensor);
-    if (criaturaAtacante == nullptr || criaturaDefensora == nullptr || !criaturaAtacante->podeAtacar()) {
-        return false;
-    }
-    if (adversario.getMesa().temProvocar() && !criaturaDefensora->temProvocar()) {
-        return false;
-    }
 
     int danoCausado = criaturaAtacante->getAtaque();
     int danoRecebido = criaturaDefensora->getAtaque();
@@ -179,18 +166,12 @@ bool Partida::atacar(int atacante, int defensor)
 
 bool Partida::atacar(int atacante)
 {
-    if (terminou()) {
+    if (!podeAtacar(atacante)) {
         return false;
     }
     Jogador& jogador = jogadorDaVez();
     Jogador& adversario = adversarioDe(jogador);
     Criatura* criaturaAtacante = jogador.getMesa().criaturaEm(atacante);
-    if (criaturaAtacante == nullptr || !criaturaAtacante->podeAtacar()) {
-        return false;
-    }
-    if (adversario.getMesa().temProvocar()) {
-        return false;
-    }
 
     criaturaAtacante->atacar(adversario.getHeroi());
     jogador.registrarDanoCausado(criaturaAtacante->getAtaque());
@@ -201,17 +182,13 @@ bool Partida::atacar(int atacante)
     return true;
 }
 
-/* O poder nao e um ataque de criatura: ignora Provocar, como no Hearthstone */
 bool Partida::usarPoder(const Alvo& alvo)
 {
-    if (terminou()) {
+    if (!podeUsarPoder(alvo)) {
         return false;
     }
     Jogador& jogador = jogadorDaVez();
     Heroi& heroi = jogador.getHeroi();
-    if (!heroi.podeUsarPoder(jogador.getTesouro().getEstoque()) || !alvoEstaEmJogo(alvo)) {
-        return false;
-    }
 
     jogador.getTesouro().pagar(heroi.getCustoPoder());
     heroi.marcarPoderUsado();
@@ -246,6 +223,62 @@ void Partida::comprarCarta(Jogador& jogador)
     } else {
         log.registrar(jogador.getNome() + " não tem cartas para comprar");
     }
+}
+
+// ------------------- CONSULTA DAS ACOES (SEM ALTERAR NADA) --- //
+
+/* Custo, depois as regras do tipo de carta (mesa cheia, alvo obrigatorio...) */
+bool Partida::podeJogarCarta(int indiceMao, const Alvo& alvo) const
+{
+    if (terminou()) {
+        return false;
+    }
+    const Jogador& jogador = jogadorDaVez();
+    const Carta* carta = jogador.getMao().cartaEm(indiceMao);
+    if (carta == nullptr || carta->getCusto() > jogador.getTesouro().getEstoque()) {
+        return false;
+    }
+    return carta->podeSerJogada(*this, jogador, alvo);
+}
+
+/* Com Provocar na mesa inimiga, so uma criatura com Provocar pode ser atacada (RN22) */
+bool Partida::podeAtacar(int atacante, int defensor) const
+{
+    if (terminou()) {
+        return false;
+    }
+    const Jogador& jogador = jogadorDaVez();
+    const Jogador& adversario = adversarioDe(jogador);
+    const Criatura* criaturaAtacante = jogador.getMesa().criaturaEm(atacante);
+    const Criatura* criaturaDefensora = adversario.getMesa().criaturaEm(defensor);
+    if (criaturaAtacante == nullptr || criaturaDefensora == nullptr || !criaturaAtacante->podeAtacar()) {
+        return false;
+    }
+    return !adversario.getMesa().temProvocar() || criaturaDefensora->temProvocar();
+}
+
+/* Ao heroi: so se nao houver Provocar na mesa inimiga */
+bool Partida::podeAtacar(int atacante) const
+{
+    if (terminou()) {
+        return false;
+    }
+    const Jogador& jogador = jogadorDaVez();
+    const Criatura* criaturaAtacante = jogador.getMesa().criaturaEm(atacante);
+    if (criaturaAtacante == nullptr || !criaturaAtacante->podeAtacar()) {
+        return false;
+    }
+    return !adversarioDe(jogador).getMesa().temProvocar();
+}
+
+/* O poder nao e um ataque de criatura: ignora Provocar, como no Hearthstone */
+bool Partida::podeUsarPoder(const Alvo& alvo) const
+{
+    if (terminou()) {
+        return false;
+    }
+    const Jogador& jogador = jogadorDaVez();
+    return jogador.getHeroi().podeUsarPoder(jogador.getTesouro().getEstoque()) && alvoEstaEmJogo(alvo);
 }
 
 // ------------------- CONSULTA --- //
@@ -348,10 +381,10 @@ void Partida::criarJogadores(const std::string& personagem)
     catalogo.montarDeck(*ia, heroiIA.getClasse());
 }
 
-/* Repete enquanto houver mortes: um "Ao morrer" pode causar outras.
-   Quem esta na vez resolve primeiro (decide a morte simultanea dos herois) */
+/* Repete enquanto houver mortes: um "Ao morrer" pode causar outras */
 void Partida::resolverMortes()
 {
+    // Quem esta na vez resolve primeiro: isso decide a morte simultanea dos herois
     bool houveMorte = true;
     while (houveMorte && !terminou()) {
         bool morreuDaVez = resolverMortesDe(jogadorDaVez());
@@ -360,10 +393,10 @@ void Partida::resolverMortes()
     }
 }
 
-/* A criatura sai da mesa, perde os modificadores de renda que gerava, volta ao estado
-   impresso e vai para o descarte; so entao o "Ao morrer" dispara */
+/* A criatura morta vai para o descarte ja reiniciada; so entao o "Ao morrer" dispara */
 bool Partida::resolverMortesDe(Jogador& jogador)
 {
+    // Ao sair da mesa ela tambem leva embora os modificadores de renda que gerava
     bool algumaMorreu = false;
     Mesa& mesa = jogador.getMesa();
     for (int i = mesa.quantidade() - 1; i >= 0; i--) {

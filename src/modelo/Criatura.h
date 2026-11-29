@@ -28,10 +28,17 @@ public:
     bool podeSerJogada(const Partida& partida, const Jogador& dono, const Alvo& alvo) const override;
 
     TipoCarta tipo() const override;
+
+    /* "Criatura — Monstro" ou "Criatura — Lacaio" (DP02: a categoria e so um atributo) */
+    std::string descricaoTipo() const override;
+
     Carta* clonar() const override;
 
     /* Palavras-chave seguidas dos efeitos */
     std::string texto() const override;
+
+    /* Ataque e vida atuais (com dano e buffs) */
+    Atributos getAtributos() const override;
 
     // ------------------- COMBATE (SOBRECARGA DE atacar) --- //
 

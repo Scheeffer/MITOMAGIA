@@ -35,8 +35,7 @@ public:
     /* Assume a posse da carta e a coloca no deck */
     void receberCarta(Carta* carta);
 
-    /* Compra do topo do deck. Deck vazio: o descarte e embaralhado e vira deck (RN31).
-       Mao cheia: a carta vai direto para o descarte (RN28) */
+    /* Compra do topo; deck vazio recebe o descarte embaralhado (RN31); mao cheia descarta (RN28) */
     void comprarCarta(GeradorAleatorio& gerador);
 
     /* Perde quem tiver a vida do heroi zerada (RN08) */

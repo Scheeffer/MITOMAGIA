@@ -88,10 +88,17 @@ void testarCartas(Verificador& verificador)
                           "texto da carta junta palavras-chave e efeitos");
     verificador.verificar(texto.str() == "Cérbero Carente (6): " + cerbero->texto(),
                           "operator<< escreve nome, custo e texto");
-    delete cerbero;
 
     Carta* velo = copiaDoCatalogo(catalogo, "S4");
     verificador.verificar(velo->texto() == "ganha 2 Dracmas; +1 de renda por 3 turnos",
                           "texto de efeito por N turnos");
+
+    Carta* hoplitaDoCatalogo = copiaDoCatalogo(catalogo, "N1");
+    verificador.verificar(cerbero->descricaoTipo() == "Criatura — Monstro"
+                              && hoplitaDoCatalogo->descricaoTipo() == "Criatura — Lacaio"
+                              && velo->descricaoTipo() == "Feitiço",
+                          "descricaoTipo() polimorfico mostra o tipo e a categoria");
+    delete cerbero;
     delete velo;
+    delete hoplitaDoCatalogo;
 }

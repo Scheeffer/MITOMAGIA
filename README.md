@@ -2,7 +2,7 @@
 
 Jogo de cartas por turnos, estilo Hearthstone, ambientado na mitologia grega: você escolhe um deus, semideus ou titã e enfrenta a IA com um deck de 10 cartas. Desenvolvido em **C++17 com Qt 6 (Qt Widgets)** como projeto final da unidade curricular **PRG203405 — Programação Orientada a Objetos** (CST em Eletrônica Industrial, IFSC Campus Florianópolis).
 
-> **Status:** em desenvolvimento — versão 1 (v1) em implementação. Apresentação prevista para 11/12/2026.
+> **Status:** versão 1 (v1) implementada: partida completa contra a IA, 20 cartas, 9 personagens, histórico e opções em arquivo. As cartas ainda usam arte provisória (placeholder). Apresentação prevista para 11/12/2026.
 
 ---
 
@@ -52,6 +52,20 @@ O objetivo acadêmico é demonstrar, de forma justificada, os conceitos de POO d
 
 Palavras-chave das criaturas: **Provocar** (deve ser atacada primeiro), **Investida** (ataca no turno em que entra) e **Proteção** (ignora o primeiro dano).
 
+### Controles
+
+| Ação | Como fazer |
+| --- | --- |
+| Jogar uma carta | Clique na carta da mão. Se ela precisar de alvo, clique depois no alvo (borda vermelha) |
+| Atacar | Clique na sua criatura (borda verde = pode atacar) e depois na criatura ou no herói inimigo |
+| Usar o poder do herói | Clique no botão do poder e depois no alvo |
+| Cancelar uma seleção | Esc, botão direito ou clique numa área vazia do campo |
+| Encerrar o turno | Botão **Encerrar turno** (o turno também acaba sozinho após 60 s) |
+| Desistir | Aba **Opções**, à esquerda (conta como derrota) |
+| Pausa entre as ações da IA | Aba **Opções** (200 a 5000 ms, salva em `opcoes.txt`) |
+
+Passe o mouse sobre uma carta para ver o texto completo.
+
 As regras completas estão em [`docs/DOCUMENTO_DE_PROJETO.md`](docs/DOCUMENTO_DE_PROJETO.md).
 
 ## Requisitos
@@ -75,7 +89,17 @@ cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_PREFIX_PATH="<pasta-do-kit-Qt>"
 cmake --build build --config Release
 ```
 
-O executável fica em `build/`. A pasta `dados/` é copiada para junto do executável durante o build.
+O executável fica em `build/`. A pasta `dados/` é copiada para junto do executável durante o build. Para rodar fora do Qt Creator, a pasta `bin` do kit (ex.: `C:/Qt/6.12.1/mingw_64/bin`) precisa estar no `PATH`, ou rode `windeployqt` no executável para copiar as DLLs do Qt.
+
+Prefira uma pasta de build com caminho curto (ex.: `C:/build/MITOMAGIA`): caminhos muito longos fazem o CMake emitir avisos no Windows.
+
+### Repetir uma partida (semente fixa)
+
+```bash
+mitomagia --semente 42
+```
+
+Com `--semente N`, todas as partidas daquela execução usam a mesma sequência aleatória: mesmo herói da IA, mesma ordem dos decks, mesmo sorteio de quem começa. A semente de cada partida aparece na aba **Opções**. No Qt Creator, coloque `--semente 42` em **Projetos → Executar → Argumentos da linha de comando**.
 
 ### Desenvolvimento com o Claude Code
 
@@ -90,7 +114,7 @@ cmake --build build --target mitomagia_testes
 ./build/mitomagia_testes        # no Windows: build\mitomagia_testes.exe
 ```
 
-O programa imprime o resultado de cada verificação e termina com código diferente de zero se alguma falhar.
+O programa imprime o resultado de cada verificação (142 na v1) e termina com código diferente de zero se alguma falhar. Ele também está registrado no CTest (`ctest --test-dir build`), o que permite rodá-lo pelo painel de testes do Qt Creator. Os avisos de "linha ignorada" que saem no console são esperados: vêm dos testes que leem arquivos com linhas propositalmente inválidas.
 
 ## Estrutura do repositório
 
@@ -107,7 +131,8 @@ MITOMAGIA/
 │   ├── uml/                      # MITOMAGIA.asta, diagramas/ (PNG) e gerar_uml_astah.js
 │   └── prompts/                  # prompts usados no desenvolvimento
 ├── recursos/
-│   └── arte/               # artes das cartas e dos heróis (.qrc)
+│   ├── recursos.qrc        # embute a pasta arte/ no executável
+│   └── arte/               # cartas/<id>.png e herois/<personagem>.png
 ├── src/
 │   ├── modelo/             # regras do jogo — C++ puro
 │   ├── persistencia/       # leitura e gravação dos arquivos .txt
@@ -122,10 +147,14 @@ MITOMAGIA/
 | --- | --- | --- |
 | `dados/cartas.txt` | As 20 cartas da v1: tipo, categoria, classe, custo, atributos e efeitos | Lido ao iniciar |
 | `dados/herois.txt` | Classes e personagens: vida, escudo e poder | Lido ao iniciar |
-| `historico.txt` | Uma linha por partida: data, heróis, resultado, turnos | Gerado pelo jogo |
-| `opcoes.txt` | Preferências do jogador (pausa da IA) | Gerado pelo jogo |
+| `historico.txt` | Uma linha por partida: data, herói e classe do jogador, herói da IA, resultado, turnos | Gerado pelo jogo, junto do executável |
+| `opcoes.txt` | Preferências do jogador (pausa da IA) | Gerado pelo jogo quando a pausa é alterada |
 
-Os arquivos usam texto simples, uma linha por registro e campos separados por `;`. Para criar ou balancear cartas, basta editar `dados/cartas.txt` — não é preciso recompilar.
+Os arquivos usam texto simples, uma linha por registro e campos separados por `;`. As colunas estão em [`dados/FORMATO.md`](dados/FORMATO.md). Para criar ou balancear cartas, basta editar `dados/cartas.txt` — não é preciso recompilar. Uma linha inválida é ignorada e avisada no console; o jogo continua com as demais.
+
+### Arte
+
+Cada carta procura `recursos/arte/cartas/<id>.png` (ex.: `N1.png`) e cada herói `recursos/arte/herois/<personagem>.png` (ex.: `Zeus.png`). Sem a imagem, a carta é desenhada com a cor da classe e o nome. Depois de acrescentar uma imagem, rode o CMake de novo (no Qt Creator: **Compilar → Executar CMake**) para ela entrar no `.qrc`.
 
 ## Arquitetura e conceitos de POO
 
@@ -155,7 +184,9 @@ Os 7 diagramas (camadas, visão geral, partida e jogadores, cartas e efeitos, pe
 | Documento | Conteúdo |
 | --- | --- |
 | [Documento de Projeto](docs/DOCUMENTO_DE_PROJETO.md) | Requisitos (RF/RNF), regras de negócio (RN01–RN34), catálogo de cartas, interface, persistência, critérios de aceite, backlog |
-| [Modelagem UML](docs/MODELAGEM_UML.md) | Arquitetura, diagrama e dicionário de classes, enumerações, relacionamentos, decisões de projeto (DP01–DP11) |
+| [Modelagem UML](docs/MODELAGEM_UML.md) | Arquitetura, diagrama e dicionário de classes, enumerações, relacionamentos, decisões de projeto (DP01–DP11) e desvios aprovados na implementação |
+| [Checklist da v1](docs/CHECKLIST_V1.md) | Critérios de aceite da seção 10, item a item, com a evidência e como conferir cada um |
+| [Formato dos dados](dados/FORMATO.md) | Colunas de `cartas.txt` e `herois.txt` |
 
 ## Roadmap
 

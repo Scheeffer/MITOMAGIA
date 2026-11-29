@@ -1,6 +1,8 @@
 #ifndef ENUMERACOES_H
 #define ENUMERACOES_H
 
+#include <string>
+
 // ------------------- ENUMERACOES DO MODELO --- //
 // Conjuntos fechados de valores usados pelas regras (secao 4 da MODELAGEM_UML.md).
 // enum class evita numeros e textos magicos e nao converte sozinho para int.
@@ -62,8 +64,7 @@ enum class Gatilho
     EnquantoNaMesa
 };
 
-/* Quem recebe o efeito. CriaturaEscolhida e CriaturaAliada foram acrescentados
-   a UML para as cartas que restringem o alvo (T3, D4 e S2) */
+/* Quem recebe o efeito; CriaturaEscolhida e CriaturaAliada servem a T3, D4 e S2 */
 enum class TipoAlvo
 {
     Escolhido,
@@ -83,5 +84,31 @@ enum class ResultadoPartida
     Vitoria,
     Derrota
 };
+
+// ------------------- CONVERSAO PARA TEXTO (SOBRECARGA) --- //
+// Nome de cada valor como aparece nos arquivos .txt: igual ao identificador
+// do enum (ex.: ClasseHeroi::Tita -> "Tita").
+
+std::string paraTexto(ClasseHeroi valor);
+std::string paraTexto(ClasseCarta valor);
+std::string paraTexto(TipoCarta valor);
+std::string paraTexto(CategoriaCriatura valor);
+std::string paraTexto(TipoEfeito valor);
+std::string paraTexto(Gatilho valor);
+std::string paraTexto(TipoAlvo valor);
+std::string paraTexto(ResultadoPartida valor);
+
+// ------------------- CONVERSAO DE TEXTO (SOBRECARGA) --- //
+// Le o valor a partir do texto do arquivo; false se o texto nao corresponde
+// a nenhum valor (a saida fica como estava).
+
+bool deTexto(const std::string& texto, ClasseHeroi& saida);
+bool deTexto(const std::string& texto, ClasseCarta& saida);
+bool deTexto(const std::string& texto, TipoCarta& saida);
+bool deTexto(const std::string& texto, CategoriaCriatura& saida);
+bool deTexto(const std::string& texto, TipoEfeito& saida);
+bool deTexto(const std::string& texto, Gatilho& saida);
+bool deTexto(const std::string& texto, TipoAlvo& saida);
+bool deTexto(const std::string& texto, ResultadoPartida& saida);
 
 #endif // ENUMERACOES_H

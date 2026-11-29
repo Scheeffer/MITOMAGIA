@@ -282,6 +282,76 @@ void testarEfeitos(Verificador& verificador, Catalogo& catalogo)
                                   && atual.getTesouro().getEstoque() == estoqueAtual - 3 + 3,
                               "Imposto do Olimpo rouba 3 Dracmas do adversario");
     }
+    {
+        // Cura (D2 e T2) e ReduzirRenda (T4)
+        Partida partida(catalogo, "Zeus", SEMENTE_PARTIDA);
+        partida.iniciar();
+        partida.iniciarTurno();
+        Jogador& atual = partida.jogadorDaVez();
+        Jogador& outro = partida.adversarioDe(atual);
+        atual.getTesouro().receber(DRACMAS_DE_TESTE);
+
+        Heroi& heroi = atual.getHeroi();
+        heroi.receberDano(heroi.getEscudo() + 7);
+        colocarNaMao(atual, copiaDoCatalogo(catalogo, "D2"));
+        partida.jogarCarta(ultimaDaMao(atual), Alvo(heroi));
+        verificador.verificar(heroi.getVida() == heroi.getVidaMaxima() - 2,
+                              "Nectar Vencido cura 5 de vida do heroi escolhido");
+
+        colocarNaMao(atual, copiaDoCatalogo(catalogo, "T2"));
+        partida.jogarCarta(ultimaDaMao(atual), Alvo());
+        verificador.verificar(heroi.getVida() == heroi.getVidaMaxima(),
+                              "Ninfa de Oceano cura o proprio heroi ao entrar, sem passar da vida maxima");
+
+        int antes = resistenciaDoHeroi(outro);
+        int modificadoresAntes = static_cast<int>(outro.getTesouro().getModificadores().size());
+        colocarNaMao(atual, copiaDoCatalogo(catalogo, "T4"));
+        partida.jogarCarta(ultimaDaMao(atual), Alvo(outro.getHeroi()));
+        const std::vector<ModificadorRenda>& modificadores = outro.getTesouro().getModificadores();
+        bool reduziu = static_cast<int>(modificadores.size()) == modificadoresAntes + 1
+                       && modificadores.back().getValor() == -1 && modificadores.back().getTurnosRestantes() == 2;
+        verificador.verificar(antes - resistenciaDoHeroi(outro) == 2 && reduziu,
+                              "Hora do Lanche causa 2 de dano e reduz a renda inimiga em 1 por 2 turnos");
+    }
+}
+
+// ------------------- CONSULTAS DAS ACOES --- //
+
+/* As consultas usadas pela interface dao a mesma resposta que as acoes */
+void testarConsultas(Verificador& verificador, Catalogo& catalogo)
+{
+    Partida partida(catalogo, "Zeus", SEMENTE_PARTIDA);
+    partida.iniciar();
+    partida.iniciarTurno();
+    Jogador& atual = partida.jogadorDaVez();
+    Jogador& outro = partida.adversarioDe(atual);
+
+    colocarNaMao(atual, copiaDoCatalogo(catalogo, "D1"));
+    int indiceRaio = ultimaDaMao(atual);
+    int estoqueAntes = atual.getTesouro().getEstoque();
+    bool podia = partida.podeJogarCarta(indiceRaio, Alvo(outro.getHeroi()));
+    bool jogou = partida.jogarCarta(indiceRaio, Alvo(outro.getHeroi()));
+    verificador.verificar(!podia && !jogou && atual.getTesouro().getEstoque() == estoqueAntes
+                              && atual.getMao().quantidade() == indiceRaio + 1,
+                          "sem Dracmas: podeJogarCarta() e jogarCarta() recusam e nada muda");
+
+    atual.getTesouro().receber(DRACMAS_DE_TESTE);
+    verificador.verificar(!partida.podeJogarCarta(indiceRaio, Alvo())
+                              && partida.podeJogarCarta(indiceRaio, Alvo(outro.getHeroi())),
+                          "feitico com alvo: podeJogarCarta() exige um alvo valido");
+
+    colocarNaMesa(atual, novaCriatura("Atacante", 2, 2), true);
+    colocarNaMesa(outro, novaCriatura("Comum", 1, 1), true);
+    colocarNaMesa(outro, novaCriatura("Guarda", 1, 3, true), true);
+    verificador.verificar(!partida.podeAtacar(0) && !partida.podeAtacar(0, 0) && partida.podeAtacar(0, 1),
+                          "podeAtacar() segue a regra do Provocar, como atacar()");
+    verificador.verificar(partida.podeUsarPoder(Alvo(outro.getHeroi())) && !partida.podeUsarPoder(Alvo()),
+                          "podeUsarPoder() ignora Provocar, mas exige um alvo em jogo");
+
+    partida.desistir();
+    verificador.verificar(!partida.podeJogarCarta(indiceRaio, Alvo(outro.getHeroi())) && !partida.podeAtacar(0, 1)
+                              && !partida.podeUsarPoder(Alvo(outro.getHeroi())),
+                          "partida terminada: nenhuma acao e permitida");
 }
 
 // ------------------- PARTIDAS SIMULADAS --- //
@@ -358,6 +428,9 @@ void testarPartida(Verificador& verificador)
 
     verificador.secao("Partida: efeitos e gatilhos");
     testarEfeitos(verificador, catalogo);
+
+    verificador.secao("Partida: consultas usadas pela interface");
+    testarConsultas(verificador, catalogo);
 
     verificador.secao("Partida: simulacao contra a IA");
     testarPartidasSimuladas(verificador, catalogo);

@@ -1,0 +1,341 @@
+#include "WidgetCarta.h"
+
+#include "Estilo.h"
+
+#include "modelo/Atributos.h"
+#include "modelo/Carta.h"
+
+#include <QFile>
+#include <QFont>
+#include <QFontMetrics>
+#include <QMouseEvent>
+#include <QPainter>
+#include <QPen>
+
+// ------------------- CONSTANTES --- //
+// Proporcoes do desenho em relacao ao tamanho do widget: a mesma carta serve
+// para a mao, a mesa e o mulligan, cada uma com seu tamanho.
+
+const double MARGEM_EXTERNA = 2.0;
+const double RAIO_CANTO = 8.0;
+const double PROPORCAO_MARGEM = 0.05;
+
+const double FATIA_TOPO = 0.15;
+const double FATIA_ARTE = 0.33;
+const double FATIA_TIPO = 0.08;
+const double FATIA_RODAPE = 0.15;
+const double FATIA_FAIXA_ESTADO = 0.30;
+
+const double PROPORCAO_FONTE_NOME = 0.105;
+const double PROPORCAO_FONTE_TEXTO = 0.092;
+const double PROPORCAO_FONTE_TIPO = 0.082;
+const double PROPORCAO_FONTE_PLACEHOLDER = 0.12;
+const double PROPORCAO_FONTE_NUMERO = 0.62;
+const double PROPORCAO_FONTE_VERSO = 0.16;
+const int FONTE_MINIMA = 8;
+
+const int ESPESSURA_BORDA_NORMAL = 2;
+const int ESPESSURA_BORDA_DESTAQUE = 4;
+const int ESCURECER_MOLDURA = 160;
+const int ALFA_FAIXA_ESTADO = 170;
+const double DESLOCAMENTO_SOMBRA = 1.0;
+const double ESPACO_APOS_CUSTO = 3.0;
+const double RECUO_TEXTO_HORIZONTAL = 2.0;
+const double RECUO_TEXTO_VERTICAL = 1.0;
+
+const char* const COR_BORDA_NORMAL = "#11151f";
+const char* const COR_BORDA_DISPONIVEL = "#3ddc84";
+const char* const COR_BORDA_SELECIONADA = "#ffd400";
+const char* const COR_BORDA_ALVO = "#ff5a36";
+const char* const COR_VERSO = "#3b2a5c";
+const char* const COR_DETALHE_VERSO = "#c9a13b";
+const char* const COR_CUSTO = "#2d6cdf";
+const char* const COR_ATAQUE = "#d9971c";
+const char* const COR_VIDA = "#c8312f";
+const char* const COR_PERGAMINHO = "#f3ead7";
+const char* const COR_TINTA = "#2a2116";
+const char* const COR_LETRA_CLARA = "#fdf8ec";
+
+const char* const TEXTO_VERSO = "MITO\nMAGIA";
+
+// ------------------- AUXILIARES DO ARQUIVO --- //
+
+/* Fonte em pixels proporcional a medida, nunca menor que a minima */
+QFont fonteProporcional(const QFont& base, double medida, double proporcao, bool negrito)
+{
+    QFont fonte(base);
+    int tamanho = static_cast<int>(medida * proporcao);
+    fonte.setPixelSize(tamanho < FONTE_MINIMA ? FONTE_MINIMA : tamanho);
+    fonte.setBold(negrito);
+    return fonte;
+}
+
+// ------------------- CONSTRUTOR --- //
+
+WidgetCarta::WidgetCarta(const Carta* carta, QWidget* parent)
+    : QFrame(parent),
+      carta(nullptr),
+      arte(),
+      destaque(DestaqueCarta::Nenhum),
+      estado()
+{
+    setFrameShape(QFrame::NoFrame);
+    setCursor(Qt::PointingHandCursor);
+    setCarta(carta);
+}
+
+// ------------------- ESTADO --- //
+
+void WidgetCarta::setCarta(const Carta* novaCarta)
+{
+    if (novaCarta != carta) {
+        carta = novaCarta;
+        carregarArte();
+    }
+    // Mesmo ponteiro: a criatura pode ter mudado (dano, buff), entao redesenha sempre
+    atualizarDica();
+    update();
+}
+
+const Carta* WidgetCarta::getCarta() const
+{
+    return carta;
+}
+
+void WidgetCarta::setDestaque(DestaqueCarta novoDestaque)
+{
+    if (novoDestaque != destaque) {
+        destaque = novoDestaque;
+        update();
+    }
+}
+
+void WidgetCarta::setEstado(const QString& novoEstado)
+{
+    if (novoEstado != estado) {
+        estado = novoEstado;
+        update();
+    }
+}
+
+// ------------------- EVENTOS --- //
+
+void WidgetCarta::paintEvent(QPaintEvent* evento)
+{
+    Q_UNUSED(evento);
+    QPainter pintor(this);
+    pintor.setRenderHint(QPainter::Antialiasing);
+    QRectF area = QRectF(rect()).adjusted(MARGEM_EXTERNA, MARGEM_EXTERNA, -MARGEM_EXTERNA, -MARGEM_EXTERNA);
+    if (carta == nullptr) {
+        desenharVerso(pintor, area);
+    } else {
+        desenharFrente(pintor, area);
+    }
+}
+
+void WidgetCarta::mousePressEvent(QMouseEvent* evento)
+{
+    if (evento->button() == Qt::LeftButton) {
+        evento->accept();
+        emit clicada();
+        return;
+    }
+    // Ignorado aqui: o clique direito chega a tela, que cancela a selecao
+    QFrame::mousePressEvent(evento);
+}
+
+// ------------------- DESENHO --- //
+
+void WidgetCarta::desenharVerso(QPainter& pintor, const QRectF& area)
+{
+    pintor.setPen(QPen(corDaBorda(), ESPESSURA_BORDA_NORMAL));
+    pintor.setBrush(QColor(COR_VERSO));
+    pintor.drawRoundedRect(area, RAIO_CANTO, RAIO_CANTO);
+
+    double margem = area.width() * PROPORCAO_MARGEM * 2;
+    QRectF interna = area.adjusted(margem, margem, -margem, -margem);
+    pintor.setPen(QPen(QColor(COR_DETALHE_VERSO), ESPESSURA_BORDA_NORMAL));
+    pintor.setBrush(Qt::NoBrush);
+    pintor.drawRoundedRect(interna, RAIO_CANTO / 2, RAIO_CANTO / 2);
+    pintor.setFont(fonteProporcional(font(), area.width(), PROPORCAO_FONTE_VERSO, true));
+    pintor.drawText(interna, Qt::AlignCenter, TEXTO_VERSO);
+}
+
+void WidgetCarta::desenharFrente(QPainter& pintor, const QRectF& area)
+{
+    int espessura = (destaque == DestaqueCarta::Nenhum) ? ESPESSURA_BORDA_NORMAL : ESPESSURA_BORDA_DESTAQUE;
+    pintor.setPen(QPen(corDaBorda(), espessura));
+    pintor.setBrush(corDaClasse(carta->getClasse()).darker(ESCURECER_MOLDURA));
+    pintor.drawRoundedRect(area, RAIO_CANTO, RAIO_CANTO);
+
+    double margem = area.width() * PROPORCAO_MARGEM;
+    QRectF interna = area.adjusted(margem, margem, -margem, -margem);
+    double altura = interna.height();
+    bool temAtributos = carta->tipo() == TipoCarta::Criatura;
+    double alturaRodape = temAtributos ? altura * FATIA_RODAPE : 0.0;
+
+    // Faixas de cima para baixo: topo, arte, tipo, texto e (so criatura) ataque/vida
+    double y = interna.top();
+    QRectF faixaTopo(interna.left(), y, interna.width(), altura * FATIA_TOPO);
+    y += faixaTopo.height();
+    QRectF faixaArte(interna.left(), y, interna.width(), altura * FATIA_ARTE);
+    y += faixaArte.height();
+    QRectF faixaTipo(interna.left(), y, interna.width(), altura * FATIA_TIPO);
+    y += faixaTipo.height();
+    QRectF faixaTexto(interna.left(), y, interna.width(), interna.bottom() - y - alturaRodape);
+    QRectF faixaRodape(interna.left(), interna.bottom() - alturaRodape, interna.width(), alturaRodape);
+
+    desenharTopo(pintor, faixaTopo);
+    desenharArte(pintor, faixaArte);
+    desenharTexto(pintor, faixaTipo, faixaTexto);
+    if (temAtributos) {
+        desenharAtributos(pintor, faixaRodape);
+    }
+}
+
+/* Custo no circulo azul e o nome ao lado (cortado com "..." se nao couber) */
+void WidgetCarta::desenharTopo(QPainter& pintor, const QRectF& faixa)
+{
+    double diametro = faixa.height();
+    QRectF circulo(faixa.left(), faixa.top(), diametro, diametro);
+    desenharNumero(pintor, circulo, QColor(COR_CUSTO), carta->getCusto());
+
+    QRectF areaNome = faixa.adjusted(diametro + ESPACO_APOS_CUSTO, 0, 0, 0);
+    QFont fonte = fonteProporcional(font(), width(), PROPORCAO_FONTE_NOME, true);
+    pintor.setFont(fonte);
+    pintor.setPen(QColor(COR_LETRA_CLARA));
+    QString nome = QFontMetrics(fonte).elidedText(QString::fromStdString(carta->getNome()), Qt::ElideRight,
+                                                  static_cast<int>(areaNome.width()));
+    pintor.drawText(areaNome, Qt::AlignVCenter | Qt::AlignLeft, nome);
+}
+
+/* Arte do .qrc ou, sem arte, placeholder: cor da classe com o nome da carta */
+void WidgetCarta::desenharArte(QPainter& pintor, const QRectF& faixa)
+{
+    pintor.save();
+    pintor.setClipRect(faixa);
+    if (!arte.isNull()) {
+        QPixmap ajustada = arte.scaled(faixa.size().toSize(), Qt::KeepAspectRatioByExpanding,
+                                       Qt::SmoothTransformation);
+        double x = faixa.left() + (faixa.width() - ajustada.width()) / 2;
+        double y = faixa.top() + (faixa.height() - ajustada.height()) / 2;
+        pintor.drawPixmap(QPointF(x, y), ajustada);
+    } else {
+        pintor.fillRect(faixa, corDaClasse(carta->getClasse()));
+        pintor.setFont(fonteProporcional(font(), width(), PROPORCAO_FONTE_PLACEHOLDER, true));
+        QString nome = QString::fromStdString(carta->getNome());
+        int alinhamento = Qt::AlignCenter | Qt::TextWordWrap;
+        pintor.setPen(QColor(COR_TINTA));
+        pintor.drawText(faixa.translated(DESLOCAMENTO_SOMBRA, DESLOCAMENTO_SOMBRA), alinhamento, nome);
+        pintor.setPen(QColor(COR_LETRA_CLARA));
+        pintor.drawText(faixa, alinhamento, nome);
+    }
+
+    if (!estado.isEmpty()) {
+        double alturaFaixa = faixa.height() * FATIA_FAIXA_ESTADO;
+        QRectF faixaEstado(faixa.left(), faixa.bottom() - alturaFaixa, faixa.width(), alturaFaixa);
+        pintor.fillRect(faixaEstado, QColor(0, 0, 0, ALFA_FAIXA_ESTADO));
+        pintor.setFont(fonteProporcional(font(), width(), PROPORCAO_FONTE_TIPO, true));
+        pintor.setPen(QColor(COR_LETRA_CLARA));
+        pintor.drawText(faixaEstado, Qt::AlignCenter, estado);
+    }
+    pintor.restore();
+}
+
+/* Tipo e classe numa linha; texto (ou a frase, se nao houver texto) no pergaminho */
+void WidgetCarta::desenharTexto(QPainter& pintor, const QRectF& faixaTipo, const QRectF& faixaTexto)
+{
+    QFont fonteTipo = fonteProporcional(font(), width(), PROPORCAO_FONTE_TIPO, false);
+    fonteTipo.setItalic(true);
+    pintor.setFont(fonteTipo);
+    pintor.setPen(QColor(COR_LETRA_CLARA));
+    QString tipo = QString::fromStdString(carta->descricaoTipo()) + " · " + nomeDaClasse(carta->getClasse());
+    tipo = QFontMetrics(fonteTipo).elidedText(tipo, Qt::ElideRight, static_cast<int>(faixaTipo.width()));
+    pintor.drawText(faixaTipo, Qt::AlignCenter, tipo);
+
+    pintor.setPen(Qt::NoPen);
+    pintor.setBrush(QColor(COR_PERGAMINHO));
+    pintor.drawRoundedRect(faixaTexto, RAIO_CANTO / 2, RAIO_CANTO / 2);
+
+    QString texto = QString::fromStdString(carta->texto());
+    QFont fonteTexto = fonteProporcional(font(), width(), PROPORCAO_FONTE_TEXTO, false);
+    if (texto.isEmpty()) {
+        texto = QString::fromStdString(carta->getFrase());
+        fonteTexto.setItalic(true);
+    }
+    pintor.setFont(fonteTexto);
+    pintor.setPen(QColor(COR_TINTA));
+    QRectF areaTexto = faixaTexto.adjusted(RECUO_TEXTO_HORIZONTAL, RECUO_TEXTO_VERTICAL,
+                                           -RECUO_TEXTO_HORIZONTAL, -RECUO_TEXTO_VERTICAL);
+    pintor.drawText(areaTexto, Qt::AlignCenter | Qt::TextWordWrap, texto);
+}
+
+/* Ataque a esquerda e vida a direita, valores atuais */
+void WidgetCarta::desenharAtributos(QPainter& pintor, const QRectF& faixa)
+{
+    Atributos atributos = carta->getAtributos();
+    double diametro = faixa.height();
+    QRectF circuloAtaque(faixa.left(), faixa.top(), diametro, diametro);
+    QRectF circuloVida(faixa.right() - diametro, faixa.top(), diametro, diametro);
+    desenharNumero(pintor, circuloAtaque, QColor(COR_ATAQUE), atributos.getAtaque());
+    desenharNumero(pintor, circuloVida, QColor(COR_VIDA), atributos.getVida());
+}
+
+void WidgetCarta::desenharNumero(QPainter& pintor, const QRectF& circulo, const QColor& cor, int numero)
+{
+    pintor.setPen(QPen(QColor(COR_BORDA_NORMAL), 1));
+    pintor.setBrush(cor);
+    pintor.drawEllipse(circulo);
+    pintor.setFont(fonteProporcional(font(), circulo.height(), PROPORCAO_FONTE_NUMERO, true));
+    pintor.setPen(QColor(COR_LETRA_CLARA));
+    pintor.drawText(circulo, Qt::AlignCenter, QString::number(numero));
+}
+
+// ------------------- AUXILIARES --- //
+
+QColor WidgetCarta::corDaBorda() const
+{
+    switch (destaque) {
+    case DestaqueCarta::Nenhum:      return QColor(COR_BORDA_NORMAL);
+    case DestaqueCarta::Disponivel:  return QColor(COR_BORDA_DISPONIVEL);
+    case DestaqueCarta::Selecionada: return QColor(COR_BORDA_SELECIONADA);
+    case DestaqueCarta::AlvoValido:  return QColor(COR_BORDA_ALVO);
+    }
+    return QColor(COR_BORDA_NORMAL);
+}
+
+void WidgetCarta::carregarArte()
+{
+    arte = QPixmap();
+    if (carta == nullptr) {
+        return;
+    }
+    QString caminho = caminhoArteCarta(carta->getCaminhoArte());
+    if (QFile::exists(caminho)) {
+        arte.load(caminho);
+    }
+}
+
+void WidgetCarta::atualizarDica()
+{
+    if (carta == nullptr) {
+        setToolTip("");
+        return;
+    }
+    QString dica = "<b>" + QString::fromStdString(carta->getNome()).toHtmlEscaped() + "</b> — "
+                 + QString::number(carta->getCusto()) + " Dracmas<br><i>"
+                 + QString::fromStdString(carta->descricaoTipo()) + " · " + nomeDaClasse(carta->getClasse())
+                 + "</i>";
+    if (carta->tipo() == TipoCarta::Criatura) {
+        Atributos atributos = carta->getAtributos();
+        dica += "<br>Ataque " + QString::number(atributos.getAtaque()) + " · Vida "
+              + QString::number(atributos.getVida());
+    }
+    if (!carta->texto().empty()) {
+        dica += "<br>" + QString::fromStdString(carta->texto()).toHtmlEscaped();
+    }
+    if (!carta->getFrase().empty()) {
+        dica += "<br><i>\"" + QString::fromStdString(carta->getFrase()).toHtmlEscaped() + "\"</i>";
+    }
+    setToolTip(dica);
+}

@@ -1,0 +1,30 @@
+# MITOMAGIA - catalogo de cartas da v1 (formato descrito em FORMATO.md)
+# id;nome;tipo;categoria;classe;custo;ataque;vida;palavrasChave;efeitos;frase
+
+# ------------------- NEUTRAS --- #
+N1;Hoplita Estagiário;Criatura;Lacaio;Neutra;1;1;2;Provocar;-;ainda está lendo o manual do escudo
+N2;Mercador de Azeite;Criatura;Lacaio;Neutra;2;1;3;-;AoEntrarEmCampo:GanharDracmas:2:Nenhum;
+N3;Centauro Atrasado;Criatura;Monstro;Neutra;4;4;3;Investida;-;chega correndo, como sempre
+N4;Oráculo com Spoiler;Feitico;-;Neutra;2;-;-;-;AoJogar:ComprarCarta:2:Nenhum;
+N5;Imposto do Olimpo;Feitico;-;Neutra;3;-;-;-;AoJogar:RoubarDracmas:3:HeroiInimigo;
+
+# ------------------- DEUS --- #
+D1;Raio Mal Calibrado;Feitico;-;Deus;3;-;-;-;AoJogar:Dano:4:Escolhido;
+D2;Néctar Vencido;Feitico;-;Deus;2;-;-;-;AoJogar:Cura:5:Escolhido;
+D3;Sacerdote Dizimista;Criatura;Lacaio;Deus;3;2;3;-;EnquantoNaMesa:AumentarRenda:1:Nenhum;
+D4;Ciclope Ferreiro;Criatura;Monstro;Deus;5;4;6;-;AoEntrarEmCampo:Buff:2/0:CriaturaAliada;
+D5;Cérbero Carente;Criatura;Monstro;Deus;6;5;5;Provocar;AoMorrer:Dano:2:HeroiInimigo;
+
+# ------------------- SEMIDEUS --- #
+S1;Argonauta Remador;Criatura;Lacaio;Semideus;1;2;1;Investida;-;
+S2;Treino com Quíron;Feitico;-;Semideus;1;-;-;-;AoJogar:Buff:1/1:CriaturaAliada;
+S3;Pégaso sem Freio;Criatura;Monstro;Semideus;3;3;2;Investida,Protecao;-;
+S4;Velo de Ouro Falsificado;Feitico;-;Semideus;4;-;-;-;AoJogar:GanharDracmas:2:Nenhum|AoJogar:AumentarRenda:1:Nenhum:3;
+S5;Hidra Indecisa;Criatura;Monstro;Semideus;5;3;6;-;AoMorrer:ComprarCarta:1:Nenhum;cresceu outra cabeça
+
+# ------------------- TITA --- #
+T1;Carregador de Céu Júnior;Criatura;Lacaio;Tita;2;1;4;Provocar;-;
+T2;Ninfa de Oceano;Criatura;Lacaio;Tita;2;2;2;-;AoEntrarEmCampo:Cura:3:ProprioHeroi;
+T3;Fogo de Prometeu (Sem Nota);Feitico;-;Tita;3;-;-;-;AoJogar:Dano:3:CriaturaEscolhida|AoJogar:ComprarCarta:1:Nenhum;
+T4;Hora do Lanche de Cronos;Feitico;-;Tita;4;-;-;-;AoJogar:Dano:2:Escolhido|AoJogar:ReduzirRenda:1:HeroiInimigo:2;
+T5;Talos, o Portão de Bronze;Criatura;Monstro;Tita;6;4;8;Provocar,Protecao;-;

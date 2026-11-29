@@ -42,6 +42,11 @@ TipoCarta Feitico::tipo() const
     return TipoCarta::Feitico;
 }
 
+std::string Feitico::descricaoTipo() const
+{
+    return "Feitiço";
+}
+
 Carta* Feitico::clonar() const
 {
     return new Feitico(*this);

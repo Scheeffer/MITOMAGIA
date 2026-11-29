@@ -1,0 +1,906 @@
+#include "TelaPartida.h"
+
+#include "Estilo.h"
+#include "WidgetCarta.h"
+
+#include "modelo/Carta.h"
+#include "modelo/Criatura.h"
+#include "modelo/Heroi.h"
+#include "modelo/Jogador.h"
+#include "modelo/LogPartida.h"
+#include "modelo/Mesa.h"
+#include "modelo/Partida.h"
+#include "modelo/PilhaDeCartas.h"
+#include "modelo/Tesouro.h"
+#include "persistencia/Opcoes.h"
+
+#include <QBrush>
+#include <QColor>
+#include <QFile>
+#include <QFrame>
+#include <QHBoxLayout>
+#include <QIcon>
+#include <QKeyEvent>
+#include <QLabel>
+#include <QListWidget>
+#include <QListWidgetItem>
+#include <QMessageBox>
+#include <QMouseEvent>
+#include <QPushButton>
+#include <QSize>
+#include <QSpinBox>
+#include <QStringList>
+#include <QTabWidget>
+#include <QTimer>
+#include <QVBoxLayout>
+
+#include <string>
+
+// ------------------- CONSTANTES --- //
+
+const int LARGURA_CARTA_MAO = 100;
+const int ALTURA_CARTA_MAO = 150;
+const int LARGURA_CARTA_MESA = 100;
+const int ALTURA_CARTA_MESA = 135;
+const int LARGURA_VERSO = 34;
+const int ALTURA_VERSO = 50;
+const int LARGURA_BOTAO_HEROI = 230;
+const int ALTURA_BOTAO_HEROI = 62;
+const int LARGURA_BOTAO_PODER = 200;
+const int TAMANHO_ICONE_HEROI = 48;
+const int LARGURA_PAINEL_LATERAL = 270;
+const int MARGEM = 8;
+const int MARGEM_QUADRO = 4;
+const int ESPACO_ENTRE_CARTAS = 6;
+const int ESPACO_VERSOS = 3;
+const int TAMANHO_ROTULO_TURNO = 16;
+const int SEGUNDOS_DE_ALERTA = 10;
+
+const int PASSO_PAUSA_IA = 100;
+
+const char* const COR_MENSAGEM = "#ffd98a";
+const char* const COR_TEMPO_NORMAL = "#f3ead7";
+const char* const COR_TEMPO_ALERTA = "#ff5a36";
+const char* const COR_LINHA_DE_TURNO = "#c9a13b";
+const char* const PREFIXO_LINHA_DE_TURNO = "---";
+const char* const ESTILO_QUADRO = "QFrame#quadro { background-color: #262d40; border-radius: 10px; }";
+const char* const ESTILO_DESISTIR = "QPushButton { background-color: #b23a32; color: #fdf8ec; border-color: #7a241f; }"
+                                    "QPushButton:hover { background-color: #c9483f; }";
+
+// ------------------- CONSTRUTOR --- //
+
+TelaPartida::TelaPartida(Opcoes& opcoes, QWidget* parent)
+    : QWidget(parent),
+      partida(nullptr),
+      opcoes(opcoes),
+      timerTurno(new QTimer(this)),
+      timerIA(new QTimer(this)),
+      segundosRestantes(SEGUNDOS_POR_TURNO),
+      modo(ModoSelecao::Nenhum),
+      indiceSelecionado(NENHUM),
+      linhasDoLog(0),
+      fimAvisado(false),
+      botaoHeroiIA(new QPushButton),
+      recursosIA(new QLabel),
+      fileiraMaoIA(new QHBoxLayout),
+      maoIA(),
+      fileiraMesaIA(new QHBoxLayout),
+      mesaIA(),
+      rotuloTurno(new QLabel),
+      rotuloTempo(new QLabel),
+      rotuloMensagem(new QLabel),
+      botaoEncerrar(new QPushButton("Encerrar turno")),
+      fileiraMesaJogador(new QHBoxLayout),
+      mesaJogador(),
+      botaoHeroiJogador(new QPushButton),
+      botaoPoder(new QPushButton),
+      recursosJogador(new QLabel),
+      fileiraMaoJogador(new QHBoxLayout),
+      maoJogador(),
+      listaLog(new QListWidget),
+      campoPausa(new QSpinBox),
+      rotuloSemente(new QLabel)
+{
+    setFocusPolicy(Qt::ClickFocus);
+
+    QHBoxLayout* raiz = new QHBoxLayout(this);
+    raiz->setContentsMargins(MARGEM, MARGEM, MARGEM, MARGEM);
+    raiz->addWidget(criarPainelLateral());
+    raiz->addWidget(criarCampo(), 1);
+
+    timerTurno->setInterval(UM_SEGUNDO_MS);
+    timerIA->setSingleShot(true);
+
+    connect(timerTurno, &QTimer::timeout, this, &TelaPartida::segundoPassou);
+    connect(timerIA, &QTimer::timeout, this, &TelaPartida::executarAcaoIA);
+    connect(botaoHeroiIA, &QPushButton::clicked, this, &TelaPartida::heroiInimigoClicado);
+    connect(botaoHeroiJogador, &QPushButton::clicked, this, &TelaPartida::heroiAliadoClicado);
+    connect(botaoPoder, &QPushButton::clicked, this, &TelaPartida::poderClicado);
+    connect(botaoEncerrar, &QPushButton::clicked, this, &TelaPartida::encerrarTurnoClicado);
+    connect(campoPausa, &QSpinBox::valueChanged, this, &TelaPartida::pausaIAAlterada);
+}
+
+// ------------------- CICLO DA PARTIDA --- //
+
+void TelaPartida::comecar(Partida* novaPartida)
+{
+    partida = novaPartida;
+    fimAvisado = false;
+    cancelarSelecao();
+    mostrarMensagem("");
+    listaLog->clear();
+    linhasDoLog = 0;
+    if (partida == nullptr) {
+        return;
+    }
+
+    campoPausa->blockSignals(true);
+    campoPausa->setValue(opcoes.getPausaIA());
+    campoPausa->blockSignals(false);
+    rotuloSemente->setText("Semente desta partida: " + QString::number(partida->getSemente())
+                           + "\nPara repetir: mitomagia --semente " + QString::number(partida->getSemente()));
+    definirArteDoHeroi(botaoHeroiIA, partida->getIA().getHeroi());
+    definirArteDoHeroi(botaoHeroiJogador, partida->getHumano().getHeroi());
+
+    reiniciarRelogio();
+    atualizar();
+    if (!verificarFim()) {
+        agendarIA();
+    }
+}
+
+void TelaPartida::desligar()
+{
+    timerTurno->stop();
+    timerIA->stop();
+    cancelarSelecao();
+    esquecerCartas(maoIA);
+    esquecerCartas(mesaIA);
+    esquecerCartas(mesaJogador);
+    esquecerCartas(maoJogador);
+    partida = nullptr;
+}
+
+// ------------------- EVENTOS --- //
+
+void TelaPartida::mousePressEvent(QMouseEvent* evento)
+{
+    if (modo != ModoSelecao::Nenhum) {
+        cancelarSelecao();
+        mostrarMensagem("");
+        atualizar();
+    }
+    QWidget::mousePressEvent(evento);
+}
+
+void TelaPartida::keyPressEvent(QKeyEvent* evento)
+{
+    if (evento->key() == Qt::Key_Escape && modo != ModoSelecao::Nenhum) {
+        cancelarSelecao();
+        mostrarMensagem("");
+        atualizar();
+        return;
+    }
+    QWidget::keyPressEvent(evento);
+}
+
+// ------------------- SLOTS: CLIQUES --- //
+
+void TelaPartida::cartaClicada()
+{
+    int indice = indiceDoEmissor(maoJogador);
+    if (indice != NENHUM) {
+        cartaDaMaoClicada(indice);
+        return;
+    }
+    indice = indiceDoEmissor(mesaJogador);
+    if (indice != NENHUM) {
+        criaturaAliadaClicada(indice);
+        return;
+    }
+    indice = indiceDoEmissor(mesaIA);
+    if (indice != NENHUM) {
+        criaturaInimigaClicada(indice);
+    }
+    // Verso da mao da IA: nada a fazer
+}
+
+void TelaPartida::heroiAliadoClicado()
+{
+    if (!humanoPodeAgir()) {
+        return;
+    }
+    if (modo == ModoSelecao::Carta || modo == ModoSelecao::Poder) {
+        usarAlvo(Alvo(partida->getHumano().getHeroi()));
+    }
+}
+
+void TelaPartida::heroiInimigoClicado()
+{
+    if (!humanoPodeAgir()) {
+        return;
+    }
+    Heroi& heroi = partida->getIA().getHeroi();
+    if (modo == ModoSelecao::Carta || modo == ModoSelecao::Poder) {
+        usarAlvo(Alvo(heroi));
+    } else if (modo == ModoSelecao::Ataque) {
+        QString recusa = partida->getIA().getMesa().temProvocar()
+                       ? "Provocar: ataque primeiro uma criatura com Provocar."
+                       : "Esta criatura não pode atacar o herói agora.";
+        concluirAcao(partida->atacar(indiceSelecionado), recusa);
+    } else {
+        mostrarMensagem("Para atacar " + QString::fromStdString(heroi.getPersonagem())
+                        + ", clique antes em uma criatura sua ou no poder do herói.");
+    }
+}
+
+void TelaPartida::poderClicado()
+{
+    if (!humanoPodeAgir()) {
+        return;
+    }
+    if (modo == ModoSelecao::Poder) {
+        cancelarSelecao();
+        mostrarMensagem("");
+        atualizar();
+        return;
+    }
+    cancelarSelecao();
+    if (poderTemAlvo()) {
+        selecionar(ModoSelecao::Poder, NENHUM,
+                   "Escolha o alvo do poder (" + QString::number(partida->getHumano().getHeroi().getDanoPoder())
+                       + " de dano). Esc ou botão direito cancela.");
+    } else {
+        mostrarMensagem("Poder indisponível: já usado neste turno ou faltam Dracmas.");
+        atualizar();
+    }
+}
+
+void TelaPartida::encerrarTurnoClicado()
+{
+    if (!humanoPodeAgir()) {
+        return;
+    }
+    mostrarMensagem("");
+    passarTurno();
+}
+
+/* Os timers param enquanto a pergunta esta aberta: a partida nao muda por tras do dialogo */
+void TelaPartida::desistirClicado()
+{
+    if (partida == nullptr || partida->terminou()) {
+        return;
+    }
+    bool iaAgendada = timerIA->isActive();
+    timerTurno->stop();
+    timerIA->stop();
+
+    QMessageBox::StandardButton resposta =
+        QMessageBox::question(this, "Desistir", "Desistir conta como derrota. Quer mesmo desistir?");
+    if (resposta == QMessageBox::Yes) {
+        cancelarSelecao();
+        partida->desistir();
+        verificarFim();
+        return;
+    }
+    timerTurno->start();
+    if (iaAgendada) {
+        agendarIA();
+    }
+}
+
+/* O Opcoes limita a pausa a faixa permitida; o campo mostra o valor ja corrigido */
+void TelaPartida::pausaIAAlterada(int milissegundos)
+{
+    opcoes.setPausaIA(milissegundos);
+    if (campoPausa->value() != opcoes.getPausaIA()) {
+        campoPausa->blockSignals(true);
+        campoPausa->setValue(opcoes.getPausaIA());
+        campoPausa->blockSignals(false);
+    }
+    emit opcoesAlteradas();
+}
+
+// ------------------- SLOTS: TIMERS --- //
+
+void TelaPartida::segundoPassou()
+{
+    if (partida == nullptr || partida->terminou()) {
+        timerTurno->stop();
+        return;
+    }
+    segundosRestantes--;
+    if (segundosRestantes > 0) {
+        atualizarCentro();
+        return;
+    }
+    QString aviso = partida->ehVezDoHumano() ? "Seu tempo acabou: turno encerrado." : "O tempo da IA acabou.";
+    passarTurno();
+    mostrarMensagem(aviso);
+}
+
+/* Polimorfismo: a tela nao sabe que quem esta na vez e um JogadorIA, so pede a proxima acao */
+void TelaPartida::executarAcaoIA()
+{
+    if (partida == nullptr || partida->terminou() || partida->ehVezDoHumano()) {
+        return;
+    }
+    bool agiu = partida->jogadorDaVez().executarProximaAcao(*partida);
+    if (!agiu) {
+        passarTurno();
+        return;
+    }
+    atualizar();
+    if (!verificarFim()) {
+        agendarIA();
+    }
+}
+
+// ------------------- CLIQUES NAS CARTAS --- //
+
+/* Sem alvo: joga na hora. Precisa de alvo: espera o segundo clique */
+void TelaPartida::cartaDaMaoClicada(int indice)
+{
+    if (!humanoPodeAgir()) {
+        return;
+    }
+    if (modo == ModoSelecao::Carta && indice == indiceSelecionado) {
+        cancelarSelecao();
+        mostrarMensagem("");
+        atualizar();
+        return;
+    }
+    cancelarSelecao();
+    const Carta* carta = partida->getHumano().getMao().cartaEm(indice);
+    if (carta == nullptr) {
+        return;
+    }
+    QString nome = QString::fromStdString(carta->getNome());
+
+    if (partida->podeJogarCarta(indice, Alvo())) {
+        concluirAcao(partida->jogarCarta(indice, Alvo()), "");
+    } else if (cartaTemJogada(indice)) {
+        selecionar(ModoSelecao::Carta, indice, "Escolha o alvo de " + nome + ". Esc ou botão direito cancela.");
+    } else if (carta->getCusto() > partida->getHumano().getTesouro().getEstoque()) {
+        mostrarMensagem("Dracmas insuficientes: " + nome + " custa " + QString::number(carta->getCusto()) + ".");
+        atualizar();
+    } else {
+        mostrarMensagem("Não dá para jogar " + nome + " agora: mesa cheia ou nenhum alvo válido.");
+        atualizar();
+    }
+}
+
+void TelaPartida::criaturaAliadaClicada(int indice)
+{
+    if (!humanoPodeAgir()) {
+        return;
+    }
+    Criatura* criatura = partida->getHumano().getMesa().criaturaEm(indice);
+    if (criatura == nullptr) {
+        return;
+    }
+    if (modo == ModoSelecao::Carta || modo == ModoSelecao::Poder) {
+        usarAlvo(Alvo(*criatura));
+        return;
+    }
+    if (modo == ModoSelecao::Ataque && indice == indiceSelecionado) {
+        cancelarSelecao();
+        mostrarMensagem("");
+        atualizar();
+        return;
+    }
+    QString nome = QString::fromStdString(criatura->getNome());
+    if (criaturaTemAtaque(indice)) {
+        selecionar(ModoSelecao::Ataque, indice, "Escolha quem " + nome + " vai atacar. Esc ou botão direito cancela.");
+        return;
+    }
+    cancelarSelecao();
+    QString estado = estadoDaCriatura(*criatura, true);
+    QString motivo = estado.isEmpty() ? QString(".") : " (" + estado + ").";
+    mostrarMensagem(nome + " não pode atacar agora" + motivo);
+    atualizar();
+}
+
+void TelaPartida::criaturaInimigaClicada(int indice)
+{
+    if (!humanoPodeAgir()) {
+        return;
+    }
+    Criatura* criatura = partida->getIA().getMesa().criaturaEm(indice);
+    if (criatura == nullptr) {
+        return;
+    }
+    if (modo == ModoSelecao::Carta || modo == ModoSelecao::Poder) {
+        usarAlvo(Alvo(*criatura));
+    } else if (modo == ModoSelecao::Ataque) {
+        QString recusa = partida->getIA().getMesa().temProvocar()
+                       ? "Provocar: ataque primeiro uma criatura com Provocar."
+                       : "Ataque inválido.";
+        concluirAcao(partida->atacar(indiceSelecionado, indice), recusa);
+    } else {
+        mostrarMensagem("Para atacar, clique antes em uma criatura sua.");
+    }
+}
+
+void TelaPartida::usarAlvo(const Alvo& alvo)
+{
+    if (modo == ModoSelecao::Carta) {
+        concluirAcao(partida->jogarCarta(indiceSelecionado, alvo), "Alvo inválido para esta carta.");
+    } else if (modo == ModoSelecao::Poder) {
+        concluirAcao(partida->usarPoder(alvo), "Alvo inválido para o poder.");
+    }
+}
+
+// ------------------- FLUXO --- //
+
+void TelaPartida::selecionar(ModoSelecao novoModo, int indice, const QString& instrucao)
+{
+    modo = novoModo;
+    indiceSelecionado = indice;
+    mostrarMensagem(instrucao);
+    atualizar();
+}
+
+void TelaPartida::cancelarSelecao()
+{
+    modo = ModoSelecao::Nenhum;
+    indiceSelecionado = NENHUM;
+}
+
+/* Acao recusada nao muda nada no modelo; a selecao fica para o jogador tentar outro alvo */
+void TelaPartida::concluirAcao(bool aceita, const QString& recusa)
+{
+    if (aceita) {
+        cancelarSelecao();
+        mostrarMensagem("");
+    } else {
+        mostrarMensagem(recusa);
+    }
+    atualizar();
+    verificarFim();
+}
+
+void TelaPartida::passarTurno()
+{
+    cancelarSelecao();
+    timerIA->stop();
+    partida->encerrarTurno();
+    reiniciarRelogio();
+    atualizar();
+    if (!verificarFim()) {
+        agendarIA();
+    }
+}
+
+void TelaPartida::agendarIA()
+{
+    if (partida != nullptr && !partida->terminou() && !partida->ehVezDoHumano()) {
+        timerIA->start(opcoes.getPausaIA());
+    }
+}
+
+void TelaPartida::reiniciarRelogio()
+{
+    segundosRestantes = SEGUNDOS_POR_TURNO;
+    timerTurno->start();
+}
+
+bool TelaPartida::verificarFim()
+{
+    if (partida == nullptr || !partida->terminou()) {
+        return false;
+    }
+    if (!fimAvisado) {
+        fimAvisado = true;
+        timerTurno->stop();
+        timerIA->stop();
+        cancelarSelecao();
+        atualizar();
+        emit partidaTerminada();
+    }
+    return true;
+}
+
+// ------------------- CONSULTAS AO MODELO --- //
+
+bool TelaPartida::humanoPodeAgir() const
+{
+    return partida != nullptr && !partida->terminou() && partida->ehVezDoHumano();
+}
+
+bool TelaPartida::cartaTemJogada(int indiceMao)
+{
+    if (partida->podeJogarCarta(indiceMao, Alvo())) {
+        return true;
+    }
+    std::vector<Alvo> alvos = alvosEmJogo();
+    for (int i = 0; i < static_cast<int>(alvos.size()); i++) {
+        if (partida->podeJogarCarta(indiceMao, alvos[i])) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool TelaPartida::criaturaTemAtaque(int indiceMesa)
+{
+    if (partida->podeAtacar(indiceMesa)) {
+        return true;
+    }
+    int inimigas = partida->getIA().getMesa().quantidade();
+    for (int i = 0; i < inimigas; i++) {
+        if (partida->podeAtacar(indiceMesa, i)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool TelaPartida::poderTemAlvo()
+{
+    std::vector<Alvo> alvos = alvosEmJogo();
+    for (int i = 0; i < static_cast<int>(alvos.size()); i++) {
+        if (partida->podeUsarPoder(alvos[i])) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool TelaPartida::alvoValidoParaSelecao(const Alvo& alvo)
+{
+    if (modo == ModoSelecao::Carta) {
+        return partida->podeJogarCarta(indiceSelecionado, alvo);
+    }
+    if (modo == ModoSelecao::Poder) {
+        return partida->podeUsarPoder(alvo);
+    }
+    return false;
+}
+
+std::vector<Alvo> TelaPartida::alvosEmJogo()
+{
+    std::vector<Alvo> alvos;
+    alvos.push_back(Alvo(partida->getHumano().getHeroi()));
+    alvos.push_back(Alvo(partida->getIA().getHeroi()));
+    Mesa& mesaHumano = partida->getHumano().getMesa();
+    for (int i = 0; i < mesaHumano.quantidade(); i++) {
+        alvos.push_back(Alvo(*mesaHumano.criaturaEm(i)));
+    }
+    Mesa& mesaInimiga = partida->getIA().getMesa();
+    for (int i = 0; i < mesaInimiga.quantidade(); i++) {
+        alvos.push_back(Alvo(*mesaInimiga.criaturaEm(i)));
+    }
+    return alvos;
+}
+
+int TelaPartida::indiceDoEmissor(const std::vector<WidgetCarta*>& widgets) const
+{
+    for (int i = 0; i < static_cast<int>(widgets.size()); i++) {
+        if (widgets[i] == sender()) {
+            return i;
+        }
+    }
+    return NENHUM;
+}
+
+// ------------------- MONTAGEM --- //
+
+/* Abas "Log" (eventos da partida, RF13) e "Opções" (Desistir, RF11; pausa da IA, RF17) */
+QTabWidget* TelaPartida::criarPainelLateral()
+{
+    listaLog->setWordWrap(true);
+    listaLog->setFocusPolicy(Qt::NoFocus);
+    listaLog->setSelectionMode(QAbstractItemView::NoSelection);
+
+    campoPausa->setRange(opcoes.getPausaIAMinima(), opcoes.getPausaIAMaxima());
+    campoPausa->setSingleStep(PASSO_PAUSA_IA);
+    campoPausa->setSuffix(" ms");
+    campoPausa->setKeyboardTracking(false);
+    rotuloSemente->setWordWrap(true);
+
+    QPushButton* botaoDesistir = new QPushButton("Desistir");
+    botaoDesistir->setStyleSheet(ESTILO_DESISTIR);
+    connect(botaoDesistir, &QPushButton::clicked, this, &TelaPartida::desistirClicado);
+
+    QLabel* explicacaoPausa = new QLabel("Pausa entre as ações da IA (salva em opcoes.txt)");
+    explicacaoPausa->setWordWrap(true);
+    QLabel* explicacaoDesistir = new QLabel("Desistir conta como derrota.");
+    explicacaoDesistir->setWordWrap(true);
+
+    QWidget* abaOpcoes = new QWidget;
+    QVBoxLayout* layoutOpcoes = new QVBoxLayout(abaOpcoes);
+    layoutOpcoes->addWidget(explicacaoPausa);
+    layoutOpcoes->addWidget(campoPausa);
+    layoutOpcoes->addSpacing(MARGEM * 2);
+    layoutOpcoes->addWidget(rotuloSemente);
+    layoutOpcoes->addStretch();
+    layoutOpcoes->addWidget(explicacaoDesistir);
+    layoutOpcoes->addWidget(botaoDesistir);
+
+    QTabWidget* abas = new QTabWidget;
+    abas->setFixedWidth(LARGURA_PAINEL_LATERAL);
+    abas->addTab(listaLog, "Log");
+    abas->addTab(abaOpcoes, "Opções");
+    return abas;
+}
+
+/* De cima para baixo: IA (heroi e mao virada), mesa da IA, centro, sua mesa, seu heroi, sua mao */
+QWidget* TelaPartida::criarCampo()
+{
+    botaoHeroiIA->setFixedSize(LARGURA_BOTAO_HEROI, ALTURA_BOTAO_HEROI);
+    botaoHeroiJogador->setFixedSize(LARGURA_BOTAO_HEROI, ALTURA_BOTAO_HEROI);
+    botaoPoder->setFixedSize(LARGURA_BOTAO_PODER, ALTURA_BOTAO_HEROI);
+    botaoHeroiIA->setCursor(Qt::PointingHandCursor);
+    botaoHeroiJogador->setCursor(Qt::PointingHandCursor);
+    botaoHeroiIA->setFocusPolicy(Qt::NoFocus);
+    botaoHeroiJogador->setFocusPolicy(Qt::NoFocus);
+    botaoPoder->setFocusPolicy(Qt::NoFocus);
+    botaoEncerrar->setFocusPolicy(Qt::NoFocus);
+
+    rotuloTurno->setStyleSheet("font-weight: bold; font-size: " + QString::number(TAMANHO_ROTULO_TURNO) + "px;");
+    rotuloTempo->setStyleSheet("font-weight: bold; font-size: " + QString::number(TAMANHO_ROTULO_TURNO) + "px;");
+    rotuloMensagem->setStyleSheet(QString("color: ") + COR_MENSAGEM + ";");
+    rotuloMensagem->setWordWrap(true);
+
+    fileiraMaoIA->setSpacing(ESPACO_VERSOS);
+    fileiraMaoIA->addStretch();
+    fileiraMaoIA->addStretch();
+
+    QHBoxLayout* barraIA = new QHBoxLayout;
+    barraIA->addWidget(botaoHeroiIA);
+    barraIA->addWidget(recursosIA);
+    barraIA->addLayout(fileiraMaoIA, 1);
+
+    QHBoxLayout* centro = new QHBoxLayout;
+    centro->addWidget(rotuloTurno);
+    centro->addSpacing(MARGEM * 2);
+    centro->addWidget(rotuloTempo);
+    centro->addSpacing(MARGEM * 2);
+    centro->addWidget(rotuloMensagem, 1);
+    centro->addWidget(botaoEncerrar);
+
+    QHBoxLayout* barraJogador = new QHBoxLayout;
+    barraJogador->addWidget(botaoHeroiJogador);
+    barraJogador->addWidget(botaoPoder);
+    barraJogador->addWidget(recursosJogador);
+    barraJogador->addStretch();
+
+    QWidget* campo = new QWidget;
+    QVBoxLayout* layout = new QVBoxLayout(campo);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->addLayout(barraIA);
+    layout->addWidget(criarQuadro(fileiraMesaIA, ALTURA_CARTA_MESA, true));
+    layout->addLayout(centro);
+    layout->addWidget(criarQuadro(fileiraMesaJogador, ALTURA_CARTA_MESA, true));
+    layout->addLayout(barraJogador);
+    layout->addWidget(criarQuadro(fileiraMaoJogador, ALTURA_CARTA_MAO, false));
+    return campo;
+}
+
+QWidget* TelaPartida::criarQuadro(QHBoxLayout* fileira, int alturaMinima, bool comFundo)
+{
+    QFrame* quadro = new QFrame;
+    if (comFundo) {
+        quadro->setObjectName("quadro");
+        quadro->setStyleSheet(ESTILO_QUADRO);
+    }
+    quadro->setMinimumHeight(alturaMinima + 2 * MARGEM_QUADRO);
+    fileira->setContentsMargins(MARGEM_QUADRO, MARGEM_QUADRO, MARGEM_QUADRO, MARGEM_QUADRO);
+    fileira->setSpacing(ESPACO_ENTRE_CARTAS);
+    fileira->addStretch();
+    fileira->addStretch();
+    quadro->setLayout(fileira);
+    return quadro;
+}
+
+void TelaPartida::completarFileira(std::vector<WidgetCarta*>& widgets, QHBoxLayout* fileira, int quantidade,
+                                   int largura, int altura)
+{
+    while (static_cast<int>(widgets.size()) < quantidade) {
+        WidgetCarta* widget = new WidgetCarta(nullptr, this);
+        widget->setFixedSize(largura, altura);
+        // Antes do ultimo stretch: as cartas ficam centralizadas na fileira
+        fileira->insertWidget(fileira->count() - 1, widget);
+        connect(widget, &WidgetCarta::clicada, this, &TelaPartida::cartaClicada);
+        widgets.push_back(widget);
+    }
+    for (int i = 0; i < static_cast<int>(widgets.size()); i++) {
+        widgets[i]->setVisible(i < quantidade);
+    }
+}
+
+void TelaPartida::esquecerCartas(std::vector<WidgetCarta*>& widgets)
+{
+    for (int i = 0; i < static_cast<int>(widgets.size()); i++) {
+        widgets[i]->setCarta(nullptr);
+        widgets[i]->setDestaque(DestaqueCarta::Nenhum);
+        widgets[i]->setEstado("");
+    }
+}
+
+// ------------------- DESENHO --- //
+
+void TelaPartida::atualizar()
+{
+    if (partida == nullptr) {
+        return;
+    }
+    atualizarLadoIA();
+    atualizarCentro();
+    atualizarLadoJogador();
+    atualizarLog();
+}
+
+/* A mao da IA aparece virada (RN33): so a quantidade */
+void TelaPartida::atualizarLadoIA()
+{
+    Jogador& ia = partida->getIA();
+    bool podeAgir = humanoPodeAgir();
+
+    Alvo alvoHeroi(ia.getHeroi());
+    bool heroiEhAlvo = podeAgir && ((modo == ModoSelecao::Ataque && partida->podeAtacar(indiceSelecionado))
+                                    || alvoValidoParaSelecao(alvoHeroi));
+    atualizarHeroi(botaoHeroiIA, ia.getHeroi(), heroiEhAlvo);
+    recursosIA->setText(textoDosRecursos(ia, true));
+
+    completarFileira(maoIA, fileiraMaoIA, ia.getMao().quantidade(), LARGURA_VERSO, ALTURA_VERSO);
+    for (int i = 0; i < ia.getMao().quantidade(); i++) {
+        maoIA[i]->setCarta(nullptr);
+    }
+
+    Mesa& mesa = ia.getMesa();
+    completarFileira(mesaIA, fileiraMesaIA, mesa.quantidade(), LARGURA_CARTA_MESA, ALTURA_CARTA_MESA);
+    for (int i = 0; i < mesa.quantidade(); i++) {
+        Criatura* criatura = mesa.criaturaEm(i);
+        bool ehAlvo = podeAgir && ((modo == ModoSelecao::Ataque && partida->podeAtacar(indiceSelecionado, i))
+                                   || alvoValidoParaSelecao(Alvo(*criatura)));
+        mesaIA[i]->setCarta(criatura);
+        mesaIA[i]->setDestaque(ehAlvo ? DestaqueCarta::AlvoValido : DestaqueCarta::Nenhum);
+        mesaIA[i]->setEstado(estadoDaCriatura(*criatura, false));
+    }
+}
+
+void TelaPartida::atualizarCentro()
+{
+    QString vez = partida->ehVezDoHumano() ? "sua vez" : "vez da IA";
+    rotuloTurno->setText("Turno " + QString::number(partida->getTurno()) + " — " + vez);
+    QString cor = segundosRestantes <= SEGUNDOS_DE_ALERTA ? COR_TEMPO_ALERTA : COR_TEMPO_NORMAL;
+    rotuloTempo->setText(QString::number(segundosRestantes) + " s");
+    rotuloTempo->setStyleSheet("font-weight: bold; font-size: " + QString::number(TAMANHO_ROTULO_TURNO)
+                               + "px; color: " + cor + ";");
+    botaoEncerrar->setEnabled(humanoPodeAgir());
+}
+
+void TelaPartida::atualizarLadoJogador()
+{
+    Jogador& humano = partida->getHumano();
+    bool podeAgir = humanoPodeAgir();
+    Heroi& heroi = humano.getHeroi();
+
+    atualizarHeroi(botaoHeroiJogador, heroi, podeAgir && alvoValidoParaSelecao(Alvo(heroi)));
+    recursosJogador->setText(textoDosRecursos(humano, false));
+
+    if (modo == ModoSelecao::Poder) {
+        botaoPoder->setText("Cancelar poder");
+    } else if (heroi.foiPoderUsado()) {
+        botaoPoder->setText("Poder já usado\nneste turno");
+    } else {
+        botaoPoder->setText("Poder: " + QString::number(heroi.getDanoPoder()) + " de dano\n(custa "
+                            + QString::number(heroi.getCustoPoder()) + " Dracmas)");
+    }
+    botaoPoder->setEnabled(podeAgir && (modo == ModoSelecao::Poder || poderTemAlvo()));
+
+    Mesa& mesa = humano.getMesa();
+    completarFileira(mesaJogador, fileiraMesaJogador, mesa.quantidade(), LARGURA_CARTA_MESA, ALTURA_CARTA_MESA);
+    for (int i = 0; i < mesa.quantidade(); i++) {
+        Criatura* criatura = mesa.criaturaEm(i);
+        DestaqueCarta destaque = DestaqueCarta::Nenhum;
+        if (podeAgir) {
+            if (modo == ModoSelecao::Ataque && i == indiceSelecionado) {
+                destaque = DestaqueCarta::Selecionada;
+            } else if (alvoValidoParaSelecao(Alvo(*criatura))) {
+                destaque = DestaqueCarta::AlvoValido;
+            } else if ((modo == ModoSelecao::Nenhum || modo == ModoSelecao::Ataque) && criaturaTemAtaque(i)) {
+                destaque = DestaqueCarta::Disponivel;
+            }
+        }
+        mesaJogador[i]->setCarta(criatura);
+        mesaJogador[i]->setDestaque(destaque);
+        mesaJogador[i]->setEstado(estadoDaCriatura(*criatura, true));
+    }
+
+    PilhaDeCartas& mao = humano.getMao();
+    completarFileira(maoJogador, fileiraMaoJogador, mao.quantidade(), LARGURA_CARTA_MAO, ALTURA_CARTA_MAO);
+    for (int i = 0; i < mao.quantidade(); i++) {
+        DestaqueCarta destaque = DestaqueCarta::Nenhum;
+        if (podeAgir) {
+            if (modo == ModoSelecao::Carta && i == indiceSelecionado) {
+                destaque = DestaqueCarta::Selecionada;
+            } else if (cartaTemJogada(i)) {
+                destaque = DestaqueCarta::Disponivel;
+            }
+        }
+        maoJogador[i]->setCarta(mao.cartaEm(i));
+        maoJogador[i]->setDestaque(destaque);
+    }
+}
+
+/* Acrescenta so as linhas novas do LogPartida */
+void TelaPartida::atualizarLog()
+{
+    const LogPartida& log = partida->getLog();
+    int novas = log.quantidade() - linhasDoLog;
+    if (novas <= 0) {
+        return;
+    }
+    std::vector<std::string> linhas = log.ultimas(novas);
+    for (int i = 0; i < static_cast<int>(linhas.size()); i++) {
+        QListWidgetItem* item = new QListWidgetItem(QString::fromStdString(linhas[i]));
+        if (item->text().startsWith(PREFIXO_LINHA_DE_TURNO)) {
+            item->setForeground(QBrush(QColor(COR_LINHA_DE_TURNO)));
+        }
+        listaLog->addItem(item);
+    }
+    linhasDoLog = log.quantidade();
+    listaLog->scrollToBottom();
+}
+
+void TelaPartida::atualizarHeroi(QPushButton* botao, const Heroi& heroi, bool alvo)
+{
+    botao->setText(QString::fromStdString(heroi.getPersonagem()) + " · " + nomeDaClasse(heroi.getClasse())
+                   + "\nVida " + QString::number(heroi.getVida()) + "/" + QString::number(heroi.getVidaMaxima())
+                   + "   Escudo " + QString::number(heroi.getEscudo()));
+    botao->setStyleSheet(estiloDoHeroi(heroi.getClasse(), alvo));
+}
+
+/* Sem arte no .qrc o botao fica so com a cor da classe (placeholder) */
+void TelaPartida::definirArteDoHeroi(QPushButton* botao, const Heroi& heroi)
+{
+    QString caminho = caminhoArteHeroi(heroi.getPersonagem());
+    if (QFile::exists(caminho)) {
+        botao->setIcon(QIcon(caminho));
+        botao->setIconSize(QSize(TAMANHO_ICONE_HEROI, TAMANHO_ICONE_HEROI));
+    } else {
+        botao->setIcon(QIcon());
+    }
+}
+
+void TelaPartida::mostrarMensagem(const QString& mensagem)
+{
+    rotuloMensagem->setText(mensagem);
+}
+
+/* Renda efetiva; se um modificador a altera, a base aparece entre parenteses */
+QString TelaPartida::textoDosRecursos(const Jogador& jogador, bool mostrarMao) const
+{
+    const Tesouro& tesouro = jogador.getTesouro();
+    QString renda = QString::number(tesouro.rendaEfetiva());
+    if (tesouro.rendaEfetiva() != tesouro.getRenda()) {
+        renda += " (base " + QString::number(tesouro.getRenda()) + ")";
+    }
+    QString texto = "Dracmas " + QString::number(tesouro.getEstoque()) + "   Renda " + renda + "\nDeck "
+                  + QString::number(jogador.getDeck().quantidade()) + "   Descarte "
+                  + QString::number(jogador.getDescarte().quantidade());
+    if (mostrarMao) {
+        texto += "   Mão " + QString::number(jogador.getMao().quantidade());
+    }
+    return texto;
+}
+
+/* Explica por que a criatura nao ataca; so faz sentido para o seu lado, na sua vez */
+QString TelaPartida::estadoDaCriatura(const Criatura& criatura, bool doJogador) const
+{
+    QStringList partes;
+    if (criatura.estaProtegida()) {
+        partes << "Protegida";
+    }
+    if (doJogador && partida->ehVezDoHumano() && !criatura.podeAtacar()) {
+        if (criatura.getJaAtacou()) {
+            partes << "Já atacou";
+        } else if (criatura.getEntrouNesteTurno() && !criatura.temInvestida()) {
+            partes << "Recém-chegada";
+        }
+    }
+    return partes.join(" · ");
+}

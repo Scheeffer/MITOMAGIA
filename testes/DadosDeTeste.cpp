@@ -34,16 +34,20 @@ void preencherCatalogo(Catalogo& catalogo)
     const CategoriaCriatura MONSTRO = CategoriaCriatura::Monstro;
 
     // Neutras
-    catalogo.adicionarModelo(criaturaDoCatalogo("N1", "Hoplita Estagiário", ClasseCarta::Neutra, LACAIO,
-                                                1, 1, 2, true, false, false));
+    Criatura* hoplita = criaturaDoCatalogo("N1", "Hoplita Estagiário", ClasseCarta::Neutra, LACAIO,
+                                           1, 1, 2, true, false, false);
+    hoplita->setFrase("ainda está lendo o manual do escudo");
+    catalogo.adicionarModelo(hoplita);
 
     Criatura* mercador = criaturaDoCatalogo("N2", "Mercador de Azeite", ClasseCarta::Neutra, LACAIO,
                                             2, 1, 3, false, false, false);
     mercador->adicionarEfeito(Efeito(TipoEfeito::GanharDracmas, 2, Gatilho::AoEntrarEmCampo, TipoAlvo::Nenhum));
     catalogo.adicionarModelo(mercador);
 
-    catalogo.adicionarModelo(criaturaDoCatalogo("N3", "Centauro Atrasado", ClasseCarta::Neutra, MONSTRO,
-                                                4, 4, 3, false, true, false));
+    Criatura* centauro = criaturaDoCatalogo("N3", "Centauro Atrasado", ClasseCarta::Neutra, MONSTRO,
+                                            4, 4, 3, false, true, false);
+    centauro->setFrase("chega correndo, como sempre");
+    catalogo.adicionarModelo(centauro);
 
     Feitico* oraculo = feiticoDoCatalogo("N4", "Oráculo com Spoiler", ClasseCarta::Neutra, 2);
     oraculo->adicionarEfeito(Efeito(TipoEfeito::ComprarCarta, 2, Gatilho::AoJogar, TipoAlvo::Nenhum));
@@ -96,6 +100,7 @@ void preencherCatalogo(Catalogo& catalogo)
     Criatura* hidra = criaturaDoCatalogo("S5", "Hidra Indecisa", ClasseCarta::Semideus, MONSTRO,
                                          5, 3, 6, false, false, false);
     hidra->adicionarEfeito(Efeito(TipoEfeito::ComprarCarta, 1, Gatilho::AoMorrer, TipoAlvo::Nenhum));
+    hidra->setFrase("cresceu outra cabeça");
     catalogo.adicionarModelo(hidra);
 
     // Tita

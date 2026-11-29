@@ -23,6 +23,7 @@ public:
     bool podeSerJogada(const Partida& partida, const Jogador& dono, const Alvo& alvo) const override;
 
     TipoCarta tipo() const override;
+    std::string descricaoTipo() const override;
     Carta* clonar() const override;
 
     // ------------------- CONSULTA --- //

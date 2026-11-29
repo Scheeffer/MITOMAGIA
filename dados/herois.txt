@@ -1,0 +1,19 @@
+# MITOMAGIA - classes de heroi e personagens da v1 (formato descrito em FORMATO.md)
+
+# ------------------- CLASSES --- #
+# CLASSE;nome;vida;escudo;danoPoder;custoPoder
+CLASSE;Deus;30;10;5;5
+CLASSE;Semideus;20;15;2;1
+CLASSE;Tita;40;5;2;2
+
+# ------------------- PERSONAGENS --- #
+# PERSONAGEM;nome;classe
+PERSONAGEM;Zeus;Deus
+PERSONAGEM;Poseidon;Deus
+PERSONAGEM;Hades;Deus
+PERSONAGEM;Hércules;Semideus
+PERSONAGEM;Perseu;Semideus
+PERSONAGEM;Jasão;Semideus
+PERSONAGEM;Cronos;Tita
+PERSONAGEM;Oceano;Tita
+PERSONAGEM;Hiperião;Tita

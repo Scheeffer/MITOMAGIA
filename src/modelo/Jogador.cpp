@@ -18,10 +18,10 @@ Jogador::Jogador(const std::string& nome, const Heroi& heroi)
 {
 }
 
-/* Cada carta foi criada com new (clonar) e entregue a este jogador: delete de todas.
-   As zonas ficam com ponteiros soltos, mas morrem junto, sem usa-los */
+/* Cada carta foi criada com new (clonar) e entregue a este jogador: delete de todas */
 Jogador::~Jogador()
 {
+    // As zonas ficam com ponteiros soltos, mas morrem junto com o jogador sem usa-los
     for (int i = 0; i < static_cast<int>(cartas.size()); i++) {
         delete cartas[i];
     }

@@ -81,6 +81,11 @@ TipoCarta Criatura::tipo() const
     return TipoCarta::Criatura;
 }
 
+std::string Criatura::descricaoTipo() const
+{
+    return "Criatura — " + paraTexto(categoria);
+}
+
 /* O construtor de copia padrao basta: nenhum atributo e ponteiro dono de memoria */
 Carta* Criatura::clonar() const
 {
@@ -108,6 +113,11 @@ std::string Criatura::texto() const
         return palavrasChave;
     }
     return palavrasChave + "; " + efeitos;
+}
+
+Atributos Criatura::getAtributos() const
+{
+    return Atributos(ataque, vida);
 }
 
 // ------------------- COMBATE (SOBRECARGA DE atacar) --- //

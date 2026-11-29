@@ -1,6 +1,7 @@
 #ifndef CATALOGO_H
 #define CATALOGO_H
 
+#include "modelo/Efeito.h"
 #include "modelo/Enumeracoes.h"
 #include "modelo/Heroi.h"
 
@@ -15,8 +16,8 @@ class Jogador;
 // Guarda os modelos de todas as cartas e os herois disponiveis.
 // Composicao: e dono dos modelos (delete no destrutor). Os decks recebem
 // COPIAS via clonar(), e cada copia passa a pertencer ao Jogador.
-// Etapa 1: preenchido por codigo (adicionarModelo/adicionarHeroi).
-// Etapa 2: carregar() le cartas.txt e herois.txt usando os mesmos metodos.
+// carregar() le cartas.txt e herois.txt (formato em dados/FORMATO.md) e usa
+// adicionarModelo()/adicionarHeroi(), os mesmos metodos que os testes usam.
 
 class Catalogo
 {
@@ -27,6 +28,11 @@ public:
 
     /* Libera os modelos das cartas */
     ~Catalogo();
+
+    // ------------------- LEITURA DOS ARQUIVOS --- //
+
+    /* Le cartas e herois; false se um arquivo nao abrir; linha invalida e avisada e ignorada */
+    bool carregar(const std::string& arquivoCartas, const std::string& arquivoHerois);
 
     // ------------------- PREENCHIMENTO --- //
 
@@ -69,6 +75,37 @@ private:
 
     /* Heroi devolvido quando o catalogo esta vazio (vida 0) */
     Heroi heroiVazio() const;
+
+    // ------------------- LEITURA (AUXILIARES) --- //
+
+    bool carregarCartas(const std::string& arquivo);
+    bool carregarHerois(const std::string& arquivo);
+
+    /* Monta uma carta a partir dos campos de uma linha; nullptr e o motivo se invalida */
+    Carta* lerCarta(const std::vector<std::string>& campos, std::string& motivo) const;
+
+    /* Le a lista de palavras-chave (ex.: "Provocar,Protecao" ou "-") */
+    bool lerPalavrasChave(const std::string& campo, bool& provocar, bool& investida, bool& protecao,
+                          std::string& motivo) const;
+
+    /* Le a lista de efeitos (ex.: "AoJogar:Dano:4:Escolhido|AoJogar:ComprarCarta:1:Nenhum") */
+    bool lerEfeitos(const std::string& campo, TipoCarta tipo, std::vector<Efeito>& efeitos,
+                    std::string& motivo) const;
+
+    /* Le um efeito "Gatilho:Tipo:valor:Alvo[:duracao]"; no Buff o valor e "ataque/vida" */
+    bool lerEfeito(const std::string& texto, TipoCarta tipo, std::vector<Efeito>& efeitos,
+                   std::string& motivo) const;
+
+    /* Le uma linha "CLASSE;nome;vida;escudo;danoPoder;custoPoder" */
+    bool lerClasse(const std::vector<std::string>& campos, std::vector<Heroi>& classes,
+                   std::string& motivo) const;
+
+    /* Le uma linha "PERSONAGEM;nome;classe" usando os numeros da classe */
+    bool lerPersonagem(const std::vector<std::string>& campos, const std::vector<Heroi>& classes,
+                       std::string& motivo);
+
+    bool existeModelo(const std::string& id) const;
+    bool existeHeroi(const std::string& personagem) const;
 };
 
 #endif // CATALOGO_H

@@ -68,6 +68,15 @@ public:
     /* Compra 1 carta para o jogador e registra no log (inicio do turno e efeitos) */
     void comprarCarta(Jogador& jogador);
 
+    // ------------------- CONSULTA DAS ACOES (SEM ALTERAR NADA) --- //
+    // As acoes acima usam estas consultas antes de agir; a interface as usa para
+    // destacar as jogadas e os alvos validos sem repetir nenhuma regra.
+
+    bool podeJogarCarta(int indiceMao, const Alvo& alvo) const;
+    bool podeAtacar(int atacante, int defensor) const;
+    bool podeAtacar(int atacante) const;
+    bool podeUsarPoder(const Alvo& alvo) const;
+
     // ------------------- CONSULTA --- //
 
     Jogador& getHumano();
