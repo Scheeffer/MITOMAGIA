@@ -1,8 +1,8 @@
 # MITOMAGIA
 
-Jogo de cartas por turnos, estilo Hearthstone, ambientado na mitologia grega: você escolhe um deus, semideus ou titã e enfrenta a IA com um deck de 10 cartas. Desenvolvido em **C++17 com Qt 6 (Qt Widgets)** como projeto final da unidade curricular **PRG203405 — Programação Orientada a Objetos** (CST em Eletrônica Industrial, IFSC Campus Florianópolis).
+Jogo de cartas por turnos, estilo Hearthstone, ambientado na mitologia grega: você escolhe uma classe de herói (deus, semideus ou titã) e enfrenta a IA com um deck de 10 cartas. Desenvolvido em **C++17 com Qt 6 (Qt Widgets)** como projeto final da unidade curricular **PRG203405 — Programação Orientada a Objetos** (CST em Eletrônica Industrial, IFSC Campus Florianópolis).
 
-> **Status:** versão 1 (v1) implementada: partida completa contra a IA, 20 cartas, 9 personagens, histórico e opções em arquivo. As cartas ainda usam arte provisória (placeholder). Apresentação prevista para 11/12/2026.
+> **Status:** versão 1 (v1) implementada: partida completa contra a IA, 20 cartas, 9 personagens, histórico e opções em arquivo. As cartas ainda usam arte provisória (placeholder).
 
 ---
 
@@ -197,6 +197,6 @@ A v1 cobre: partida completa contra a IA, 3 classes de herói, 20 cartas, interf
 
 - **Autor:** Henzo Gabriel Scheeffer
 - **Unidade curricular:** PRG203405 — Programação Orientada a Objetos, IFSC Campus Florianópolis
-- **Regras:** inspiradas em Hearthstone; onde a documentação não define uma regra, vale a do Hearthstone.
+- **Regras:** inspiradas em Hearthstone
 - **Nome:** homenagem ao jogo fictício *Mitomagia* da série *Percy Jackson e os Olimpianos*. Projeto acadêmico, sem fins comerciais.
-- **Arte:** apenas imagens próprias ou de licença livre (domínio público / CC0), com a origem registrada.
+- **Arte:** apenas imagens próprias ou de licença livre (domínio público), com a origem registrada.
