@@ -1,0 +1,96 @@
+# MITOMAGIA — Roteiro da apresentação
+
+Apresentação em 11/12/2026. O professor vai ver o jogo funcionando, ler o código e perguntar sobre as decisões de POO. O roteiro tem 4 partes (abertura, demonstração, código e testes) e, no fim, as perguntas prováveis com resposta curta. Os tempos são sugestões: ajuste ao tempo que a banca der.
+
+## Antes de começar
+
+- [ ] Qt Creator aberto com o projeto, compilado sem avisos.
+- [ ] `mitomagia_testes` rodado: 142 verificações, 0 falhas.
+- [ ] Nos argumentos de execução do `mitomagia`, `--semente 251` (**Projects → Run → Command line arguments**; em português, **Projetos → Executar → Argumentos da linha de comando**).
+- [ ] `historico.txt` com algumas partidas, para a tela de Histórico não abrir vazia.
+- [ ] Projetor: a janela abre em 1366×768; confira se o texto das cartas está legível.
+- [ ] Plano B: se o computador da sala não tiver Qt, leve o executável preparado com `windeployqt` e a pasta `dados/` ao lado.
+
+## 1. Abertura (1 min)
+
+- Jogo de cartas por turnos estilo Hearthstone, mitologia grega em tom cômico, 1 jogador contra a IA.
+- Três camadas: **modelo** (regras em C++ puro), **persistência** (arquivos .txt) e **interface** (Qt Widgets). A interface depende do modelo, nunca o contrário (DP11).
+- Decisão central: o **Jogador é o único dono das suas cartas**; deck, mão, descarte e mesa só guardam ponteiros (DP01).
+
+## 2. Demonstração (6 a 8 min)
+
+Com `--semente 251` e o herói **Zeus**, a partida começa sempre igual:
+
+| | Valor |
+| --- | --- |
+| Herói da IA | Jasão (Semideus) |
+| Quem começa | Você |
+| Sua mão inicial | Hoplita Estagiário, Mercador de Azeite, Raio Mal Calibrado |
+| Suas próximas compras | Sacerdote Dizimista, Ciclope Ferreiro, Néctar Vencido |
+
+Não troque cartas no mulligan: a troca muda as compras seguintes. Se você fizer jogadas diferentes das abaixo, as ações da IA também mudam.
+
+| Passo | O que fazer | O que dizer |
+| --- | --- | --- |
+| 1 | Menu → Jogar → Zeus | 9 personagens, 3 por classe; as classes diferem só em números, lidos de `herois.txt` (DP03) |
+| 2 | Mulligan → Confirmar sem marcar | A IA também faz mulligan sozinha (troca as cartas de custo ≥ 5) |
+| 3 | Turno 1: jogar o **Hoplita** (1 Dracma) | Criatura com **Provocar**. Passe o mouse para mostrar o texto da carta |
+| 4 | Encerrar turno | A IA joga **uma ação por vez**, com pausa de um QTimer (DP05). Na aba Opções, mudar a pausa muda o ritmo na hora |
+| 5 | Seu turno 2: jogar o **Mercador** | Gatilho **Ao entrar em campo**: ganha 2 Dracmas |
+| 6 | Seu turno 3: clicar no **Raio** | Os alvos válidos ficam com borda vermelha. A tela pergunta ao modelo (`podeJogarCarta`) em vez de repetir a regra (DP11). Clicar no herói ou numa criatura inimiga |
+| 7 | Jogar o **Sacerdote** quando der | **Enquanto na mesa**: +1 de renda; some quando a criatura morre |
+| 8 | Atacar com uma criatura | Clicar na sua criatura (borda verde) e depois no alvo. Se a IA tiver Provocar, mostrar a recusa |
+| 9 | **Ciclope** com uma criatura sua na mesa | Efeito de entrada com alvo: exige escolher a criatura aliada (Buff +2 de ataque) |
+| 10 | Poder do herói, quando tiver 5 Dracmas | 1 vez por turno; ignora Provocar |
+| 11 | Aba Opções → Desistir (ou jogar até o fim) | Tela de resultado com turnos, dano causado e cartas jogadas |
+| 12 | Menu → Histórico | A partida foi gravada em `historico.txt`; estatísticas por herói e por classe |
+
+Durante a demo, aponte o **log** à esquerda e o **relógio de 60 s** do turno.
+
+## 3. Código (5 a 8 min)
+
+Abra os arquivos nesta ordem no Qt Creator:
+
+| Conceito | Onde mostrar | O que dizer |
+| --- | --- | --- |
+| Classe abstrata e polimorfismo | [Carta.h:34](../src/modelo/Carta.h#L34), [Criatura.cpp:33](../src/modelo/Criatura.cpp#L33), [Feitico.cpp:18](../src/modelo/Feitico.cpp#L18), [Partida.cpp:125](../src/modelo/Partida.cpp#L125) | `jogar()` é virtual pura. A Partida chama `carta->jogar()` sem saber se é Criatura ou Feitiço |
+| Polimorfismo do jogador | [Jogador.h:47](../src/modelo/Jogador.h#L47), [JogadorIA.cpp:17](../src/modelo/JogadorIA.cpp#L17), [TelaPartida.cpp:323](../src/interface/TelaPartida.cpp#L323) | A tela pede `executarProximaAcao()` a quem está na vez, sem saber que é a IA e sem `dynamic_cast` |
+| Ownership (DP01) | [Catalogo.cpp:103](../src/persistencia/Catalogo.cpp#L103), [Jogador.cpp:22](../src/modelo/Jogador.cpp#L22), [Partida.cpp:44](../src/modelo/Partida.cpp#L44), [JanelaPrincipal.cpp:190](../src/interface/JanelaPrincipal.cpp#L190) | O catálogo entrega cópias (`clonar()`); o Jogador apaga as suas cartas; a Partida apaga os jogadores; a janela apaga a Partida |
+| Destrutor virtual | [Carta.h:29](../src/modelo/Carta.h#L29), [Jogador.h:31](../src/modelo/Jogador.h#L31) | `delete` por ponteiro da base chama o destrutor da filha |
+| Objeto não copiável | [Jogador.h:82](../src/modelo/Jogador.h#L82) | Construtor de cópia privado e sem corpo: uma cópia faria `delete` duplicado |
+| Sobrecarga | [Criatura.cpp:126](../src/modelo/Criatura.cpp#L126) e [:135](../src/modelo/Criatura.cpp#L135), [Alvo.cpp:8](../src/modelo/Alvo.cpp#L8), [Atributos.cpp:14](../src/modelo/Atributos.cpp#L14), [Carta.h:70](../src/modelo/Carta.h#L70), [Carta.cpp:113](../src/modelo/Carta.cpp#L113) | `atacar(Criatura&)` e `atacar(Heroi&)`; três construtores de Alvo; `+` soma buff, `==` compara id, `<<` escreve a carta |
+| Algoritmo à mão | [PilhaDeCartas.cpp:56](../src/modelo/PilhaDeCartas.cpp#L56) | Fisher-Yates sem `<algorithm>` |
+| Persistência sem exceções | [Campos.cpp:60](../src/persistencia/Campos.cpp#L60) | `lerInteiro` confere o texto antes do `std::stoi`; arquivos conferidos com `is_open()` |
+| Qt sem lambdas | [TelaPartida.cpp:115](../src/interface/TelaPartida.cpp#L115) | `connect` com slot nomeado |
+
+A seção 8 de [MODELAGEM_UML.md](MODELAGEM_UML.md) liga cada conceito de POO a uma classe. Os diagramas estão em [uml/diagramas](uml/diagramas/).
+
+## 4. Testes (1 min)
+
+Rode o `mitomagia_testes`: 142 verificações, 0 falhas. Destaque:
+- **Regras isoladas da interface:** as regras são testadas no console, sem abrir janela.
+- **Simulação contra a IA:** 30 partidas terminam sem travar, e no fim nenhuma carta sumiu nem foi duplicada.
+
+## Perguntas prováveis
+
+| Pergunta | Resposta curta |
+| --- | --- |
+| Por que o Jogador é dono das cartas, e não o deck ou a mão? | A carta muda de zona o tempo todo. Se cada zona fosse dona, cada jogada transferiria a posse, com risco de `delete` duplicado ou vazamento (DP01) |
+| Por que Monstro e Lacaio não são subclasses? | Têm os mesmos atributos e o mesmo comportamento. Herança sem comportamento diferente não se justifica; viraram um `enum class` (DP02) |
+| Por que as classes de herói não são subclasses? | Só os números mudam, e eles vêm de `herois.txt` (DP03) |
+| Por que existe a classe Alvo? | O alvo pode ser criatura ou herói. Uma base comum exigiria herança múltipla, porque Criatura já herda de Carta (DP07) |
+| Para que serve `clonar()`? | O catálogo guarda `Carta*` e não sabe o tipo concreto. `clonar()` é a cópia polimórfica: cada tipo copia a si mesmo |
+| Por que os efeitos não são uma hierarquia de classes? | Os efeitos da v1 diferem só em tipo, valor e alvo. Como valor, eles cabem numa linha do `cartas.txt` (DP08) |
+| Como a interface não tem regras? | A tela pergunta ao modelo (`podeJogarCarta`, `podeAtacar`, `podeUsarPoder`) para destacar jogadas, e a ação confere de novo (DP11) |
+| Por que a IA faz uma ação por chamada? | Para a interface dar uma pausa entre as jogadas com QTimer, sem travar a janela (DP05) |
+| Por que o GeradorAleatorio? | Concentra toda a aleatoriedade, isola o único uso do Qt no modelo e permite a semente fixa da demo (DP06) |
+| E se o arquivo de cartas tiver erro? | A linha é ignorada e avisada no console; o jogo segue com as outras. Nada de exceção |
+| Onde há `new` e onde há `delete`? | Cartas: `clonar()` → `Jogador::~Jogador`. Modelos: leitura do catálogo → `Catalogo::~Catalogo`. Jogadores: `Partida` → `~Partida`. Partida: `JanelaPrincipal` → `liberarPartida`. Widgets: posse por parent do Qt |
+| O que é o `static_cast<int>`? | Conversão explícita do `size()` do vetor (sem sinal) para `int`, para comparar com índices sem aviso do compilador |
+
+## Pontos fracos para assumir
+
+- A IA segue regras fixas, de propósito; os níveis de dificuldade estão no backlog.
+- A interface foi testada à mão; os testes automáticos cobrem o modelo e a persistência.
+- `turno` soma os turnos dos dois lados (regra interpretada, registrada na seção 7.1 da UML).
+- Se a arte ainda não estiver pronta, as cartas usam o placeholder.

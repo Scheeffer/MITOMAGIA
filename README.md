@@ -186,6 +186,7 @@ Os 7 diagramas (camadas, visão geral, partida e jogadores, cartas e efeitos, pe
 | [Documento de Projeto](docs/DOCUMENTO_DE_PROJETO.md) | Requisitos (RF/RNF), regras de negócio (RN01–RN34), catálogo de cartas, interface, persistência, critérios de aceite, backlog |
 | [Modelagem UML](docs/MODELAGEM_UML.md) | Arquitetura, diagrama e dicionário de classes, enumerações, relacionamentos, decisões de projeto (DP01–DP11) e desvios aprovados na implementação |
 | [Checklist da v1](docs/CHECKLIST_V1.md) | Critérios de aceite da seção 10, item a item, com a evidência e como conferir cada um |
+| [Roteiro da apresentação](docs/ROTEIRO_APRESENTACAO.md) | Demonstração com semente fixa, código a mostrar e perguntas prováveis sobre as decisões de POO |
 | [Formato dos dados](dados/FORMATO.md) | Colunas de `cartas.txt` e `herois.txt` |
 
 ## Roadmap
