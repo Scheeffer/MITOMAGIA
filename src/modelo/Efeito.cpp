@@ -66,8 +66,10 @@ void Efeito::aplicar(Partida& partida, Jogador& dono, const Alvo& alvoEscolhido,
         break;
     case TipoEfeito::Cura:
         if (destino.ehValido()) {
+            int vidaAntes = vidaDoAlvo(destino);
             destino.curar(valor);
-            log.registrar("  " + destino.descricao() + " recupera " + std::to_string(valor) + " de vida");
+            int recuperado = vidaDoAlvo(destino) - vidaAntes;
+            log.registrar("  " + destino.descricao() + " recupera " + std::to_string(recuperado) + " de vida");
         }
         break;
     case TipoEfeito::ComprarCarta:
@@ -75,10 +77,14 @@ void Efeito::aplicar(Partida& partida, Jogador& dono, const Alvo& alvoEscolhido,
             partida.comprarCarta(dono);
         }
         break;
-    case TipoEfeito::GanharDracmas:
+    case TipoEfeito::GanharDracmas: {
+        // O estoque tem limite: o log mostra o que entrou de fato
+        int estoqueAntes = dono.getTesouro().getEstoque();
         dono.getTesouro().receber(valor);
-        log.registrar("  " + dono.getNome() + " ganha " + std::to_string(valor) + " Dracmas");
+        int ganho = dono.getTesouro().getEstoque() - estoqueAntes;
+        log.registrar("  " + dono.getNome() + " ganha " + std::to_string(ganho) + " Dracmas");
         break;
+    }
     case TipoEfeito::Buff:
         if (destino.ehCriatura()) {
             destino.getCriatura()->aplicarBuff(bonus);
@@ -182,6 +188,17 @@ TipoAlvo Efeito::getTipoAlvo() const
 int Efeito::getDuracao() const
 {
     return duracao;
+}
+
+int Efeito::vidaDoAlvo(const Alvo& alvoEscolhido) const
+{
+    if (alvoEscolhido.ehHeroi()) {
+        return alvoEscolhido.getHeroi()->getVida();
+    }
+    if (alvoEscolhido.ehCriatura()) {
+        return alvoEscolhido.getCriatura()->getVida();
+    }
+    return 0;
 }
 
 // ------------------- TEXTO DA CARTA --- //

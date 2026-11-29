@@ -302,6 +302,9 @@ void testarEfeitos(Verificador& verificador, Catalogo& catalogo)
         partida.jogarCarta(ultimaDaMao(atual), Alvo());
         verificador.verificar(heroi.getVida() == heroi.getVidaMaxima(),
                               "Ninfa de Oceano cura o proprio heroi ao entrar, sem passar da vida maxima");
+        std::vector<std::string> ultima = partida.getLog().ultimas(1);
+        verificador.verificar(!ultima.empty() && ultima[0].find("recupera 2 de vida") != std::string::npos,
+                              "o log da cura mostra o que foi recuperado de fato (2), nao o valor da carta (3)");
 
         int antes = resistenciaDoHeroi(outro);
         int modificadoresAntes = static_cast<int>(outro.getTesouro().getModificadores().size());
