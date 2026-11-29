@@ -154,7 +154,7 @@ Os arquivos usam texto simples, uma linha por registro e campos separados por `;
 
 ### Arte
 
-Cada carta procura `recursos/arte/cartas/<id>.png` (ex.: `N1.png`) e cada herói `recursos/arte/herois/<personagem>.png` (ex.: `Zeus.png`). Sem a imagem, a carta é desenhada com a cor da classe e o nome. Depois de acrescentar uma imagem, rode o CMake de novo (no Qt Creator: **Compilar → Executar CMake**) para ela entrar no `.qrc`.
+Cada carta procura `recursos/arte/cartas/<id>.png` (ex.: `N1.png`) e cada herói `recursos/arte/herois/<personagem>.png` (ex.: `Zeus.png`). Sem a imagem, a carta é desenhada com a cor da classe e o nome. Depois de acrescentar uma imagem, rode o CMake de novo (no Qt Creator: **Build → Run CMake**) para ela entrar no `.qrc`. O formato de cada imagem e a lista das 29 imagens estão em [`recursos/arte/LEIAME.md`](recursos/arte/LEIAME.md). A origem de cada uma é registrada em [`recursos/arte/CREDITOS.md`](recursos/arte/CREDITOS.md).
 
 ## Arquitetura e conceitos de POO
 

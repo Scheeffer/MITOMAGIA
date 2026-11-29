@@ -1,0 +1,78 @@
+# Arte do MITOMAGIA
+
+Guia para produzir e colocar as 29 imagens do jogo: 20 cartas e 9 heróis. Enquanto uma imagem não existe, o jogo desenha um placeholder com a cor da classe e o nome. Por isso, cada imagem pode entrar sozinha, sem mudar código.
+
+## Regras (RNF07)
+
+- **Origem:** só imagem **própria** (desenhada ou fotografada por você) ou de **licença livre** (domínio público ou CC0). Nada de arte de outros jogos, filmes ou livros, nem imagem "achada no Google".
+- **Registro:** cada arquivo tem uma linha em [CREDITOS.md](CREDITOS.md), com autor, origem e licença.
+- **Imagem gerada por IA:** a licença depende da ferramenta. Confirme com o professor se ela vale como "arte própria" e registre a ferramenta em CREDITOS.md.
+
+## Formato
+
+| | Cartas | Heróis |
+| --- | --- | --- |
+| Pasta | `recursos/arte/cartas/` | `recursos/arte/herois/` |
+| Nome do arquivo | `<id>.png` (ex.: `N1.png`) | `<personagem>.png`, igual ao `dados/herois.txt`, **com acento** (ex.: `Hércules.png`) |
+| Formato | PNG | PNG, fundo transparente opcional |
+| Proporção | **2:1** (largura = 2 × altura) | **Quadrada** |
+| Tamanho sugerido | 400 × 200 px | 256 × 256 px |
+| Como aparece | Faixa da arte da carta (mão, mesa e mulligan) | Ícone no botão do herói: 72 px na seleção e 48 px na partida |
+
+- **Enquadramento:** a imagem é ampliada até cobrir a faixa e as sobras são cortadas a partir do centro. Na mão o corte tira um pouco das laterais; na mesa, um pouco de cima e de baixo (menos de 5% de cada lado). Deixe o assunto no meio.
+- **Peso:** as imagens são embutidas no executável. Prefira arquivos com menos de 200 KB cada.
+
+## Como colocar no jogo
+
+1. Salve o PNG na pasta certa, com o nome exato da tabela abaixo. Maiúsculas e acentos contam.
+2. No Qt Creator: **Build → Run CMake** (em português, **Compilar → Executar CMake**). Sem isso, o `.qrc` não vê o arquivo novo.
+3. Compile e rode. Nome errado não dá erro: a carta continua com o placeholder.
+
+Para ver quais imagens ainda faltam, rode no PowerShell, na raiz do repositório:
+
+```powershell
+$cartas = "N1","N2","N3","N4","N5","D1","D2","D3","D4","D5","S1","S2","S3","S4","S5","T1","T2","T3","T4","T5" | ForEach-Object { "recursos/arte/cartas/$_.png" }; $herois = (Get-Content dados/herois.txt -Encoding UTF8 | Where-Object { $_ -like "PERSONAGEM;*" } | ForEach-Object { "recursos/arte/herois/" + $_.Split(";")[1] + ".png" }); $cartas + $herois | Where-Object { -not (Test-Path -LiteralPath $_) }
+```
+
+## Cartas (20)
+
+A coluna "Ideia" é só uma sugestão, a partir do nome e da frase da carta.
+
+| Arquivo | Carta | Tipo | Classe | Ideia |
+| --- | --- | --- | --- | --- |
+| `N1.png` | Hoplita Estagiário | Criatura — Lacaio | Neutra | Hoplita novato lendo o manual, com o escudo de cabeça para baixo |
+| `N2.png` | Mercador de Azeite | Criatura — Lacaio | Neutra | Mercador sorridente entre ânforas de azeite |
+| `N3.png` | Centauro Atrasado | Criatura — Monstro | Neutra | Centauro galopando, suado, olhando um relógio de sol |
+| `N4.png` | Oráculo com Spoiler | Feitiço | Neutra | Oráculo de Delfos na fumaça, com cara de quem vai contar o final |
+| `N5.png` | Imposto do Olimpo | Feitiço | Neutra | Coletor com ábaco e um saco de dracmas |
+| `D1.png` | Raio Mal Calibrado | Feitiço | Deus | Raio caindo ao lado do alvo e queimando uma oliveira |
+| `D2.png` | Néctar Vencido | Feitiço | Deus | Taça de néctar com mosca e etiqueta de validade |
+| `D3.png` | Sacerdote Dizimista | Criatura — Lacaio | Deus | Sacerdote com cesto de oferendas e uma plaquinha "dízimo" |
+| `D4.png` | Ciclope Ferreiro | Criatura — Monstro | Deus | Ciclope na bigorna, faíscas, óculos de proteção num olho só |
+| `D5.png` | Cérbero Carente | Criatura — Monstro | Deus | Cão de três cabeças pedindo carinho |
+| `S1.png` | Argonauta Remador | Criatura — Lacaio | Semideus | Argonauta remando sozinho, com o remo ao contrário |
+| `S2.png` | Treino com Quíron | Feitiço | Semideus | Quíron (centauro) de apito, como personal trainer |
+| `S3.png` | Pégaso sem Freio | Criatura — Monstro | Semideus | Pégaso derrapando entre nuvens |
+| `S4.png` | Velo de Ouro Falsificado | Feitiço | Semideus | Velo dourado com a tinta descascando |
+| `S5.png` | Hidra Indecisa | Criatura — Monstro | Semideus | Hidra com as cabeças discutindo para que lado ir |
+| `T1.png` | Carregador de Céu Júnior | Criatura — Lacaio | Titã | Titã jovem segurando um pedacinho de céu |
+| `T2.png` | Ninfa de Oceano | Criatura — Lacaio | Titã | Ninfa nas ondas segurando um jarro de água |
+| `T3.png` | Fogo de Prometeu (Sem Nota) | Feitiço | Titã | Prometeu passando a tocha escondido, sem nota fiscal |
+| `T4.png` | Hora do Lanche de Cronos | Feitiço | Titã | Cronos à mesa, de guardanapo, olhando o relógio |
+| `T5.png` | Talos, o Portão de Bronze | Criatura — Monstro | Titã | Gigante de bronze parado como um portão |
+
+## Heróis (9)
+
+Retrato ou busto, de frente, bem recortado: no ícone de 48 px só o rosto e um símbolo aparecem.
+
+| Arquivo | Classe | Símbolo sugerido |
+| --- | --- | --- |
+| `Zeus.png` | Deus | Raio |
+| `Poseidon.png` | Deus | Tridente |
+| `Hades.png` | Deus | Elmo e chamas azuis |
+| `Hércules.png` | Semideus | Pele de leão e clava |
+| `Perseu.png` | Semideus | Escudo espelhado |
+| `Jasão.png` | Semideus | Velo de ouro |
+| `Cronos.png` | Titã | Foice |
+| `Oceano.png` | Titã | Ondas e chifres de touro |
+| `Hiperião.png` | Titã | Sol |
