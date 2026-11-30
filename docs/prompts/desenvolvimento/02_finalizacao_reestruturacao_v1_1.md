@@ -1,6 +1,6 @@
 # Prompt de finalização e reestruturação — v1.1 do MITOMAGIA (prazo: quarta, 02/12/2026)
 
-> Como usar: com o Qt Creator aberto (uma única janela, projeto carregado), abra o Claude Code na pasta do repositório e envie: **"Leia e execute docs/prompts/prompt_finalizacao_reestruturacao.md"**. Cada etapa termina com um relatório e espera a sua aprovação.
+> Como usar: com o Qt Creator aberto (uma única janela, projeto carregado), abra o Claude Code na pasta do repositório e envie: **"Leia e execute docs/prompts/desenvolvimento/02_finalizacao_reestruturacao_v1_1.md"**. Cada etapa termina com um relatório e espera a sua aprovação.
 
 ---
 
@@ -25,10 +25,10 @@ Até **quarta, 02/12**, em três passos:
 ## Contexto
 
 - Leia o `CLAUDE.md` inteiro. Depois leia:
-  - `docs/STATUS_E_ROADMAP.md`: estado atual, os 7 achados, a matriz de equilíbrio e o roteiro da v1.1;
+  - `docs/STATUS_E_ROADMAP.md`: estado atual e o roteiro da v1.1. Os 7 achados e a matriz de equilíbrio estão em `docs/relatorios/v1_0_extra_testes_e_equilibrio.md`;
   - `docs/CHECKLIST_V1.md` e `docs/ROTEIRO_APRESENTACAO.md`;
   - `recursos/arte/LEIAME.md` e `docs/prompts/imagem/arte_do_jogo_gemini.md`;
-  - `docs/prompts/01_desenvolvimento_v1.md`, que define as 4 etapas da v1;
+  - `docs/prompts/desenvolvimento/01_desenvolvimento_v1.md`, que define as 4 etapas da v1;
   - as seções 5.3, 6, 7, 11 e 12 do `docs/DOCUMENTO_DE_PROJETO.md`.
 - **Ponto de partida:** v1 completa no `main`. O build não tem avisos e o `mitomagia_testes` passa com 143 verificações e 0 falhas.
 - **Arquivos sem commit:** `docs/prompts/` tem dois arquivos novos que ainda não foram commitados: este prompt e `imagem/arte_do_jogo_gemini.md`. Os dois são meus e entram no commit da Etapa 0.
@@ -207,7 +207,7 @@ Os prompts de `docs/prompts/` são o registro do que foi pedido: corrija neles s
 
 ### Etapa A — Os 7 achados
 
-**1. Os 7 achados** (vieram da seção 3 do STATUS de 29/11)
+**1. Os 7 achados** (vieram da seção 3 do STATUS de 29/11, hoje em `docs/relatorios/v1_0_extra_testes_e_equilibrio.md`)
 1. **Dano causado (tela de resultado):** contar só o dano efetivo, ou seja, o que reduziu escudo e vida do alvo. Não entra o dano anulado pela Proteção nem o que passou da vida restante. Hoje soma o valor nominal: `Efeito.cpp` chama `registrarDanoCausado(valor)`, e os ataques estão em `Criatura.cpp` e `Partida.cpp`. Uma saída possível é `receberDano` devolver o dano efetivo; decida e registre na UML.
 2. **Diálogo "Desistir?"** (`TelaPartida.cpp`, `QMessageBox::question`): botões em português, por exemplo "Desistir" e "Continuar jogando".
 3. **Textos do log:**
@@ -223,7 +223,7 @@ Os prompts de `docs/prompts/` são o registro do que foi pedido: corrija neles s
 
 ### Etapa B — Equilíbrio das classes
 
-**Problema:** pelas medições de 29/11 (seção 3 do STATUS antes da Etapa 0), o Titã é forte demais e o Semideus é fraco.
+**Problema:** pelas medições de 29/11 (seção 3 do STATUS antes da Etapa 0, hoje em `docs/relatorios/v1_0_extra_testes_e_equilibrio.md`), o Titã é forte demais e o Semideus é fraco.
 
 **1. Meça antes de mudar.**
 - Use uma simulação temporária, fora do código entregue: numa pasta ignorada pelo git, mas com as mesmas restrições de C++.

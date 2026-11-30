@@ -2,7 +2,7 @@
 
 28/11/2026 · Henzo Gabriel Scheeffer
 
-> Cópia de trabalho da modelagem mantida no Claude Docs. **A UML é o artefato autoritativo:** o código segue este documento. Todo desvio feito na implementação deve ser registrado aqui (seção 7 ou na tabela da classe afetada).
+> Este arquivo é a versão oficial da modelagem. **A UML é o artefato autoritativo:** o código segue este documento. Todo desvio feito na implementação deve ser registrado aqui (seção 7.1 e na tabela da classe afetada).
 
 O projeto tem 21 classes de modelo e persistência, 8 classes de interface e 8 enum class em C++, divididos em três camadas: interface (Qt), modelo (regras) e persistência. A decisão central é de ownership: cada Jogador cria (new) e destrói (delete) todas as suas cartas, enquanto deck, mão, descarte e mesa apenas guardam ponteiros. Requisitos e regras de negócio estão em [DOCUMENTO_DE_PROJETO.md](DOCUMENTO_DE_PROJETO.md).
 
@@ -15,6 +15,8 @@ O projeto tem 21 classes de modelo e persistência, 8 classes de interface e 8 e
 | Persistência | Ler cartas, heróis e opções; gravar o histórico | Catalogo, Historico, RegistroPartida, Opcoes | Modelo (Carta, Heroi), fstream/sstream |
 
 A interface depende do modelo e da persistência; o modelo não conhece a interface.
+
+![Diagrama 1: as camadas interface, modelo e persistência e as dependências entre elas](uml/diagramas/1_camadas.png)
 
 ## 2. Diagramas de classes
 
@@ -48,6 +50,10 @@ Notação: − privado, + público. Getters simples omitidos. As tabelas já mos
 | JogadorIA | Decide jogadas por regras fixas, uma ação por chamada | −CUSTO_MINIMO_TROCA = 5, ATAQUE_AO_HEROI = −1, NENHUMA = −1 (const) | executarProximaAcao(Partida&): bool — 1) joga a carta mais cara que pode pagar; 2) usa o poder, se puder pagar; 3) ataca: Provocar primeiro (o de menor vida), depois troca vantajosa, senão o herói · fazerMulligan(Partida&): troca as cartas de custo ≥ 5 · controladoPorIA() retorna true · −escolherCarta(Partida&, Alvo&): int · −escolherAlvo(Partida&, const Carta&): Alvo · −escolherAtaque(Partida&, int&, int&): bool · −alvoParaDano(), alvoParaCura(), alvoParaBuff(), provocarMaisFraco(), trocaVantajosa(), morreCom() |
 | Heroi | Personagem com vida, escudo e poder | −personagem: string · −classe: ClasseHeroi · −vida, vidaMaxima, escudo: int · −danoPoder, custoPoder: int · −poderUsado: bool | +Heroi(string, ClasseHeroi, int vida, int escudo, int danoPoder, int custoPoder) · +receberDano(int) (escudo primeiro) · +curar(int) (não passa da vida máxima, não regenera escudo) · +podeUsarPoder(int dracmas): bool · +marcarPoderUsado() · +novoTurno() · +estaVivo(): bool |
 
+As seções 3.1 e 3.2 aparecem juntas no diagrama 3:
+
+![Diagrama 3: Partida, jogadores, herói, Dracmas e zonas](uml/diagramas/3_partida_e_jogadores.png)
+
 ### 3.2 Recursos e zonas
 
 | Classe | Responsabilidade | Atributos | Métodos principais |
@@ -68,6 +74,8 @@ Notação: − privado, + público. Getters simples omitidos. As tabelas já mos
 | Atributos | Par ataque/vida | −ataque, vida: int | +Atributos(int ataque = 0, int vida = 0) · +operator+(const Atributos&): Atributos · +operator==(const Atributos&): bool |
 | Alvo | Referência leve ao alvo escolhido (criatura ou herói) | −criatura: Criatura* · −heroi: Heroi* | +Alvo() (nenhum) · +Alvo(Criatura&) · +Alvo(Heroi&) (sobrecarga de construtores) · +receberDano(int) · +curar(int) · +ehCriatura(), ehHeroi(), ehValido(): bool · +descricao(): string · +getCriatura(), getHeroi() |
 
+![Diagrama 4: Carta, Criatura, Feitico, Efeito, Atributos e Alvo](uml/diagramas/4_cartas_e_efeitos.png)
+
 ### 3.4 Persistência e utilitários
 
 | Classe | Responsabilidade | Atributos | Métodos principais |
@@ -78,6 +86,10 @@ Notação: − privado, + público. Getters simples omitidos. As tabelas já mos
 | Opcoes | Preferências do jogador | −pausaIA: int (ms) · −PAUSA_IA_PADRAO = 1000, PAUSA_IA_MINIMA = 200, PAUSA_IA_MAXIMA = 5000 (const) | +carregar(const string&): bool · +salvar(const string&): bool const · +getPausaIA() · +setPausaIA(int) (sempre dentro da faixa) · +getPausaIAMinima(), getPausaIAMaxima() |
 | LogPartida | Eventos exibidos no canto esquerdo | −linhas: vector<string> | +registrar(const string&) · +ultimas(int n): vector<string> · +quantidade(): int |
 | GeradorAleatorio | Único ponto de aleatoriedade; encapsula o QRandomGenerator — única classe do modelo que inclui um cabeçalho do Qt | −semente: int · −motor: QRandomGenerator | +GeradorAleatorio() (semente aleatória) · +GeradorAleatorio(int semente) (fixa — sobrecarga) · +inteiro(int min, int max): int · +getSemente(): int |
+
+LogPartida e GeradorAleatorio pertencem ao modelo e aparecem no diagrama 3. As quatro classes de persistência estão no diagrama 5:
+
+![Diagrama 5: Catalogo, Historico, RegistroPartida e Opcoes](uml/diagramas/5_persistencia.png)
 
 ### 3.5 Funções livres
 
@@ -103,6 +115,8 @@ Três cabeçalhos agrupam funções que não guardam estado, por isso não são 
 | ResultadoPartida | EmAndamento, Vitoria, Derrota | Estado final, visto pelo jogador |
 
 As 8 ficam em `src/modelo/Enumeracoes.h`. A interface tem mais duas, que só existem nas telas: `ModoSelecao` e `DestaqueCarta` (seção 6).
+
+![Diagrama 6: as 8 enumerações](uml/diagramas/6_enumeracoes.png)
 
 ## 5. Relacionamentos
 
@@ -145,6 +159,8 @@ As 8 ficam em `src/modelo/Enumeracoes.h`. A interface tem mais duas, que só exi
 As telas guardam apenas ponteiros para a Partida e chamam seus métodos públicos. Antes do delete da Partida, a JanelaPrincipal chama `desligar()` nas telas, que esquecem a Partida e as cartas mostradas. Os widgets seguem a posse por parent do Qt (QObject), um mecanismo separado do new/delete do modelo. Os sinais são ligados a slots nomeados, sem lambdas.
 
 No diagrama 7 do Astah, os membros desta tabela aparecem como atributos e operações. Os demais membros das telas (layouts, rótulos, slots de clique) ficam a critério da implementação.
+
+![Diagrama 7: a camada de interface, com as classes base do Qt](uml/diagramas/7_interface_qt.png)
 
 ## 7. Decisões de projeto
 

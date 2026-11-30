@@ -5,7 +5,7 @@ Apresentação em 11/12/2026. O professor vai ver o jogo funcionando, ler o cód
 ## Antes de começar
 
 - [ ] Qt Creator aberto com o projeto, compilado sem avisos.
-- [ ] `mitomagia_testes` rodado: 142 verificações, 0 falhas.
+- [ ] `mitomagia_testes` rodado: 143 verificações, 0 falhas.
 - [ ] Nos argumentos de execução do `mitomagia`, `--semente 251` (**Projects → Run → Command line arguments**; em português, **Projetos → Executar → Argumentos da linha de comando**).
 - [ ] `historico.txt` com algumas partidas, para a tela de Histórico não abrir vazia.
 - [ ] Projetor: a janela abre em 1366×768; confira se o texto das cartas está legível.
@@ -67,7 +67,7 @@ A seção 8 de [MODELAGEM_UML.md](MODELAGEM_UML.md) liga cada conceito de POO a 
 
 ## 4. Testes (1 min)
 
-Rode o `mitomagia_testes`: 142 verificações, 0 falhas. Destaque:
+Rode o `mitomagia_testes`: 143 verificações, 0 falhas. Destaque:
 - **Regras isoladas da interface:** as regras são testadas no console, sem abrir janela.
 - **Simulação contra a IA:** 30 partidas terminam sem travar, e no fim nenhuma carta sumiu nem foi duplicada.
 

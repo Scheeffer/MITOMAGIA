@@ -1,10 +1,10 @@
 # MITOMAGIA — Checklist de aceite da v1
 
-28/11/2026 · Critérios da seção 10 do [Documento de Projeto](DOCUMENTO_DE_PROJETO.md) e definição de pronto do `CLAUDE.md`, com a evidência de cada item e como conferir.
+Conferida em 28/11/2026, no fim da v1, e atualizada em 29/11/2026. Traz os critérios da seção 10 do [Documento de Projeto](DOCUMENTO_DE_PROJETO.md) e a definição de pronto do `CLAUDE.md`, com a evidência de cada item e como conferir.
 
 Legenda: ✅ atendido · ⚠️ atendido em parte · ❌ pendente.
 
-Os números entre colchetes, como [Partida: combate], são as seções da saída do `mitomagia_testes`.
+Os nomes entre colchetes, como [Partida: combate], são as seções da saída do `mitomagia_testes`.
 
 ## Critérios da seção 10
 
@@ -12,21 +12,21 @@ Os números entre colchetes, como [Partida: combate], são as seções da saída
 | --- | --- | --- | --- | --- |
 | 1 | Partida completa funcional, com timer e desistência (RF04–RF11, RN01–RN09) | ✅ | Testes [Partida: preparação e turno], [Partida: combate] e [Partida: simulação contra a IA] (30 partidas terminam sem travar). O autor jogou 2 partidas inteiras pela interface, gravadas em `historico.txt` | Jogar até o fim. **Timer:** não fazer nada por 60 s; aparece "Seu tempo acabou: turno encerrado." **Desistência:** aba Opções → Desistir → confirmar; abre a tela de Derrota |
 | 2 | 3 classes de herói e 9 personagens (RF02, RN14–RN17) | ✅ | Testes "carrega os 9 personagens" e "os 9 personagens batem com a seção 5.3" | Jogar → a tela mostra 3 colunas (Deus, Semideus, Titã) com 3 personagens cada, com vida, escudo e poder |
-| 3 | 20 cartas com arte, entre Criaturas e Feitiços (seção 6) | ⚠️ | As 20 cartas: testes "carrega as 20 cartas" e "as 20 cartas do arquivo batem com a seção 6". **Arte: ainda não existe.** Cada carta é desenhada com a cor da classe e o nome. O caminho já está previsto: `recursos/arte/cartas/<id>.png` e `recursos/arte/herois/<personagem>.png`, embutidos pelo `recursos.qrc` | Seguir [recursos/arte/LEIAME.md](../recursos/arte/LEIAME.md): colocar as imagens (próprias ou CC0, RNF07), registrar a origem em `CREDITOS.md`, rodar o CMake de novo e abrir o jogo. A imagem substitui o placeholder sem mudar código |
+| 3 | 20 cartas com arte, entre Criaturas e Feitiços (seção 6) | ⚠️ | As 20 cartas: testes "carrega as 20 cartas" e "as 20 cartas do arquivo batem com a seção 6". **Arte: ainda não existe.** Cada carta é desenhada com a cor da classe e o nome. O caminho já está previsto: `recursos/arte/cartas/<id>.png` e `recursos/arte/herois/<personagem>.png`, embutidos pelo `recursos.qrc` | Seguir [recursos/arte/LEIAME.md](../recursos/arte/LEIAME.md): colocar as imagens (próprias ou de domínio público, RNF07), registrar a origem em `CREDITOS.md`, rodar o CMake de novo e abrir o jogo. A imagem substitui o placeholder sem mudar código |
 | 4 | Palavras-chave, gatilhos e efeitos da seção 5.5 | ✅ | Palavras-chave: testes de Provocar, Investida e Proteção. Gatilhos: AoJogar (feitiços), AoEntrarEmCampo (Ciclope, Ninfa), AoMorrer (Cérbero) e EnquantoNaMesa (Sacerdote). Os 8 efeitos: Dano (Raio), Cura (Néctar, Ninfa), Comprar carta (Fogo de Prometeu), Ganhar Dracmas e Aumentar renda (Velo de Ouro, Sacerdote), Buff (Ciclope), Roubar Dracmas (Imposto) e Reduzir renda (Hora do Lanche) | Seção [Partida: efeitos e gatilhos] dos testes. Na interface, passar o mouse sobre a carta mostra o texto do efeito |
 | 5 | IA simples jogando com pausa (RF12, RN32–RN34) | ✅ | Testes "com o humano só encerrando o turno, a IA vence todas" e "a IA sempre termina o turno". Na interface, um QTimer chama `executarProximaAcao()` uma vez por pausa | Na partida, a IA joga uma ação por vez. Na aba Opções, mudar a pausa (200 a 5000 ms) muda o ritmo na hora |
 | 6 | Telas da v1 (RF01, RF13, RF14, seção 7) | ✅ | Menu, seleção de herói, mulligan, partida (log à esquerda, IA em cima, jogador embaixo), resultado com turnos, dano causado e cartas jogadas, e histórico. Janela de 1366×768 (RNF09) | Percorrer Menu → Jogar → herói → mulligan → partida → resultado → menu → Histórico |
-| 7 | Persistência em arquivos de texto (RF15–RF17, seção 8) | ✅ | Seções de testes [Persistência: catálogo], [Persistência: histórico] e [Persistência: opções] (gravar e reler, linha inválida ignorada). O `historico.txt` real já tem as 2 partidas do autor | Jogar uma partida, fechar e abrir o jogo de novo: ela aparece em Histórico. Mudar a pausa da IA, reabrir: o valor volta de `opcoes.txt` |
+| 7 | Persistência em arquivos de texto (RF15–RF17, seção 8) | ✅ | Seções de testes [Persistência: catálogo], [Persistência: histórico] e [Persistência: opções] (gravar e reler, linha inválida ignorada). O `historico.txt` real já tem as partidas do autor | Jogar uma partida, fechar e abrir o jogo de novo: ela aparece em Histórico. Mudar a pausa da IA, reabrir: o valor volta de `opcoes.txt` |
 
 ## Definição de pronto (CLAUDE.md)
 
 | Item | Situação | Evidência |
 | --- | --- | --- |
 | Compila sem avisos no kit Qt 6.12.1 MinGW 64-bit | ✅ | Build pelo Qt Creator: 0 erros, 0 avisos (`-Wall -Wextra`). O painel de problemas e os diagnósticos dos arquivos ficam vazios |
-| `mitomagia_testes` passa sem falhas | ✅ | 142 verificações, 0 falhas |
+| `mitomagia_testes` passa sem falhas | ✅ | 143 verificações, 0 falhas (142 no fim da v1, mais 1 da correção do log em 29/11) |
 | Nenhum vazamento conhecido | ✅ | Todo `new` do modelo tem um dono que faz `delete`: o Jogador apaga suas cartas, o Catalogo os modelos, a Partida os dois jogadores e a JanelaPrincipal a Partida. Os widgets são do Qt (posse por parent). Teste "nenhuma carta sumiu ou duplicou" após 30 partidas |
-| Nenhum recurso da lista proibida | ✅ | Busca em `src/` e `testes/`: nenhum ponteiro inteligente, template próprio, map/set, `<algorithm>`, lambda, try/catch, dynamic_cast, herança múltipla, friend, static, move ou `auto`. Há `static_cast<int>` para comparar `vector::size()` com `int` (ver o relatório da Etapa 4) |
-| `docs/MODELAGEM_UML.md` reflete o código final | ✅ | Seções 3 a 6 atualizadas, com os desvios registrados na seção 7.1. Os dados do `docs/uml/gerar_uml_astah.js` também foram atualizados. **Pendente:** rodar o script no Astah e exportar de novo os PNGs de `docs/uml/diagramas/` |
+| Nenhum recurso da lista proibida | ✅ | Busca em `src/` e `testes/`: nenhum ponteiro inteligente, template próprio, map/set, `<algorithm>`, lambda, try/catch, dynamic_cast, herança múltipla, friend, static, move ou `auto`. Há `static_cast<int>` para comparar `vector::size()` com `int` (ver o [relatório da Etapa 4](relatorios/v1_0_etapa4_fechamento.md)) |
+| `docs/MODELAGEM_UML.md` reflete o código final | ✅ | Seções 3 a 6 atualizadas, com os desvios registrados na seção 7.1. Os dados do `docs/uml/gerar_uml_astah.js` também foram atualizados, e os diagramas do Astah foram gerados e exportados de novo (commit `bf10d89`) |
 
 ## Requisitos não funcionais conferidos à parte
 

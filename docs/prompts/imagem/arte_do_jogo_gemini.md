@@ -95,7 +95,7 @@ Agora as imagens são retratos dos heróis do jogo: busto de frente, rosto grand
 
 ## Capa e logo do repositório (2)
 
-Pasta: a que a Etapa 0 definir para as imagens da documentação (sugestão: `docs/imagens/`). Use o bloco de estilo e anexe a N1 e o Zeus como referência.
+Pasta: `docs/imagens/` (a pasta das imagens da documentação, definida na Etapa 0). Use o bloco de estilo e anexe a N1 e o Zeus como referência.
 
 | Arquivo | Prompt |
 | --- | --- |

@@ -2,7 +2,7 @@
 
 28/11/2026 · Henzo Gabriel Scheeffer
 
-> Cópia de trabalho do documento de projeto mantido no Claude Docs. Em caso de divergência, a versão mais recente prevalece; ao alterar regras, atualize este arquivo.
+> Este arquivo é a versão oficial do documento de projeto. Ao alterar uma regra, atualize-o junto com o código e os dados.
 
 MITOMAGIA é um jogo de cartas por turnos, estilo Hearthstone, ambientado na mitologia grega, em que 1 jogador enfrenta a IA. É o projeto final de PRG203405 — Programação Orientada a Objetos, desenvolvido em C++ com Qt e apresentado em 11/12/2026. Este documento define requisitos, regras e escopo; a modelagem de classes está em [MODELAGEM_UML.md](MODELAGEM_UML.md).
 
@@ -11,7 +11,7 @@ MITOMAGIA é um jogo de cartas por turnos, estilo Hearthstone, ambientado na mit
 | Projeto | MITOMAGIA — jogo de cartas por turnos |
 | Unidade curricular | PRG203405 — Programação Orientada a Objetos, 5º semestre |
 | Curso | CST em Eletrônica Industrial — IFSC Campus Florianópolis |
-| Versão do documento | 1.0 |
+| Versão do documento | 1.1 |
 | Apresentação | 11/12/2026 (último dia de aula: 18/12/2026) |
 | Avaliação | O professor confere o código, vê o jogo funcionando e faz questionamentos |
 
@@ -29,7 +29,7 @@ A versão 1 (v1) inclui uma partida completa contra a IA, 3 classes de herói, 2
 
 | Termo | Significado |
 | --- | --- |
-| Dracma | Antiga moeda utilizada durante a Grécia Antiga, que serviu de inspiração para a moeda do jogo; paga cartas e o poder do herói |
+| Dracma | Moeda da Grécia Antiga que inspirou a moeda do jogo; paga as cartas e o poder do herói |
 | Renda | Dracmas recebidos no início de cada turno (1 a 6) |
 | Estoque | Dracmas acumulados pelo jogador (máximo 10) |
 | Herói | Personagem do jogador; perde quem tiver a vida do herói zerada |
@@ -44,7 +44,7 @@ A versão 1 (v1) inclui uma partida completa contra a IA, 3 classes de herói, 2
 | Descarte | Cartas usadas, destruídas ou perdidas; volta a ser deck quando o deck acaba |
 | Mulligan | Troca de cartas da mão inicial |
 | Palavra-chave | Habilidade fixa de uma criatura: Provocar, Investida, Proteção |
-| Gatilho | Momento em que um efeito dispara: ao entrar em campo, ao morrer |
+| Gatilho | Momento em que um efeito dispara: ao jogar (feitiços), ao entrar em campo, ao morrer ou enquanto a criatura estiver na mesa |
 | Buff | Aumento de ataque e/ou vida de uma criatura |
 
 ### 1.4 Referências
@@ -53,7 +53,7 @@ A versão 1 (v1) inclui uma partida completa contra a IA, 3 classes de herói, 2
 - Material das Aulas 1 a 9 da disciplina.
 - DEITEL, P. J.; DEITEL, H. M. C++: como programar. 5. ed. São Paulo: Pearson Prentice Hall, 2006.
 - BEZERRA, E. Princípios de análise e projeto de sistemas com UML. Rio de Janeiro: Elsevier, 2002.
-- SUMMERFIELD, M.; BLANCHETTE, J. C++ GUI programming with Qt 4. 2. ed. New York: Prentice Hall, 2010.
+- BLANCHETTE, J.; SUMMERFIELD, M. C++ GUI programming with Qt 4. 2. ed. New York: Prentice Hall, 2010.
 - Hearthstone — referência de regras para o que este documento não definir.
 
 ## 2. Visão geral do produto
@@ -63,7 +63,7 @@ A versão 1 (v1) inclui uma partida completa contra a IA, 3 classes de herói, 2
 | Gênero | Jogo de cartas por turnos (estilo Hearthstone) |
 | Tema | Mitologia grega — deuses, semideuses, titãs, criaturas e figuras famosas |
 | Tom | Cômico, estilo Hearthstone: nomes e efeitos com humor |
-| Inspirações | Hearthstone (base), Magic, Yu-Gi-Oh, Legends of Runeterra, Pokémon TCG, Gwent, Clash Royale. MITOMAGIA (jogo fictício dentro do universo de Percy Jackson) |
+| Inspirações | Hearthstone (base), Magic: The Gathering, Yu-Gi-Oh!, Legends of Runeterra, Pokémon TCG, Gwent e Clash Royale. O nome vem de Mitomagia, jogo fictício da série *Percy Jackson e os Olimpianos* |
 | Modo | 1 jogador contra IA |
 | Plataforma | Windows, aplicação desktop, janela de 1366×768 |
 
@@ -101,7 +101,7 @@ Todos fazem parte da v1.
 | RNF04 | Não usar: unique_ptr/shared_ptr, templates próprios, std::map, \<algorithm\>, lambdas, try/catch, dynamic_cast, herança múltipla, friend, static, move semantics |
 | RNF05 | Regras do jogo em C++ puro, sem dependência do Qt; única exceção isolada: GeradorAleatorio encapsula o QRandomGenerator |
 | RNF06 | Cartas e heróis editáveis em arquivos .txt, sem recompilar |
-| RNF07 | Arte das cartas própria ou de licença livre (domínio público/CC0), incluída como recurso do Qt (.qrc) |
+| RNF07 | Arte das cartas própria ou de licença livre (domínio público), incluída como recurso do Qt (.qrc) |
 | RNF08 | Semente aleatória fixa opcional, para reproduzir uma partida na apresentação |
 | RNF09 | Interface legível em 1366×768 |
 
@@ -158,7 +158,7 @@ Os limites de 6 e 10 vieram de uma simulação de balanceamento: com custos de 1
 | ID | Regra |
 | --- | --- |
 | RN18 | Monstro e Lacaio são categorias da mesma carta Criatura; mudam apenas visual e balanceamento |
-| RN19 | Raridade é apenas estética na v1 (bordas e detalhes em ouro ou diamante) |
+| RN19 | Na v1 não há raridade; a raridade funcional está no backlog (seção 12) |
 | RN20 | Cada carta tem arte individual |
 
 ### 5.5 Palavras-chave, gatilhos e efeitos
@@ -213,7 +213,7 @@ Os limites de 6 e 10 vieram de uma simulação de balanceamento: com custos de 1
 
 ## 6. Catálogo de cartas (v1)
 
-20 cartas: 5 neutras + 5 por classe — 11 Criaturas (6 Monstros, 5 Lacaios) e 9 Feitiços, com custos de 1 a 6. Todas usam apenas os elementos da seção 5.5.
+20 cartas: 5 neutras + 5 por classe — 12 Criaturas (6 Monstros, 6 Lacaios) e 8 Feitiços, com custos de 1 a 6. Todas usam apenas os elementos da seção 5.5.
 
 | # | Nome | Classe | Tipo | Custo | Atq/Vida | Efeito |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -266,7 +266,7 @@ Fluxo de telas da v1:
 | --- | --- | --- |
 | cartas.txt | As 20 cartas: tipo, categoria, classe, custo, atributos e efeitos | Leitura ao iniciar |
 | herois.txt | Classes e personagens: vida, escudo e poder | Leitura ao iniciar |
-| historico.txt | Uma linha por partida: data, herói do jogador, herói da IA, resultado, turnos | Gravação ao fim da partida; leitura na tela de histórico |
+| historico.txt | Uma linha por partida: data, herói e classe do jogador, herói da IA, resultado, turnos | Gravação ao fim da partida; leitura na tela de histórico |
 | opcoes.txt | Preferências do jogador (pausa da IA) | Leitura e gravação |
 
 Formato: texto, uma linha por registro, campos separados por ponto e vírgula. Estatísticas por herói são calculadas a partir do histórico, sem arquivo próprio.
@@ -283,6 +283,8 @@ A interface depende do modelo, nunca o contrário. Diagrama de classes, dicioná
 
 ## 10. Critérios de aceite da v1
 
+A conferência de cada critério, com a evidência, está no [CHECKLIST_V1.md](CHECKLIST_V1.md).
+
 - [ ] Partida completa funcional, com timer e desistência (RF04–RF11, RN01–RN09)
 - [ ] 3 classes de herói e 9 personagens (RF02, RN14–RN17)
 - [ ] 20 cartas com arte, entre Criaturas e Feitiços (seção 6)
@@ -294,7 +296,7 @@ A interface depende do modelo, nunca o contrário. Diagrama de classes, dicioná
 ## 11. Itens em aberto
 
 1. Revisar o catálogo de cartas (seção 6): nomes, custos, atributos e efeitos.
-2. Revisar a modelagem UML.
+2. ~~Revisar a modelagem UML.~~ **Concluído** na Etapa 4 da v1: as seções 3 a 6 da [MODELAGEM_UML.md](MODELAGEM_UML.md) foram reescritas a partir do código final, e os diagramas do Astah foram gerados de novo.
 
 ## 12. Backlog de melhorias
 
@@ -326,6 +328,7 @@ A interface depende do modelo, nunca o contrário. Diagrama de classes, dicioná
 
 | Versão | Data | Alterações |
 | --- | --- | --- |
+| 1.1 | 29/11/2026 | Este arquivo passa a ser a versão oficial; RNF07 sem CC0; colunas do historico.txt conferidas com o código; contagem de criaturas e feitiços da seção 6 corrigida (12 e 8); glossário com os 4 gatilhos; RN19 sem raridade na v1; item 2 da seção 11 concluído; revisão de texto |
 | 1.0 | 28/11/2026 | Documento reestruturado como documentação de projeto; modelagem UML criada |
 | 0.3 | 28/11/2026 | Simulação de balanceamento (renda máx. 6, estoque máx. 10); catálogo de 20 cartas |
 | 0.2 | 28/11/2026 | Regras fechadas em rodadas de esclarecimento; escopo da v1 definido |

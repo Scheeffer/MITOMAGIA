@@ -4,7 +4,7 @@ Guia para produzir e colocar as 29 imagens do jogo: 20 cartas e 9 heróis. Enqua
 
 ## Regras (RNF07)
 
-- **Origem:** só imagem **própria** (desenhada ou fotografada por você) ou de **licença livre** (domínio público ou CC0). Nada de arte de outros jogos, filmes ou livros, nem imagem "achada no Google".
+- **Origem:** só imagem **própria** (desenhada ou fotografada por você) ou de **licença livre** (domínio público). Nada de arte de outros jogos, filmes ou livros, nem imagem "achada no Google".
 - **Registro:** cada arquivo tem uma linha em [CREDITOS.md](CREDITOS.md), com autor, origem e licença.
 - **Imagem gerada por IA:** a licença depende da ferramenta. Confirme com o professor se ela vale como "arte própria" e registre a ferramenta em CREDITOS.md.
 
@@ -44,7 +44,7 @@ A coluna "Ideia" é só uma sugestão, a partir do nome e da frase da carta.
 | `N2.png` | Mercador de Azeite | Criatura — Lacaio | Neutra | Mercador sorridente entre ânforas de azeite |
 | `N3.png` | Centauro Atrasado | Criatura — Monstro | Neutra | Centauro galopando, suado, olhando um relógio de sol |
 | `N4.png` | Oráculo com Spoiler | Feitiço | Neutra | Oráculo de Delfos na fumaça, com cara de quem vai contar o final |
-| `N5.png` | Imposto do Olimpo | Feitiço | Neutra | Coletor com ábaco e um saco de dracmas |
+| `N5.png` | Imposto do Olimpo | Feitiço | Neutra | Coletor com ábaco e um saco de Dracmas |
 | `D1.png` | Raio Mal Calibrado | Feitiço | Deus | Raio caindo ao lado do alvo e queimando uma oliveira |
 | `D2.png` | Néctar Vencido | Feitiço | Deus | Taça de néctar com mosca e etiqueta de validade |
 | `D3.png` | Sacerdote Dizimista | Criatura — Lacaio | Deus | Sacerdote com cesto de oferendas e uma plaquinha "dízimo" |

@@ -75,10 +75,14 @@ src/modelo/           uma classe por par .h/.cpp, nomes iguais aos da UML
 src/persistencia/     Catalogo, Historico, RegistroPartida, Opcoes
 src/interface/        JanelaPrincipal, telas e WidgetCarta
 src/main.cpp
-dados/                cartas.txt, herois.txt (copiados para junto do executável no build)
-recursos/arte/        cartas/<id>.png e herois/<personagem>.png + recursos.qrc
+dados/                cartas.txt, herois.txt e FORMATO.md (copiados para junto do executável no build)
+recursos/             recursos.qrc e arte/ (cartas/<id>.png, herois/<personagem>.png, LEIAME.md, CREDITOS.md)
 testes/               testes do modelo, sem framework externo
 docs/                 documentação (atualize ao desviar da UML)
+  relatorios/         um relatório por etapa do desenvolvimento + LEIAME.md (índice)
+  prompts/            desenvolvimento/ e imagem/ + LEIAME.md (índice)
+  imagens/            imagens do README e dos documentos (não entram no executável)
+  uml/                MITOMAGIA.asta, gerar_uml_astah.js e diagramas/*.png
 ```
 
 Arquivos gerados em tempo de execução (`historico.txt`, `opcoes.txt`) ficam junto do executável e não entram no git.

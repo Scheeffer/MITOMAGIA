@@ -4,7 +4,7 @@ Origem de cada imagem do jogo (RNF07). Preencha uma linha ao colocar cada arquiv
 
 - **Autor:** quem fez a imagem.
 - **Origem:** "feita pelo autor do projeto", o link da página de onde veio ou a ferramenta usada.
-- **Licença:** "própria", "CC0" ou "domínio público".
+- **Licença:** "própria" ou "domínio público".
 
 ## Cartas
 

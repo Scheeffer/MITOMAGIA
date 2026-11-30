@@ -1,0 +1,39 @@
+# Relatórios do desenvolvimento
+
+O MITOMAGIA foi feito em etapas. Ao fim de cada uma, o Claude Code parou e entregou um relatório, e o autor só aprovou a etapa seguinte depois de ler. Esta pasta guarda esses relatórios, em ordem.
+
+Todos seguem o mesmo modelo:
+1. objetivo;
+2. o que foi feito, com os arquivos;
+3. como testar;
+4. build e testes;
+5. desvios da UML e pendências;
+6. commit.
+
+Os relatórios da v1.1 saem com uma mensagem de commit sugerida, e o commit real entra nesta tabela depois.
+
+Os nomes começam com a versão (`v1_0_`, `v1_1_`) para que a ordem alfabética dos arquivos seja a ordem em que as etapas aconteceram.
+
+## v1 — primeira versão completa
+
+Prompt: [01_desenvolvimento_v1.md](../prompts/desenvolvimento/01_desenvolvimento_v1.md).
+
+| Etapa | Data | Resumo | Commit |
+| --- | --- | --- | --- |
+| [1 — Build e modelo](v1_0_etapa1_modelo.md) | 28/11/2026 | CMake com 3 alvos, as regras do jogo em C++ puro e 99 testes | `dded462` |
+| [2 — Persistência e dados](v1_0_etapa2_persistencia.md) | 28/11/2026 | Cartas e heróis lidos de `.txt`, histórico e opções gravados; 132 testes | `ca8a353` |
+| [3 — Interface Qt](v1_0_etapa3_interface.md) | 28/11/2026 | As 8 telas e widgets; partida completa pela interface; 138 testes | `ca8a353` |
+| [4 — Fechamento](v1_0_etapa4_fechamento.md) | 28/11/2026 | Revisão do código, UML igual ao código e checklist; 142 testes | `ca8a353` |
+| [Extra — Diagramas, arte, roteiro e testes](v1_0_extra_testes_e_equilibrio.md) | 28–29/11/2026 | Diagramas do Astah, guia da arte, roteiro, 45 mil partidas simuladas, 1 bug corrigido, 7 achados e a medição do equilíbrio; 143 testes | `bf10d89`, `2302779`, `5a0cae8`, `abc030b` |
+
+O commit `ca8a353` reúne as Etapas 2, 3 e 4, porque o autor commitou as três juntas.
+
+Os relatórios das etapas 1 a 4 são os **originais** da sessão do Claude Code, reorganizados neste modelo. O relatório extra foi **montado** a partir das mensagens originais e do antigo status de 29/11.
+
+## v1.1 — finalização e reestruturação
+
+Prompt: [02_finalizacao_reestruturacao_v1_1.md](../prompts/desenvolvimento/02_finalizacao_reestruturacao_v1_1.md).
+
+| Etapa | Data | Resumo | Commit |
+| --- | --- | --- | --- |
+| [0 — Reestruturação do repositório](v1_1_etapa0_reestruturacao.md) | 29/11/2026 | Documentação para iniciantes, prompts em subpastas, relatórios e plano de imagens; código intacto | (o hash entra aqui na Etapa A) |
