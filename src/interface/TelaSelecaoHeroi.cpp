@@ -3,6 +3,7 @@
 #include "Estilo.h"
 
 #include "modelo/Heroi.h"
+#include "modelo/Tesouro.h"
 #include "persistencia/Catalogo.h"
 
 #include <QButtonGroup>
@@ -113,7 +114,7 @@ QPushButton* TelaSelecaoHeroi::criarBotaoHeroi(const Heroi& heroi)
     QString texto = QString::fromStdString(heroi.getPersonagem()) + "\nVida " + QString::number(heroi.getVida())
                   + " · Escudo " + QString::number(heroi.getEscudo()) + "\nPoder: "
                   + QString::number(heroi.getDanoPoder()) + " de dano (custa "
-                  + QString::number(heroi.getCustoPoder()) + " Dracmas)";
+                  + QString::fromStdString(textoDracmas(heroi.getCustoPoder())) + ")";
     QPushButton* botao = new QPushButton(texto);
     botao->setFixedSize(LARGURA_BOTAO_HEROI, ALTURA_BOTAO_HEROI);
     botao->setStyleSheet(estiloDoHeroi(heroi.getClasse(), false));

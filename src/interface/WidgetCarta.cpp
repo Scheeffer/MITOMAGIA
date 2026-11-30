@@ -4,6 +4,7 @@
 
 #include "modelo/Atributos.h"
 #include "modelo/Carta.h"
+#include "modelo/Tesouro.h"
 
 #include <QFile>
 #include <QFont>
@@ -323,7 +324,7 @@ void WidgetCarta::atualizarDica()
         return;
     }
     QString dica = "<b>" + QString::fromStdString(carta->getNome()).toHtmlEscaped() + "</b> — "
-                 + QString::number(carta->getCusto()) + " Dracmas<br><i>"
+                 + QString::fromStdString(textoDracmas(carta->getCusto())) + "<br><i>"
                  + QString::fromStdString(carta->descricaoTipo()) + " · " + nomeDaClasse(carta->getClasse())
                  + "</i>";
     if (carta->tipo() == TipoCarta::Criatura) {

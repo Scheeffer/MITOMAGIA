@@ -3,6 +3,7 @@
 
 #include "ModificadorRenda.h"
 
+#include <string>
 #include <vector>
 
 class Criatura;
@@ -57,5 +58,10 @@ private:
     int renda;
     std::vector<ModificadorRenda> modificadores;
 };
+
+// ------------------- TEXTO DA MOEDA (FUNCAO LIVRE) --- //
+
+/* Quantia com singular e plural: "1 Dracma", "2 Dracmas" (log, texto das cartas e telas) */
+std::string textoDracmas(int quantidade);
 
 #endif // TESOURO_H

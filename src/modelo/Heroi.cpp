@@ -18,21 +18,24 @@ Heroi::Heroi(const std::string& personagem, ClasseHeroi classe, int vida, int es
 // ------------------- REGRAS --- //
 
 /* Primeiro gasta o escudo; so o que sobrar atinge a vida, que nao fica negativa */
-void Heroi::receberDano(int dano)
+int Heroi::receberDano(int dano)
 {
     if (dano <= 0) {
-        return;
+        return 0;
     }
+    int resistenciaAntes = escudo + vida;
     if (escudo >= dano) {
         escudo -= dano;
-        return;
+    } else {
+        int restante = dano - escudo;
+        escudo = 0;
+        vida -= restante;
+        if (vida < 0) {
+            vida = 0;
+        }
     }
-    int restante = dano - escudo;
-    escudo = 0;
-    vida -= restante;
-    if (vida < 0) {
-        vida = 0;
-    }
+    // O dano que passou da vida restante nao conta: o heroi so perdeu o que tinha
+    return resistenciaAntes - (escudo + vida);
 }
 
 void Heroi::curar(int quantidade)

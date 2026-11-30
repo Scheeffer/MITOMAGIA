@@ -5,7 +5,7 @@
 const char* const COR_NEUTRA = "#7d8597";
 const char* const COR_DEUS = "#c99a2e";
 const char* const COR_SEMIDEUS = "#3f7fd0";
-const char* const COR_TITA = "#4f8a4a";
+const char* const COR_TITA = "#b06a3b";
 
 const char* const COR_BORDA_HEROI = "#11151f";
 const char* const COR_BORDA_ALVO = "#ff5a36";

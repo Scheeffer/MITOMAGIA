@@ -38,6 +38,9 @@ public:
     /* Compra do topo; deck vazio recebe o descarte embaralhado (RN31); mao cheia descarta (RN28) */
     void comprarCarta(GeradorAleatorio& gerador);
 
+    /* Deck vazio e descarte com cartas: a proxima compra refaz o deck com o descarte (RN31) */
+    bool precisaRefazerDeck() const;
+
     /* Perde quem tiver a vida do heroi zerada (RN08) */
     bool estaDerrotado() const;
 

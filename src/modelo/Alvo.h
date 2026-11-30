@@ -27,8 +27,8 @@ public:
 
     // ------------------- ACOES SOBRE O ALVO --- //
 
-    /* Repassa o dano para a criatura ou para o heroi apontado */
-    void receberDano(int dano) const;
+    /* Repassa o dano para a criatura ou para o heroi apontado; devolve o dano efetivo */
+    int receberDano(int dano) const;
 
     /* Repassa a cura para a criatura ou para o heroi apontado */
     void curar(int quantidade) const;

@@ -5,6 +5,7 @@
 #include "Criatura.h"
 #include "JogadorHumano.h"
 #include "JogadorIA.h"
+#include "Tesouro.h"
 #include "persistencia/Catalogo.h"
 
 // ------------------- CONSTANTES --- //
@@ -65,7 +66,7 @@ void Partida::iniciar()
 
     log.registrar(humano->getHeroi().getPersonagem() + " x " + ia->getHeroi().getPersonagem());
     log.registrar(jogadorDaVez().getNome() + " começa; " + segundo.getNome() + " recebe "
-                  + std::to_string(bonus) + " Dracmas por jogar em segundo");
+                  + textoDracmas(bonus) + " por jogar em segundo");
 
     ia->fazerMulligan(*this);
 }
@@ -96,7 +97,7 @@ void Partida::iniciarTurno()
     jogador.getHeroi().novoTurno();
     jogador.getMesa().novoTurno();
     log.registrar("--- Turno " + std::to_string(turno) + ": " + jogador.getNome() + " ("
-                  + std::to_string(jogador.getTesouro().getEstoque()) + " Dracmas) ---");
+                  + textoDracmas(jogador.getTesouro().getEstoque()) + ") ---");
     comprarCarta(jogador);
 }
 
@@ -152,12 +153,12 @@ bool Partida::atacar(int atacante, int defensor)
     Criatura* criaturaAtacante = jogador.getMesa().criaturaEm(atacante);
     Criatura* criaturaDefensora = adversario.getMesa().criaturaEm(defensor);
 
-    int danoCausado = criaturaAtacante->getAtaque();
-    int danoRecebido = criaturaDefensora->getAtaque();
-    criaturaAtacante->atacar(*criaturaDefensora);
+    // Cada lado soma o dano efetivo que causou: o atacante no ataque, o defensor no contra-ataque
+    int danoSofrido = 0;
+    int danoCausado = criaturaAtacante->atacar(*criaturaDefensora, danoSofrido);
     jogador.registrarDanoCausado(danoCausado);
-    adversario.registrarDanoCausado(danoRecebido);
-    log.registrar(criaturaAtacante->getNome() + " ataca " + criaturaDefensora->getNome());
+    adversario.registrarDanoCausado(danoSofrido);
+    log.registrar(nomeComDono(*criaturaAtacante, jogador) + " ataca " + nomeComDono(*criaturaDefensora, adversario));
 
     resolverMortes();
     verificarFim();
@@ -173,9 +174,8 @@ bool Partida::atacar(int atacante)
     Jogador& adversario = adversarioDe(jogador);
     Criatura* criaturaAtacante = jogador.getMesa().criaturaEm(atacante);
 
-    criaturaAtacante->atacar(adversario.getHeroi());
-    jogador.registrarDanoCausado(criaturaAtacante->getAtaque());
-    log.registrar(criaturaAtacante->getNome() + " ataca " + adversario.getHeroi().getPersonagem()
+    jogador.registrarDanoCausado(criaturaAtacante->atacar(adversario.getHeroi()));
+    log.registrar(nomeComDono(*criaturaAtacante, jogador) + " ataca " + adversario.getHeroi().getPersonagem()
                   + " (" + std::to_string(criaturaAtacante->getAtaque()) + " de dano)");
 
     verificarFim();
@@ -192,8 +192,7 @@ bool Partida::usarPoder(const Alvo& alvo)
 
     jogador.getTesouro().pagar(heroi.getCustoPoder());
     heroi.marcarPoderUsado();
-    alvo.receberDano(heroi.getDanoPoder());
-    jogador.registrarDanoCausado(heroi.getDanoPoder());
+    jogador.registrarDanoCausado(alvo.receberDano(heroi.getDanoPoder()));
     log.registrar(heroi.getPersonagem() + " usa o poder em " + alvo.descricao() + " ("
                   + std::to_string(heroi.getDanoPoder()) + " de dano)");
 
@@ -207,6 +206,9 @@ void Partida::comprarCarta(Jogador& jogador)
 {
     int maoAntes = jogador.getMao().quantidade();
     bool haviaCartas = !jogador.getDeck().estaVazia() || !jogador.getDescarte().estaVazia();
+    if (jogador.precisaRefazerDeck()) {
+        log.registrar(jogador.getNome() + " embaralha o descarte, que vira o novo deck");
+    }
 
     jogador.comprarCarta(gerador);
 
@@ -410,7 +412,7 @@ bool Partida::resolverMortesDe(Jogador& jogador)
         criatura->reiniciar();
         jogador.getDescarte().adicionar(criatura);
         algumaMorreu = true;
-        log.registrar(criatura->getNome() + " é destruída");
+        log.registrar(nomeComDono(*criatura, jogador) + " morre");
 
         const std::vector<Efeito>& efeitos = criatura->getEfeitos();
         for (int j = 0; j < static_cast<int>(efeitos.size()); j++) {
@@ -424,6 +426,12 @@ bool Partida::resolverMortesDe(Jogador& jogador)
         }
     }
     return algumaMorreu;
+}
+
+/* Nome da criatura seguido do dono, para o log dizer de que lado ela e: "Hoplita Estagiario (IA)" */
+std::string Partida::nomeComDono(const Criatura& criatura, const Jogador& dono) const
+{
+    return criatura.getNome() + " (" + dono.getNome() + ")";
 }
 
 /* Morte dos dois herois ao mesmo tempo: vence quem esta na vez */

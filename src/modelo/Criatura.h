@@ -42,14 +42,14 @@ public:
 
     // ------------------- COMBATE (SOBRECARGA DE atacar) --- //
 
-    /* Dano mutuo: as duas criaturas causam dano uma na outra (RN23) */
-    void atacar(Criatura& defensor);
+    /* Dano mutuo (RN23): devolve o dano efetivo causado; danoSofrido recebe o do contra-ataque */
+    int atacar(Criatura& defensor, int& danoSofrido);
 
-    /* Ataque ao heroi: so o heroi recebe dano */
-    void atacar(Heroi& heroi);
+    /* Ataque ao heroi: so o heroi recebe dano; devolve o dano efetivo causado */
+    int atacar(Heroi& heroi);
 
-    /* Protecao absorve o primeiro dano; a vida nao fica negativa */
-    void receberDano(int dano);
+    /* Protecao absorve o primeiro dano; a vida nao fica negativa; devolve a vida perdida de fato */
+    int receberDano(int dano);
 
     /* Restaura vida sem passar da vida maxima */
     void curar(int quantidade);

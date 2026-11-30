@@ -7,6 +7,7 @@
 #include "modelo/Jogador.h"
 #include "modelo/Partida.h"
 #include "modelo/PilhaDeCartas.h"
+#include "modelo/Tesouro.h"
 
 #include <QHBoxLayout>
 #include <QLabel>
@@ -83,10 +84,10 @@ void TelaMulligan::mostrar(Partida* novaPartida)
     // O bonus de quem joga em segundo ja esta no estoque (Partida::iniciar)
     if (partida->ehVezDoHumano()) {
         quemComeca->setText("Você começa. A IA joga em segundo e recebe "
-                            + QString::number(ia.getTesouro().getEstoque()) + " Dracmas.");
+                            + QString::fromStdString(textoDracmas(ia.getTesouro().getEstoque())) + ".");
     } else {
         quemComeca->setText("A IA começa. Você joga em segundo e recebe "
-                            + QString::number(humano.getTesouro().getEstoque()) + " Dracmas.");
+                            + QString::fromStdString(textoDracmas(humano.getTesouro().getEstoque())) + ".");
     }
     atualizar();
 }

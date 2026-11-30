@@ -132,6 +132,9 @@ private:
     /* Resolve as mortes de um lado; true se alguma criatura morreu */
     bool resolverMortesDe(Jogador& jogador);
 
+    /* "Nome (dono)" para o log: deixa claro de que lado e cada criatura */
+    std::string nomeComDono(const Criatura& criatura, const Jogador& dono) const;
+
     /* Termina a partida se algum heroi estiver sem vida (RN08) */
     void verificarFim();
 };

@@ -36,4 +36,5 @@ Prompt: [02_finalizacao_reestruturacao_v1_1.md](../prompts/desenvolvimento/02_fi
 
 | Etapa | Data | Resumo | Commit |
 | --- | --- | --- | --- |
-| [0 — Reestruturação do repositório](v1_1_etapa0_reestruturacao.md) | 29/11/2026 | Documentação para iniciantes, prompts em subpastas, relatórios e plano de imagens; código intacto | (o hash entra aqui na Etapa A) |
+| [0 — Reestruturação do repositório](v1_1_etapa0_reestruturacao.md) | 29/11/2026 | Documentação para iniciantes, prompts em subpastas, relatórios e plano de imagens; código intacto | `168a275` |
+| [A — Os 7 achados](v1_1_etapaA_achados.md) | 30/11/2026 | Dano causado efetivo, diálogo em português, textos do log, aviso do deck refeito, cor da Titã, renda base e layout; 157 testes | (aguardando aprovação) |

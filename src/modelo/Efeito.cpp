@@ -7,6 +7,7 @@
 #include "LogPartida.h"
 #include "ModificadorRenda.h"
 #include "Partida.h"
+#include "Tesouro.h"
 
 // ------------------- CONSTRUTORES (SOBRECARGA) --- //
 
@@ -59,8 +60,8 @@ void Efeito::aplicar(Partida& partida, Jogador& dono, const Alvo& alvoEscolhido,
     switch (tipo) {
     case TipoEfeito::Dano:
         if (destino.ehValido()) {
-            destino.receberDano(valor);
-            dono.registrarDanoCausado(valor);
+            // A estatistica soma so o dano efetivo; o log mostra o dano da carta
+            dono.registrarDanoCausado(destino.receberDano(valor));
             log.registrar("  " + destino.descricao() + " recebe " + std::to_string(valor) + " de dano");
         }
         break;
@@ -82,7 +83,7 @@ void Efeito::aplicar(Partida& partida, Jogador& dono, const Alvo& alvoEscolhido,
         int estoqueAntes = dono.getTesouro().getEstoque();
         dono.getTesouro().receber(valor);
         int ganho = dono.getTesouro().getEstoque() - estoqueAntes;
-        log.registrar("  " + dono.getNome() + " ganha " + std::to_string(ganho) + " Dracmas");
+        log.registrar("  " + dono.getNome() + " ganha " + textoDracmas(ganho));
         break;
     }
     case TipoEfeito::Buff:
@@ -97,12 +98,12 @@ void Efeito::aplicar(Partida& partida, Jogador& dono, const Alvo& alvoEscolhido,
         } else {
             dono.getTesouro().adicionarModificador(ModificadorRenda(valor, duracao));
         }
-        log.registrar("  renda de " + dono.getNome() + " +" + std::to_string(valor));
+        log.registrar("  " + dono.getNome() + ": renda +" + std::to_string(valor));
         break;
     case TipoEfeito::RoubarDracmas: {
         int roubado = adversario.getTesouro().retirar(valor);
         dono.getTesouro().receber(roubado);
-        log.registrar("  " + dono.getNome() + " rouba " + std::to_string(roubado) + " Dracmas");
+        log.registrar("  " + dono.getNome() + " rouba " + textoDracmas(roubado));
         break;
     }
     case TipoEfeito::ReduzirRenda:
@@ -111,7 +112,7 @@ void Efeito::aplicar(Partida& partida, Jogador& dono, const Alvo& alvoEscolhido,
         } else {
             adversario.getTesouro().adicionarModificador(ModificadorRenda(-valor, duracao));
         }
-        log.registrar("  renda de " + adversario.getNome() + " -" + std::to_string(valor));
+        log.registrar("  " + adversario.getNome() + ": renda -" + std::to_string(valor));
         break;
     }
 }
@@ -219,7 +220,7 @@ std::string Efeito::texto() const
         corpo = "compra " + numero + (valor == 1 ? " carta" : " cartas");
         break;
     case TipoEfeito::GanharDracmas:
-        corpo = "ganha " + numero + " Dracmas";
+        corpo = "ganha " + textoDracmas(valor);
         break;
     case TipoEfeito::Buff:
         if (bonus.getVida() == 0) {
@@ -236,7 +237,7 @@ std::string Efeito::texto() const
         corpo = "+" + numero + " de renda";
         break;
     case TipoEfeito::RoubarDracmas:
-        corpo = "rouba " + numero + " Dracmas do adversário";
+        corpo = "rouba " + textoDracmas(valor) + " do adversário";
         break;
     case TipoEfeito::ReduzirRenda:
         corpo = "-" + numero + " de renda do adversário";

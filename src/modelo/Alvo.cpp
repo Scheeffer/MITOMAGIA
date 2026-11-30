@@ -25,13 +25,15 @@ Alvo::Alvo(Heroi& heroi)
 
 // ------------------- ACOES SOBRE O ALVO --- //
 
-void Alvo::receberDano(int dano) const
+int Alvo::receberDano(int dano) const
 {
     if (criatura != nullptr) {
-        criatura->receberDano(dano);
-    } else if (heroi != nullptr) {
-        heroi->receberDano(dano);
+        return criatura->receberDano(dano);
     }
+    if (heroi != nullptr) {
+        return heroi->receberDano(dano);
+    }
+    return 0;
 }
 
 void Alvo::curar(int quantidade) const

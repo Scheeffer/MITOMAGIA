@@ -1,5 +1,10 @@
 #include "Tesouro.h"
 
+// ------------------- CONSTANTES --- //
+
+const char* const MOEDA_SINGULAR = "Dracma";
+const char* const MOEDA_PLURAL = "Dracmas";
+
 // ------------------- CONSTRUTOR --- //
 
 /* A renda comeca em 0: o primeiro iniciarTurno() a leva para 1 (RN10) */
@@ -111,4 +116,12 @@ int Tesouro::getRenda() const
 const std::vector<ModificadorRenda>& Tesouro::getModificadores() const
 {
     return modificadores;
+}
+
+// ------------------- TEXTO DA MOEDA (FUNCAO LIVRE) --- //
+
+/* So 1 fica no singular; 0 e os demais vao no plural, como no portugues */
+std::string textoDracmas(int quantidade)
+{
+    return std::to_string(quantidade) + " " + (quantidade == 1 ? MOEDA_SINGULAR : MOEDA_PLURAL);
 }

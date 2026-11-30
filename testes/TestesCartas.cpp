@@ -46,26 +46,30 @@ void testarCartas(Verificador& verificador)
     // Protecao
     Criatura pegaso("S3", "Pégaso sem Freio", 3, ClasseCarta::Semideus, "", CategoriaCriatura::Monstro,
                     Atributos(3, 2), false, true, true);
-    pegaso.receberDano(5);
+    int anulado = pegaso.receberDano(5);
     verificador.verificar(pegaso.getVida() == 2 && !pegaso.estaProtegida(), "Protecao ignora o primeiro dano");
+    verificador.verificar(anulado == 0, "dano anulado pela Protecao: receberDano() devolve 0");
     pegaso.receberDano(1);
     verificador.verificar(pegaso.getVida() == 1, "Protecao so vale para o primeiro dano");
+    verificador.verificar(pegaso.receberDano(4) == 1, "criatura com 1 de vida que recebe 4: dano efetivo 1");
 
     // Dano mutuo
     Criatura atacante("A", "Atacante", 1, ClasseCarta::Neutra, "", CategoriaCriatura::Lacaio,
                       Atributos(3, 4), false, false, false);
     Criatura defensor("B", "Defensor", 1, ClasseCarta::Neutra, "", CategoriaCriatura::Lacaio,
                       Atributos(2, 3), false, false, false);
-    atacante.atacar(defensor);
+    int danoSofrido = 0;
+    int danoCausado = atacante.atacar(defensor, danoSofrido);
     verificador.verificar(defensor.getVida() == 0 && !defensor.estaViva(), "atacante causa dano ao defensor");
     verificador.verificar(atacante.getVida() == 2, "defensor causa dano de volta (dano mutuo)");
+    verificador.verificar(danoCausado == 3 && danoSofrido == 2, "atacar() informa o dano causado e o sofrido");
     verificador.verificar(!atacante.podeAtacar(), "depois de atacar, a criatura nao ataca de novo no turno");
 
     Heroi alvo("Cronos", ClasseHeroi::Tita, 40, 5, 2, 2);
     Criatura atacanteDoHeroi("C", "Atacante", 1, ClasseCarta::Neutra, "", CategoriaCriatura::Lacaio,
                              Atributos(3, 1), false, false, false);
-    atacanteDoHeroi.atacar(alvo);
-    verificador.verificar(alvo.getEscudo() == 2 && atacanteDoHeroi.getVida() == 1,
+    int danoNoHeroi = atacanteDoHeroi.atacar(alvo);
+    verificador.verificar(alvo.getEscudo() == 2 && atacanteDoHeroi.getVida() == 1 && danoNoHeroi == 3,
                           "atacar(Heroi&): so o heroi recebe dano (sobrecarga)");
 
     // Buff e reiniciar()

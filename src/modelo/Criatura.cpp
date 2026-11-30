@@ -122,35 +122,37 @@ Atributos Criatura::getAtributos() const
 
 // ------------------- COMBATE (SOBRECARGA DE atacar) --- //
 
-/* Os dois danos sao lidos antes de aplicar, para o resultado nao depender da ordem */
-void Criatura::atacar(Criatura& defensor)
+/* Os dois ataques sao lidos antes de aplicar, para o resultado nao depender da ordem */
+int Criatura::atacar(Criatura& defensor, int& danoSofrido)
 {
-    int danoCausado = ataque;
-    int danoRecebido = defensor.getAtaque();
-    defensor.receberDano(danoCausado);
-    receberDano(danoRecebido);
+    int ataqueDoDefensor = defensor.getAtaque();
+    int danoCausado = defensor.receberDano(ataque);
+    danoSofrido = receberDano(ataqueDoDefensor);
     jaAtacou = true;
+    return danoCausado;
 }
 
-void Criatura::atacar(Heroi& heroi)
+int Criatura::atacar(Heroi& heroi)
 {
-    heroi.receberDano(ataque);
     jaAtacou = true;
+    return heroi.receberDano(ataque);
 }
 
-void Criatura::receberDano(int dano)
+int Criatura::receberDano(int dano)
 {
     if (dano <= 0) {
-        return;
+        return 0;
     }
     if (protecaoAtiva) {
         protecaoAtiva = false;
-        return;
+        return 0;
     }
+    int vidaAntes = vida;
     vida -= dano;
     if (vida < 0) {
         vida = 0;
     }
+    return vidaAntes - vida;
 }
 
 void Criatura::curar(int quantidade)

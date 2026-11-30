@@ -54,6 +54,7 @@ const int MARGEM_QUADRO = 4;
 const int ESPACO_ENTRE_CARTAS = 6;
 const int ESPACO_VERSOS = 3;
 const int TAMANHO_ROTULO_TURNO = 16;
+const int LINHAS_DA_MENSAGEM = 2;
 const int SEGUNDOS_DE_ALERTA = 10;
 
 const int PASSO_PAUSA_IA = 100;
@@ -275,9 +276,15 @@ void TelaPartida::desistirClicado()
     timerTurno->stop();
     timerIA->stop();
 
-    QMessageBox::StandardButton resposta =
-        QMessageBox::question(this, "Desistir", "Desistir conta como derrota. Quer mesmo desistir?");
-    if (resposta == QMessageBox::Yes) {
+    // Botoes com texto proprio, em portugues; Esc e o padrao continuam a partida
+    QMessageBox pergunta(QMessageBox::Question, "Desistir", "Desistir conta como derrota. Quer mesmo desistir?",
+                         QMessageBox::NoButton, this);
+    QPushButton* opcaoDesistir = pergunta.addButton("Desistir", QMessageBox::AcceptRole);
+    QPushButton* opcaoContinuar = pergunta.addButton("Continuar jogando", QMessageBox::RejectRole);
+    pergunta.setDefaultButton(opcaoContinuar);
+    pergunta.setEscapeButton(opcaoContinuar);
+    pergunta.exec();
+    if (pergunta.clickedButton() == opcaoDesistir) {
         cancelarSelecao();
         partida->desistir();
         verificarFim();
@@ -642,6 +649,8 @@ QWidget* TelaPartida::criarCampo()
     rotuloTempo->setStyleSheet("font-weight: bold; font-size: " + QString::number(TAMANHO_ROTULO_TURNO) + "px;");
     rotuloMensagem->setStyleSheet(QString("color: ") + COR_MENSAGEM + ";");
     rotuloMensagem->setWordWrap(true);
+    // Altura de duas linhas reservada: o centro nao muda de tamanho quando a mensagem quebra a linha
+    rotuloMensagem->setFixedHeight(rotuloMensagem->fontMetrics().lineSpacing() * LINHAS_DA_MENSAGEM);
 
     fileiraMaoIA->setSpacing(ESPACO_VERSOS);
     fileiraMaoIA->addStretch();
@@ -787,7 +796,7 @@ void TelaPartida::atualizarLadoJogador()
         botaoPoder->setText("Poder já usado\nneste turno");
     } else {
         botaoPoder->setText("Poder: " + QString::number(heroi.getDanoPoder()) + " de dano\n(custa "
-                            + QString::number(heroi.getCustoPoder()) + " Dracmas)");
+                            + QString::fromStdString(textoDracmas(heroi.getCustoPoder())) + ")");
     }
     botaoPoder->setEnabled(podeAgir && (modo == ModoSelecao::Poder || poderTemAlvo()));
 
@@ -871,12 +880,14 @@ void TelaPartida::mostrarMensagem(const QString& mensagem)
     rotuloMensagem->setText(mensagem);
 }
 
-/* Renda efetiva; se um modificador a altera, a base aparece entre parenteses */
+/* Renda efetiva; se um modificador a altera, a base aparece entre parenteses (so depois do 1o turno) */
 QString TelaPartida::textoDosRecursos(const Jogador& jogador, bool mostrarMao) const
 {
     const Tesouro& tesouro = jogador.getTesouro();
     QString renda = QString::number(tesouro.rendaEfetiva());
-    if (tesouro.rendaEfetiva() != tesouro.getRenda()) {
+    // Base 0 so existe antes do primeiro turno do jogador: ali ela ainda nao significa nada
+    bool baseTemSentido = tesouro.getRenda() > 0;
+    if (baseTemSentido && tesouro.rendaEfetiva() != tesouro.getRenda()) {
         renda += " (base " + QString::number(tesouro.getRenda()) + ")";
     }
     QString texto = "Dracmas " + QString::number(tesouro.getEstoque()) + "   Renda " + renda + "\nDeck "

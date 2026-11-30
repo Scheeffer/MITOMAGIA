@@ -5,9 +5,15 @@
 #include "modelo/Alvo.h"
 #include "modelo/Carta.h"
 #include "modelo/Criatura.h"
+#include "modelo/Efeito.h"
 #include "modelo/Jogador.h"
+#include "modelo/LogPartida.h"
 #include "modelo/Partida.h"
+#include "modelo/Tesouro.h"
 #include "persistencia/Catalogo.h"
+
+#include <string>
+#include <vector>
 
 // ------------------- CONSTANTES --- //
 
@@ -30,6 +36,13 @@ int ultimaDaMao(const Jogador& jogador)
 int resistenciaDoHeroi(const Jogador& jogador)
 {
     return jogador.getHeroi().getVida() + jogador.getHeroi().getEscudo();
+}
+
+/* Ultima linha do log da partida ("" se o log estiver vazio) */
+std::string ultimaLinha(const Partida& partida)
+{
+    std::vector<std::string> linhas = partida.getLog().ultimas(1);
+    return linhas.empty() ? "" : linhas[0];
 }
 
 /* Todas as cartas do jogador estao em alguma zona, sem duplicar nem sumir */
@@ -147,6 +160,30 @@ void testarCombate(Verificador& verificador, Catalogo& catalogo)
                               "as duas criaturas morrem quando o dano mutuo zera as duas");
         verificador.verificar(cartasConservadas(atual) && cartasConservadas(outro),
                               "nenhuma carta some ou duplica no combate");
+    }
+    {
+        // Dano causado (tela de resultado): so o dano efetivo, sem o excesso nem o que a Protecao anulou
+        Partida partida(catalogo, "Zeus", SEMENTE_PARTIDA);
+        partida.iniciar();
+        partida.iniciarTurno();
+        Jogador& atual = partida.jogadorDaVez();
+        Jogador& outro = partida.adversarioDe(atual);
+        atual.getTesouro().receber(DRACMAS_DE_TESTE);
+
+        colocarNaMesa(atual, novaCriatura("Gigante", 5, 5), true);
+        colocarNaMesa(outro, novaCriatura("Nanica", 1, 2), true);
+        int danoAtual = atual.getDanoCausado();
+        int danoOutro = outro.getDanoCausado();
+        partida.atacar(0, 0);
+        verificador.verificar(atual.getDanoCausado() - danoAtual == 2 && outro.getDanoCausado() - danoOutro == 1,
+                              "dano causado conta so a vida que o defensor tinha (2, nao 5) e o contra-ataque (1)");
+
+        Criatura* protegida = colocarNaMesa(outro, novaCriatura("Protegida", 1, 3, false, false, true), true);
+        colocarNaMao(atual, copiaDoCatalogo(catalogo, "D1"));
+        int antesDoRaio = atual.getDanoCausado();
+        partida.jogarCarta(ultimaDaMao(atual), Alvo(*protegida));
+        verificador.verificar(atual.getDanoCausado() == antesDoRaio && protegida->getVida() == 3,
+                              "dano anulado pela Protecao nao entra no dano causado");
     }
 }
 
@@ -318,6 +355,51 @@ void testarEfeitos(Verificador& verificador, Catalogo& catalogo)
     }
 }
 
+// ------------------- TEXTOS DO LOG --- //
+
+/* Singular e plural de Dracma, dono das criaturas no log e aviso do deck refeito */
+void testarTextosDoLog(Verificador& verificador, Catalogo& catalogo)
+{
+    verificador.verificar(textoDracmas(1) == "1 Dracma" && textoDracmas(2) == "2 Dracmas"
+                              && textoDracmas(0) == "0 Dracmas",
+                          "textoDracmas(): singular so para 1 Dracma");
+    Efeito ganhaUm(TipoEfeito::GanharDracmas, 1, Gatilho::AoJogar, TipoAlvo::Nenhum);
+    verificador.verificar(ganhaUm.texto() == "ganha 1 Dracma", "texto da carta no singular: ganha 1 Dracma");
+
+    Partida partida(catalogo, "Zeus", SEMENTE_PARTIDA);
+    partida.iniciar();
+    partida.iniciarTurno();
+    Jogador& atual = partida.jogadorDaVez();
+    Jogador& outro = partida.adversarioDe(atual);
+
+    ganhaUm.aplicar(partida, atual, Alvo());
+    verificador.verificar(ultimaLinha(partida) == "  " + atual.getNome() + " ganha 1 Dracma",
+                          "log no singular: ganha 1 Dracma");
+
+    colocarNaMesa(atual, novaCriatura("Hoplita", 3, 3), true);
+    colocarNaMesa(outro, novaCriatura("Hoplita", 1, 1), true);
+    partida.atacar(0, 0);
+    std::vector<std::string> combate = partida.getLog().ultimas(2);
+    verificador.verificar(combate.size() == 2
+                              && combate[0] == "Hoplita (" + atual.getNome() + ") ataca Hoplita (" + outro.getNome() + ")",
+                          "log do ataque diz de quem e cada criatura");
+    verificador.verificar(combate.size() == 2 && combate[1] == "Hoplita (" + outro.getNome() + ") morre",
+                          "log da morte sem marca de genero e com o dono");
+
+    Efeito maisRenda(TipoEfeito::AumentarRenda, 1, Gatilho::AoJogar, TipoAlvo::Nenhum, 2);
+    maisRenda.aplicar(partida, atual, Alvo());
+    verificador.verificar(ultimaLinha(partida) == "  " + atual.getNome() + ": renda +1",
+                          "log da renda comeca pelo nome do jogador (\"Voce: renda +1\")");
+
+    atual.getDeck().transferirTudoPara(atual.getDescarte());
+    bool precisava = atual.precisaRefazerDeck();
+    partida.comprarCarta(atual);
+    std::vector<std::string> compra = partida.getLog().ultimas(2);
+    verificador.verificar(precisava && !atual.precisaRefazerDeck() && compra.size() == 2
+                              && compra[0] == atual.getNome() + " embaralha o descarte, que vira o novo deck",
+                          "deck vazio: o log avisa que o descarte virou o novo deck");
+}
+
 // ------------------- CONSULTAS DAS ACOES --- //
 
 /* As consultas usadas pela interface dao a mesma resposta que as acoes */
@@ -431,6 +513,9 @@ void testarPartida(Verificador& verificador)
 
     verificador.secao("Partida: efeitos e gatilhos");
     testarEfeitos(verificador, catalogo);
+
+    verificador.secao("Partida: textos do log");
+    testarTextosDoLog(verificador, catalogo);
 
     verificador.secao("Partida: consultas usadas pela interface");
     testarConsultas(verificador, catalogo);

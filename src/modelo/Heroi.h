@@ -19,8 +19,8 @@ public:
 
     // ------------------- REGRAS --- //
 
-    /* O escudo absorve o dano antes da vida (RN15) */
-    void receberDano(int dano);
+    /* O escudo absorve o dano antes da vida (RN15); devolve o dano efetivo (o que saiu do escudo e da vida) */
+    int receberDano(int dano);
 
     /* Restaura vida sem passar do maximo; o escudo nao se regenera */
     void curar(int quantidade);

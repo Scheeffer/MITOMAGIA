@@ -40,7 +40,7 @@ void Jogador::receberCarta(Carta* carta)
 
 void Jogador::comprarCarta(GeradorAleatorio& gerador)
 {
-    if (deck.estaVazia()) {
+    if (precisaRefazerDeck()) {
         descarte.transferirTudoPara(deck);
         deck.embaralhar(gerador);
     }
@@ -51,6 +51,11 @@ void Jogador::comprarCarta(GeradorAleatorio& gerador)
     if (!mao.adicionar(carta)) {
         descarte.adicionar(carta);
     }
+}
+
+bool Jogador::precisaRefazerDeck() const
+{
+    return deck.estaVazia() && !descarte.estaVazia();
 }
 
 bool Jogador::estaDerrotado() const
