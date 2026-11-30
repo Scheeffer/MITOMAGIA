@@ -30,7 +30,7 @@ Até **quarta, 02/12**, em três passos:
   - `recursos/arte/LEIAME.md` e `docs/prompts/imagem/arte_do_jogo_gemini.md`;
   - `docs/prompts/01_desenvolvimento_v1.md`, que define as 4 etapas da v1;
   - as seções 5.3, 6, 7, 11 e 12 do `docs/DOCUMENTO_DE_PROJETO.md`.
-- **Ponto de partida:** v1 completa no `main` (commit `03f1bd4`). O build não tem avisos e o `mitomagia_testes` passa com 143 verificações e 0 falhas.
+- **Ponto de partida:** v1 completa no `main`. O build não tem avisos e o `mitomagia_testes` passa com 143 verificações e 0 falhas.
 - **Arquivos sem commit:** `docs/prompts/` tem dois arquivos novos que ainda não foram commitados: este prompt e `imagem/arte_do_jogo_gemini.md`. Os dois são meus e entram no commit da Etapa 0.
 - **Servidor `qtcreator`:** confirme a conexão antes de tudo. Build, execução e testes passam por ele.
 - **A UML continua autoritativa.** Toda mudança de classe, atributo ou método vai para:
