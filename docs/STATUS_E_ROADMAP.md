@@ -2,7 +2,7 @@
 
 29/11/2026 · Faltam 12 dias para a apresentação (11/12/2026).
 
-## 1. Status em uma frase
+## 1. Status 
 
 A **v1 está completa e estável**: as 4 etapas foram aprovadas, o jogo roda partidas inteiras contra a IA e grava o histórico. Só falta a **arte** das 29 imagens (critério 3 da seção 10).
 
