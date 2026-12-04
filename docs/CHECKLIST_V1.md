@@ -1,6 +1,6 @@
 # MITOMAGIA — Checklist de aceite da v1
 
-Conferida em 28/11/2026, no fim da v1, e atualizada em 29/11/2026. Traz os critérios da seção 10 do [Documento de Projeto](DOCUMENTO_DE_PROJETO.md) e a definição de pronto do `CLAUDE.md`, com a evidência de cada item e como conferir.
+Conferida em 28/11/2026, no fim da v1, e atualizada em 29/11/2026 e 04/12/2026. Traz os critérios da seção 10 do [Documento de Projeto](DOCUMENTO_DE_PROJETO.md) e a definição de pronto do `CLAUDE.md`, com a evidência de cada item e como conferir.
 
 Legenda: ✅ atendido · ⚠️ atendido em parte · ❌ pendente.
 
@@ -12,7 +12,7 @@ Os nomes entre colchetes, como [Partida: combate], são as seções da saída do
 | --- | --- | --- | --- | --- |
 | 1 | Partida completa funcional, com timer e desistência (RF04–RF11, RN01–RN09) | ✅ | Testes [Partida: preparação e turno], [Partida: combate] e [Partida: simulação contra a IA] (30 partidas terminam sem travar). O autor jogou 2 partidas inteiras pela interface, gravadas em `historico.txt` | Jogar até o fim. **Timer:** não fazer nada por 60 s; aparece "Seu tempo acabou: turno encerrado." **Desistência:** aba Opções → Desistir → confirmar; abre a tela de Derrota |
 | 2 | 3 classes de herói e 9 personagens (RF02, RN14–RN17) | ✅ | Testes "carrega os 9 personagens" e "os 9 personagens batem com a seção 5.3" | Jogar → a tela mostra 3 colunas (Deus, Semideus, Titã) com 3 personagens cada, com vida, escudo e poder |
-| 3 | 20 cartas com arte, entre Criaturas e Feitiços (seção 6) | ⚠️ | As 20 cartas: testes "carrega as 20 cartas" e "as 20 cartas do arquivo batem com a seção 6". **Arte: ainda não existe.** Cada carta é desenhada com a cor da classe e o nome. O caminho já está previsto: `recursos/arte/cartas/<id>.png` e `recursos/arte/herois/<personagem>.png`, embutidos pelo `recursos.qrc` | Seguir [recursos/arte/LEIAME.md](../recursos/arte/LEIAME.md): colocar as imagens (próprias ou de domínio público, RNF07), registrar a origem em `CREDITOS.md`, rodar o CMake de novo e abrir o jogo. A imagem substitui o placeholder sem mudar código |
+| 3 | 20 cartas com arte, entre Criaturas e Feitiços (seção 6) | ✅ | As 20 cartas: testes "carrega as 20 cartas" e "as 20 cartas do arquivo batem com a seção 6". **Arte:** as 20 cartas (`recursos/arte/cartas/<id>.png`, 400×200) e os 9 heróis (`recursos/arte/herois/<personagem>.png`, 256×256) têm imagem, gerada no Google Gemini com a autorização do professor (RNF07) e embutida pelo `recursos.qrc`. A origem de cada uma está em [CREDITOS.md](../recursos/arte/CREDITOS.md) | Abrir o jogo: a seleção de herói mostra os 9 retratos, e a mão, a mesa e o mulligan mostram a arte de cada carta. Nenhuma fica com o desenho provisório |
 | 4 | Palavras-chave, gatilhos e efeitos da seção 5.5 | ✅ | Palavras-chave: testes de Provocar, Investida e Proteção. Gatilhos: AoJogar (feitiços), AoEntrarEmCampo (Ciclope, Ninfa), AoMorrer (Cérbero) e EnquantoNaMesa (Sacerdote). Os 8 efeitos: Dano (Raio), Cura (Néctar, Ninfa), Comprar carta (Fogo de Prometeu), Ganhar Dracmas e Aumentar renda (Velo de Ouro, Sacerdote), Buff (Ciclope), Roubar Dracmas (Imposto) e Reduzir renda (Hora do Lanche) | Seção [Partida: efeitos e gatilhos] dos testes. Na interface, passar o mouse sobre a carta mostra o texto do efeito |
 | 5 | IA simples jogando com pausa (RF12, RN32–RN34) | ✅ | Testes "com o humano só encerrando o turno, a IA vence todas" e "a IA sempre termina o turno". Na interface, um QTimer chama `executarProximaAcao()` uma vez por pausa | Na partida, a IA joga uma ação por vez. Na aba Opções, mudar a pausa (200 a 5000 ms) muda o ritmo na hora |
 | 6 | Telas da v1 (RF01, RF13, RF14, seção 7) | ✅ | Menu, seleção de herói, mulligan, partida (log à esquerda, IA em cima, jogador embaixo), resultado com turnos, dano causado e cartas jogadas, e histórico. Janela de 1366×768 (RNF09) | Percorrer Menu → Jogar → herói → mulligan → partida → resultado → menu → Histórico |
@@ -34,6 +34,6 @@ Os nomes entre colchetes, como [Partida: combate], são as seções da saída do
 | --- | --- | --- |
 | RNF05 | ✅ | Só `GeradorAleatorio.h` inclui um cabeçalho do Qt no modelo e na persistência |
 | RNF06 | ✅ | `dados/cartas.txt` e `dados/herois.txt` são lidos ao iniciar; o build copia a pasta para junto do executável |
-| RNF07 | ❌ | Depende da arte (critério 3) |
+| RNF07 | ✅ | Arte gerada por IA (Google Gemini), com o uso autorizado pelo professor (registrado em 04/12/2026), embutida pelo `recursos.qrc`; origem de cada imagem em [CREDITOS.md](../recursos/arte/CREDITOS.md) |
 | RNF08 | ✅ | `--semente N`; teste "mesma semente: mesmo herói da IA e mesma mão inicial"; a semente aparece na aba Opções |
 | RNF09 | ✅ | A janela abre em 1366×768 |

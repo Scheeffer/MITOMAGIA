@@ -5,6 +5,8 @@ out/
 cmake-build-*/
 # pacote de reserva gerado pelo alvo pacote do CMake
 MITOMAGIA_pacote/
+# originais grandes da arte (o jogo usa os PNG reduzidos por recursos/arte/preparar_arte.ps1)
+arte_originais/
 CMakeFiles/
 CMakeCache.txt
 cmake_install.cmake

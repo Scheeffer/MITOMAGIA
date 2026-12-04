@@ -1,5 +1,7 @@
 # MITOMAGIA — Documento de Projeto
 
+<p align="center"><img src="imagens/logo.png" alt="Logo do MITOMAGIA" width="160"></p>
+
 28/11/2026 · Henzo Gabriel Scheeffer
 
 > Este arquivo é a versão oficial do documento de projeto. Ao alterar uma regra, atualize-o junto com o código e os dados.
@@ -11,7 +13,7 @@ MITOMAGIA é um jogo de cartas por turnos, estilo Hearthstone, ambientado na mit
 | Projeto | MITOMAGIA — jogo de cartas por turnos |
 | Unidade curricular | PRG203405 — Programação Orientada a Objetos, 5º semestre |
 | Curso | CST em Eletrônica Industrial — IFSC Campus Florianópolis |
-| Versão do documento | 1.3 |
+| Versão do documento | 1.4 |
 | Apresentação | 11/12/2026 (último dia de aula: 18/12/2026) |
 | Avaliação | O professor confere o código, vê o jogo funcionando e faz questionamentos |
 
@@ -101,7 +103,7 @@ Todos fazem parte da v1.
 | RNF04 | Não usar: unique_ptr/shared_ptr, templates próprios, std::map, \<algorithm\>, lambdas, try/catch, dynamic_cast, herança múltipla, friend, static, move semantics |
 | RNF05 | Regras do jogo em C++ puro, sem dependência do Qt; única exceção isolada: GeradorAleatorio encapsula o QRandomGenerator |
 | RNF06 | Cartas e heróis editáveis em arquivos .txt, sem recompilar |
-| RNF07 | Arte das cartas própria ou de licença livre (domínio público), incluída como recurso do Qt (.qrc) |
+| RNF07 | Arte das cartas própria, de licença livre (domínio público) ou gerada por IA com a autorização do professor (registrada em 04/12/2026), incluída como recurso do Qt (.qrc) |
 | RNF08 | Semente aleatória fixa opcional, para reproduzir uma partida na apresentação |
 | RNF09 | Interface legível em 1366×768 |
 
@@ -329,6 +331,7 @@ A conferência de cada critério, com a evidência, está no [CHECKLIST_V1.md](C
 
 | Versão | Data | Alterações |
 | --- | --- | --- |
+| 1.4 | 04/12/2026 | RNF07: arte gerada por IA aceita, com a autorização do professor; arte das 20 cartas e dos 9 heróis incluída |
 | 1.3 | 04/12/2026 | Tela de Regras e opção de ligar e desligar o relógio do turno (backlog implementado): RF01, RF10, RF17, RN07 e seções 7, 8 e 12 |
 | 1.2 | 04/12/2026 | Equilíbrio das classes: Titã com 35 de vida, Carregador de Céu Júnior 1/3, Talos 4/6 só com Provocar; item 1 da seção 11 concluído |
 | 1.1 | 29/11/2026 | Este arquivo passa a ser a versão oficial; RNF07 sem CC0; colunas do historico.txt conferidas com o código; contagem de criaturas e feitiços da seção 6 corrigida (12 e 8); glossário com os 4 gatilhos; RN19 sem raridade na v1; item 2 da seção 11 concluído; revisão de texto |

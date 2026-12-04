@@ -4,7 +4,7 @@ Esta pasta guarda as imagens usadas no `README.md` e nos documentos de `docs/`: 
 
 Um documento só aponta para uma imagem depois que ela existe nesta pasta. Enquanto isso, a imagem fica na lista abaixo, com a situação "falta".
 
-Prefira PNGs leves, com menos de 300 KB cada.
+Prefira PNGs leves, com menos de 300 KB cada. A capa é a exceção (1,4 MB): fica em PNG para manter a qualidade. Os originais grandes ficam fora do git, em `arte_originais/documentacao/`, e o [preparar_arte.ps1](../../recursos/arte/preparar_arte.ps1) gera as versões reduzidas.
 
 ## Geradas no Google Gemini
 
@@ -12,8 +12,8 @@ Os prompts estão em [docs/prompts/imagem/arte_do_jogo_gemini.md](../prompts/ima
 
 | Arquivo | Onde aparece | Situação |
 | --- | --- | --- |
-| `capa.png` | Topo do `README.md` | falta |
-| `logo.png` | Topo do `docs/DOCUMENTO_DE_PROJETO.md` | falta |
+| `capa.png` | Topo do `README.md` | pronta (1200×509) |
+| `logo.png` | Topo do `docs/DOCUMENTO_DE_PROJETO.md` | pronta (512×512) |
 
 ## Capturas de tela
 
@@ -37,4 +37,4 @@ Tire as capturas depois das Etapas A, B e C da v1.1, porque elas mudam a tela (c
 ## Já existentes em outras pastas
 
 - **Diagramas UML:** [docs/uml/diagramas/](../uml/diagramas/), exportados do Astah. Aparecem no `README.md` (diagramas 1 e 2) e no `docs/MODELAGEM_UML.md` (todos, cada um na sua seção).
-- **Retratos dos heróis:** `recursos/arte/herois/`. Quando existirem, o Zeus, o Hércules e o Cronos (um por classe) aparecem na tabela das classes do `README.md`.
+- **Arte do jogo:** `recursos/arte/`. O Zeus, o Perseu e o Cronos (um herói por classe) aparecem na tabela das classes do `README.md`, junto com três cartas de exemplo.

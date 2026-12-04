@@ -1,46 +1,55 @@
 # Créditos da arte
 
-Origem de cada imagem do jogo (RNF07). Preencha uma linha ao colocar cada arquivo; as regras estão no [LEIAME.md](LEIAME.md).
+Origem de cada imagem do jogo e da documentação (RNF07). Ao trocar uma imagem, atualize a linha dela; as regras estão no [LEIAME.md](LEIAME.md).
 
-- **Autor:** quem fez a imagem.
-- **Origem:** "feita pelo autor do projeto", o link da página de onde veio ou a ferramenta usada.
-- **Licença:** "própria" ou "domínio público".
+- **Autor:** quem fez a imagem. Numa imagem gerada por IA, quem escreveu o prompt.
+- **Origem:** "feita pelo autor do projeto", o link da página de onde veio, ou a ferramenta usada e a data.
+- **Licença:** "própria", "domínio público" ou "gerada por IA, uso autorizado pelo professor".
+
+Toda a arte da v1.1 foi gerada no **Google Gemini (modelo Nano Banana 2)** a partir dos prompts de [docs/prompts/imagem/arte_do_jogo_gemini.md](../../docs/prompts/imagem/arte_do_jogo_gemini.md). O professor autorizou o uso de imagens geradas por IA (registrado em 04/12/2026). Os originais grandes ficam fora do git, em `arte_originais/`; o jogo usa as versões cortadas e reduzidas pelo [preparar_arte.ps1](preparar_arte.ps1).
 
 ## Cartas
 
 | Arquivo | Carta | Autor | Origem | Licença | Observações |
 | --- | --- | --- | --- | --- | --- |
-| `N1.png` | Hoplita Estagiário | | | | |
-| `N2.png` | Mercador de Azeite | | | | |
-| `N3.png` | Centauro Atrasado | | | | |
-| `N4.png` | Oráculo com Spoiler | | | | |
-| `N5.png` | Imposto do Olimpo | | | | |
-| `D1.png` | Raio Mal Calibrado | | | | |
-| `D2.png` | Néctar Vencido | | | | |
-| `D3.png` | Sacerdote Dizimista | | | | |
-| `D4.png` | Ciclope Ferreiro | | | | |
-| `D5.png` | Cérbero Carente | | | | |
-| `S1.png` | Argonauta Remador | | | | |
-| `S2.png` | Treino com Quíron | | | | |
-| `S3.png` | Pégaso sem Freio | | | | |
-| `S4.png` | Velo de Ouro Falsificado | | | | |
-| `S5.png` | Hidra Indecisa | | | | |
-| `T1.png` | Carregador de Céu Júnior | | | | |
-| `T2.png` | Ninfa de Oceano | | | | |
-| `T3.png` | Fogo de Prometeu (Sem Nota) | | | | |
-| `T4.png` | Hora do Lanche de Cronos | | | | |
-| `T5.png` | Talos, o Portão de Bronze | | | | |
+| `N1.png` | Hoplita Estagiário | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 30/11/2026 | Gerada por IA, uso autorizado pelo professor | Cortada de 16:9 para 2:1 e reduzida para 400×200 |
+| `N2.png` | Mercador de Azeite | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 30/11/2026 | Gerada por IA, uso autorizado pelo professor | Cortada de 16:9 para 2:1 e reduzida para 400×200 |
+| `N3.png` | Centauro Atrasado | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 30/11/2026 | Gerada por IA, uso autorizado pelo professor | Cortada de 16:9 para 2:1 e reduzida para 400×200 |
+| `N4.png` | Oráculo com Spoiler | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 30/11/2026 | Gerada por IA, uso autorizado pelo professor | Cortada de 16:9 para 2:1 e reduzida para 400×200 |
+| `N5.png` | Imposto do Olimpo | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 30/11/2026 | Gerada por IA, uso autorizado pelo professor | Cortada de 16:9 para 2:1 e reduzida para 400×200 |
+| `D1.png` | Raio Mal Calibrado | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 04/12/2026 | Gerada por IA, uso autorizado pelo professor | Cortada de 16:9 para 2:1 e reduzida para 400×200 |
+| `D2.png` | Néctar Vencido | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 04/12/2026 | Gerada por IA, uso autorizado pelo professor | Cortada de 16:9 para 2:1 e reduzida para 400×200 |
+| `D3.png` | Sacerdote Dizimista | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 04/12/2026 | Gerada por IA, uso autorizado pelo professor | Cortada de 16:9 para 2:1 e reduzida para 400×200 |
+| `D4.png` | Ciclope Ferreiro | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 04/12/2026 | Gerada por IA, uso autorizado pelo professor | Cortada de 16:9 para 2:1 e reduzida para 400×200 |
+| `D5.png` | Cérbero Carente | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 04/12/2026 | Gerada por IA, uso autorizado pelo professor | Cortada de 16:9 para 2:1 e reduzida para 400×200 |
+| `S1.png` | Argonauta Remador | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 04/12/2026 | Gerada por IA, uso autorizado pelo professor | Cortada de 16:9 para 2:1 e reduzida para 400×200 |
+| `S2.png` | Treino com Quíron | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 04/12/2026 | Gerada por IA, uso autorizado pelo professor | Cortada de 16:9 para 2:1 e reduzida para 400×200 |
+| `S3.png` | Pégaso sem Freio | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 04/12/2026 | Gerada por IA, uso autorizado pelo professor | Cortada de 16:9 para 2:1 e reduzida para 400×200 |
+| `S4.png` | Velo de Ouro Falsificado | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 04/12/2026 | Gerada por IA, uso autorizado pelo professor | Cortada de 16:9 para 2:1 e reduzida para 400×200 |
+| `S5.png` | Hidra Indecisa | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 04/12/2026 | Gerada por IA, uso autorizado pelo professor | Cortada de 16:9 para 2:1 e reduzida para 400×200 |
+| `T1.png` | Carregador de Céu Júnior | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 04/12/2026 | Gerada por IA, uso autorizado pelo professor | Cortada de 16:9 para 2:1 e reduzida para 400×200 |
+| `T2.png` | Ninfa de Oceano | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 04/12/2026 | Gerada por IA, uso autorizado pelo professor | Cortada de 16:9 para 2:1 e reduzida para 400×200 |
+| `T3.png` | Fogo de Prometeu (Sem Nota) | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 04/12/2026 | Gerada por IA, uso autorizado pelo professor | Cortada de 16:9 para 2:1 e reduzida para 400×200 |
+| `T4.png` | Hora do Lanche de Cronos | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 04/12/2026 | Gerada por IA, uso autorizado pelo professor | Cortada de 16:9 para 2:1 e reduzida para 400×200 |
+| `T5.png` | Talos, o Portão de Bronze | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 04/12/2026 | Gerada por IA, uso autorizado pelo professor | Cortada de 16:9 para 2:1 e reduzida para 400×200 |
 
 ## Heróis
 
 | Arquivo | Autor | Origem | Licença | Observações |
 | --- | --- | --- | --- | --- |
-| `Zeus.png` | | | | |
-| `Poseidon.png` | | | | |
-| `Hades.png` | | | | |
-| `Hércules.png` | | | | |
-| `Perseu.png` | | | | |
-| `Jasão.png` | | | | |
-| `Cronos.png` | | | | |
-| `Oceano.png` | | | | |
-| `Hiperião.png` | | | | |
+| `Zeus.png` | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 04/12/2026 | Gerada por IA, uso autorizado pelo professor | Entregue já em 256×256 |
+| `Poseidon.png` | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 04/12/2026 | Gerada por IA, uso autorizado pelo professor | Entregue já em 256×256 |
+| `Hades.png` | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 04/12/2026 | Gerada por IA, uso autorizado pelo professor | Reduzida de 1024×1024 para 256×256 |
+| `Hércules.png` | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 04/12/2026 | Gerada por IA, uso autorizado pelo professor | Reduzida de 1024×1024 para 256×256 |
+| `Perseu.png` | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 04/12/2026 | Gerada por IA, uso autorizado pelo professor | Reduzida de 1024×1024 para 256×256 |
+| `Jasão.png` | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 04/12/2026 | Gerada por IA, uso autorizado pelo professor | Reduzida de 1024×1024 para 256×256 |
+| `Cronos.png` | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 04/12/2026 | Gerada por IA, uso autorizado pelo professor | Reduzida de 1024×1024 para 256×256 |
+| `Oceano.png` | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 04/12/2026 | Gerada por IA, uso autorizado pelo professor | Reduzida de 1024×1024 para 256×256 |
+| `Hiperião.png` | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 04/12/2026 | Gerada por IA, uso autorizado pelo professor | Reduzida de 1024×1024 para 256×256 |
+
+## Imagens da documentação
+
+| Arquivo | Autor | Origem | Licença | Observações |
+| --- | --- | --- | --- | --- |
+| `docs/imagens/capa.png` | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 04/12/2026 | Gerada por IA, uso autorizado pelo professor | Reduzida para 1200 px de largura, sem corte |
+| `docs/imagens/logo.png` | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 04/12/2026 | Gerada por IA, uso autorizado pelo professor | Reduzida para 512×512 |

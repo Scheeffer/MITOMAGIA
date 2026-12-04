@@ -1,5 +1,7 @@
 # MITOMAGIA
 
+![Capa do MITOMAGIA: cartas voando diante do Monte Olimpo](docs/imagens/capa.png)
+
 Jogo de cartas por turnos, ambientado na mitologia grega e com tom cômico, em que você enfrenta o computador. É inspirado no Hearthstone e foi escrito em **C++17** com a biblioteca gráfica **Qt 6**.
 
 > **Situação:** a versão 1 (v1) está completa e jogável. A v1.1, com correções, equilíbrio das classes, Tela de Regras e a arte das cartas, está em andamento. Veja o [status e as próximas versões](docs/STATUS_E_ROADMAP.md).
@@ -22,11 +24,11 @@ Você escolhe um herói da mitologia grega e enfrenta a IA (o computador). Cada 
 
 Há 9 heróis, divididos em 3 classes. Os heróis da mesma classe só mudam o nome e a arte.
 
-| Classe | Vida | Escudo | Poder (dano / custo) | Heróis | Estilo |
-| --- | --- | --- | --- | --- | --- |
-| Deus | 30 | 10 | 5 / 5 | Zeus, Poseidon, Hades | Dano direto e cura, cartas caras e fortes |
-| Semideus | 20 | 15 | 2 / 1 | Hércules, Perseu, Jasão | Ataques rápidos e reforços baratos |
-| Titã | 35 | 5 | 2 / 2 | Cronos, Oceano, Hiperião | Defesa (Provocar, vida alta) e controle da renda do adversário |
+| | Classe | Vida | Escudo | Poder (dano / custo) | Heróis | Estilo |
+| --- | --- | --- | --- | --- | --- | --- |
+| <img src="recursos/arte/herois/Zeus.png" alt="Zeus" width="56"> | Deus | 30 | 10 | 5 / 5 | Zeus, Poseidon, Hades | Dano direto e cura, cartas caras e fortes |
+| <img src="recursos/arte/herois/Perseu.png" alt="Perseu" width="56"> | Semideus | 20 | 15 | 2 / 1 | Hércules, Perseu, Jasão | Ataques rápidos e reforços baratos |
+| <img src="recursos/arte/herois/Cronos.png" alt="Cronos" width="56"> | Titã | 35 | 5 | 2 / 2 | Cronos, Oceano, Hiperião | Defesa (Provocar, vida alta) e controle da renda do adversário |
 
 Uma partida, em 5 passos:
 1. Cada lado compra 3 cartas e pode trocar as que não quiser (o **mulligan**).
@@ -34,6 +36,10 @@ Uma partida, em 5 passos:
 3. No seu turno, em qualquer ordem: jogue cartas pagando Dracmas, ataque com as suas criaturas e use o poder do herói (1 vez por turno). O turno dura no máximo 60 segundos.
 4. As cartas são **Criaturas**, que ficam na mesa e atacam, ou **Feitiços**, que têm efeito imediato. Algumas criaturas têm palavras-chave: **Provocar** (tem de ser atacada primeiro), **Investida** (ataca no turno em que entra) e **Proteção** (ignora o primeiro dano).
 5. O escudo do herói absorve o dano antes da vida.
+
+Três das 20 cartas: Hoplita Estagiário (criatura lacaio), Raio Mal Calibrado (feitiço) e Talos, o Portão de Bronze (criatura monstro).
+
+<img src="recursos/arte/cartas/N1.png" alt="Hoplita Estagiário" width="260"> <img src="recursos/arte/cartas/D1.png" alt="Raio Mal Calibrado" width="260"> <img src="recursos/arte/cartas/T5.png" alt="Talos, o Portão de Bronze" width="260">
 
 ### Controles
 
@@ -232,5 +238,5 @@ Os termos do jogo (Dracma, renda, mulligan, Provocar…) estão na seção 1.3 d
 - **Unidade curricular:** PRG203405 — Programação Orientada a Objetos, IFSC Campus Florianópolis.
 - **Regras:** inspiradas em Hearthstone.
 - **Nome:** homenagem ao jogo fictício *Mitomagia* da série *Percy Jackson e os Olimpianos*. Projeto acadêmico, sem fins comerciais.
-- **Arte:** apenas imagens próprias ou de licença livre (domínio público), com a origem registrada em [recursos/arte/CREDITOS.md](recursos/arte/CREDITOS.md).
+- **Arte:** gerada no Google Gemini (modelo Nano Banana 2) a partir dos prompts do autor, com o uso autorizado pelo professor; a origem de cada imagem está em [recursos/arte/CREDITOS.md](recursos/arte/CREDITOS.md).
 - **Ferramentas de IA:** Google Gemini, para a arte, e Claude Code (Anthropic), como assistente de programação. Veja a seção 3.

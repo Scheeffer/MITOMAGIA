@@ -4,7 +4,7 @@ Este arquivo diz onde o projeto está e o que vem depois. O histórico de cada e
 
 ## 1. Onde o projeto está
 
-- **v1 completa.** As 4 etapas do desenvolvimento foram aprovadas. O jogo roda partidas inteiras contra a IA, lê as cartas e os heróis de arquivos `.txt` e grava o histórico. Dos 7 critérios de aceite, 6 estão atendidos; falta a arte das cartas ([checklist](CHECKLIST_V1.md)).
+- **v1 completa.** As 4 etapas do desenvolvimento foram aprovadas. O jogo roda partidas inteiras contra a IA, lê as cartas e os heróis de arquivos `.txt` e grava o histórico. Os 7 critérios de aceite estão atendidos; a arte das cartas e dos heróis entrou na v1.1 ([checklist](CHECKLIST_V1.md)).
 - **v1.1 em andamento**, pelo prompt [02_finalizacao_reestruturacao_v1_1.md](prompts/desenvolvimento/02_finalizacao_reestruturacao_v1_1.md). O prazo é 02/12/2026. Depois disso, o código fica congelado e o tempo até a apresentação de 11/12/2026 vai para o ensaio com o [roteiro](ROTEIRO_APRESENTACAO.md).
 
 | Etapa da v1.1 | O que entra | O que mostra de POO | Situação |
@@ -14,7 +14,7 @@ Este arquivo diz onde o projeto está e o que vem depois. O histórico de cada e
 | B | Equilíbrio das classes, mudando só `dados/herois.txt` e `dados/cartas.txt` | O ganho de as classes serem dados (DP03) | concluída: com a mesma IA nos dois lados, cada classe vence entre 46% e 54% contra as outras ([relatório](relatorios/v1_1_etapaB_equilibrio.md)) |
 | C | Tela de Regras e opção de ligar e desligar o relógio do turno (itens do backlog) | Mais uma tela no `QStackedWidget`; `Opcoes` ganha um atributo | concluída |
 | D | Pacote do jogo para rodar num Windows sem Qt | — | concluída: alvo `pacote` do CMake (README, seção 4.6) |
-| E | Arte das 20 cartas e dos 9 heróis e imagens do README | — | aguarda as imagens |
+| E | Arte das 20 cartas e dos 9 heróis e imagens do README | — | concluída: 29 imagens no jogo, capa e logo no README; faltam só as capturas de tela |
 | F | Revisão, regressão e congelamento do código | — | a fazer |
 
 **Depende do autor:**

@@ -4,9 +4,9 @@ Guia para produzir e colocar as 29 imagens do jogo: 20 cartas e 9 heróis. Enqua
 
 ## Regras (RNF07)
 
-- **Origem:** só imagem **própria** (desenhada ou fotografada por você) ou de **licença livre** (domínio público). Nada de arte de outros jogos, filmes ou livros, nem imagem "achada no Google".
-- **Registro:** cada arquivo tem uma linha em [CREDITOS.md](CREDITOS.md), com autor, origem e licença.
-- **Imagem gerada por IA:** a licença depende da ferramenta. Confirme com o professor se ela vale como "arte própria" e registre a ferramenta em CREDITOS.md.
+- **Origem:** imagem **própria** (desenhada ou fotografada por você), de **licença livre** (domínio público) ou **gerada por IA**. Nada de arte de outros jogos, filmes ou livros, nem imagem "achada no Google".
+- **Arte da v1.1:** gerada no Google Gemini (modelo Nano Banana 2) a partir dos prompts de [docs/prompts/imagem/arte_do_jogo_gemini.md](../../docs/prompts/imagem/arte_do_jogo_gemini.md). O professor autorizou o uso de imagens geradas por IA (registrado em 04/12/2026).
+- **Registro:** cada arquivo tem uma linha em [CREDITOS.md](CREDITOS.md), com autor, origem (ferramenta e data) e licença.
 
 ## Formato
 
@@ -23,6 +23,14 @@ Guia para produzir e colocar as 29 imagens do jogo: 20 cartas e 9 heróis. Enqua
 - **Peso:** as imagens são embutidas no executável. Prefira arquivos com menos de 200 KB cada.
 
 ## Como colocar no jogo
+
+O Gemini entrega imagens grandes e, nas cartas, em 16:9. O script [preparar_arte.ps1](preparar_arte.ps1) corta a partir do centro e reduz para o formato da tabela acima:
+
+1. Guarde o original em `arte_originais/cartas/<id>.jpg` ou `arte_originais/herois/<personagem>.jpg`, na raiz do repositório. Essa pasta não entra no git.
+2. Na raiz do repositório, rode `powershell -ExecutionPolicy Bypass -File recursos/arte/preparar_arte.ps1` (ou, para uma imagem só, acrescente `-Somente N1`). O PNG pronto vai para a pasta certa, e o script avisa se passar de 200 KB.
+3. Atualize a linha da imagem em [CREDITOS.md](CREDITOS.md).
+
+Se você já tiver o PNG no formato certo, pule o script:
 
 1. Salve o PNG na pasta certa, com o nome exato da tabela abaixo. Maiúsculas e acentos contam.
 2. No Qt Creator: **Build → Run CMake** (em português, **Compilar → Executar CMake**). Sem isso, o `.qrc` não vê o arquivo novo.
