@@ -11,7 +11,7 @@ MITOMAGIA é um jogo de cartas por turnos, estilo Hearthstone, ambientado na mit
 | Projeto | MITOMAGIA — jogo de cartas por turnos |
 | Unidade curricular | PRG203405 — Programação Orientada a Objetos, 5º semestre |
 | Curso | CST em Eletrônica Industrial — IFSC Campus Florianópolis |
-| Versão do documento | 1.1 |
+| Versão do documento | 1.2 |
 | Apresentação | 11/12/2026 (último dia de aula: 18/12/2026) |
 | Avaliação | O professor confere o código, vê o jogo funcionando e faz questionamentos |
 
@@ -138,7 +138,7 @@ Os limites de 6 e 10 vieram de uma simulação de balanceamento: com custos de 1
 | --- | --- | --- | --- | --- | --- |
 | Deus | 30 | 10 | 5 | 5 | Zeus, Poseidon, Hades |
 | Semideus | 20 | 15 | 2 | 1 | Hércules, Perseu, Jasão |
-| Titã | 40 | 5 | 2 | 2 | Cronos, Oceano, Hiperião |
+| Titã | 35 | 5 | 2 | 2 | Cronos, Oceano, Hiperião |
 
 | ID | Regra |
 | --- | --- |
@@ -232,11 +232,11 @@ Os limites de 6 e 10 vieram de uma simulação de balanceamento: com custos de 1
 | S3 | Pégaso sem Freio | Semideus | Criatura — Monstro | 3 | 3/2 | Investida; Proteção |
 | S4 | Velo de Ouro Falsificado | Semideus | Feitiço | 4 | — | Ganha 2 Dracmas; +1 de renda por 3 turnos |
 | S5 | Hidra Indecisa | Semideus | Criatura — Monstro | 5 | 3/6 | Ao morrer: compra 1 carta (cresceu outra cabeça) |
-| T1 | Carregador de Céu Júnior | Titã | Criatura — Lacaio | 2 | 1/4 | Provocar |
+| T1 | Carregador de Céu Júnior | Titã | Criatura — Lacaio | 2 | 1/3 | Provocar |
 | T2 | Ninfa de Oceano | Titã | Criatura — Lacaio | 2 | 2/2 | Ao entrar em campo: cura 3 de vida do seu herói |
 | T3 | Fogo de Prometeu (Sem Nota) | Titã | Feitiço | 3 | — | Causa 3 de dano a uma criatura e compra 1 carta |
 | T4 | Hora do Lanche de Cronos | Titã | Feitiço | 4 | — | Causa 2 de dano a um alvo; −1 de renda do adversário por 2 turnos |
-| T5 | Talos, o Portão de Bronze | Titã | Criatura — Monstro | 6 | 4/8 | Provocar; Proteção |
+| T5 | Talos, o Portão de Bronze | Titã | Criatura — Monstro | 6 | 4/6 | Provocar |
 
 Identidade das classes: Deus = dano direto e cura, cartas caras e fortes; Semideus = ataques rápidos e buffs baratos; Titã = defesa (Provocar, vida alta) e controle da renda do adversário.
 
@@ -295,7 +295,7 @@ A conferência de cada critério, com a evidência, está no [CHECKLIST_V1.md](C
 
 ## 11. Itens em aberto
 
-1. Revisar o catálogo de cartas (seção 6): nomes, custos, atributos e efeitos.
+1. ~~Revisar o catálogo de cartas (seção 6): nomes, custos, atributos e efeitos.~~ **Concluído** na Etapa B da v1.1: simulações de 3.000 partidas por confronto mostraram a Titã forte demais (vencia 93% contra Deus e 98% contra Semideus com a mesma IA nos dois lados). Mudaram só 4 números: a vida da Titã (40 → 35), o Carregador de Céu Júnior (1/4 → 1/3) e o Talos (4/8 com Provocar e Proteção → 4/6 só com Provocar). Agora cada classe vence entre 46% e 54% contra cada uma das outras. As medições estão no [relatório da Etapa B](relatorios/v1_1_etapaB_equilibrio.md).
 2. ~~Revisar a modelagem UML.~~ **Concluído** na Etapa 4 da v1: as seções 3 a 6 da [MODELAGEM_UML.md](MODELAGEM_UML.md) foram reescritas a partir do código final, e os diagramas do Astah foram gerados de novo.
 
 ## 12. Backlog de melhorias
@@ -328,6 +328,7 @@ A conferência de cada critério, com a evidência, está no [CHECKLIST_V1.md](C
 
 | Versão | Data | Alterações |
 | --- | --- | --- |
+| 1.2 | 04/12/2026 | Equilíbrio das classes: Titã com 35 de vida, Carregador de Céu Júnior 1/3, Talos 4/6 só com Provocar; item 1 da seção 11 concluído |
 | 1.1 | 29/11/2026 | Este arquivo passa a ser a versão oficial; RNF07 sem CC0; colunas do historico.txt conferidas com o código; contagem de criaturas e feitiços da seção 6 corrigida (12 e 8); glossário com os 4 gatilhos; RN19 sem raridade na v1; item 2 da seção 11 concluído; revisão de texto |
 | 1.0 | 28/11/2026 | Documento reestruturado como documentação de projeto; modelagem UML criada |
 | 0.3 | 28/11/2026 | Simulação de balanceamento (renda máx. 6, estoque máx. 10); catálogo de 20 cartas |

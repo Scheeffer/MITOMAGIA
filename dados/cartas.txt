@@ -23,8 +23,8 @@ S4;Velo de Ouro Falsificado;Feitico;-;Semideus;4;-;-;-;AoJogar:GanharDracmas:2:N
 S5;Hidra Indecisa;Criatura;Monstro;Semideus;5;3;6;-;AoMorrer:ComprarCarta:1:Nenhum;cresceu outra cabeça
 
 # ------------------- TITA --- #
-T1;Carregador de Céu Júnior;Criatura;Lacaio;Tita;2;1;4;Provocar;-;
+T1;Carregador de Céu Júnior;Criatura;Lacaio;Tita;2;1;3;Provocar;-;
 T2;Ninfa de Oceano;Criatura;Lacaio;Tita;2;2;2;-;AoEntrarEmCampo:Cura:3:ProprioHeroi;
 T3;Fogo de Prometeu (Sem Nota);Feitico;-;Tita;3;-;-;-;AoJogar:Dano:3:CriaturaEscolhida|AoJogar:ComprarCarta:1:Nenhum;
 T4;Hora do Lanche de Cronos;Feitico;-;Tita;4;-;-;-;AoJogar:Dano:2:Escolhido|AoJogar:ReduzirRenda:1:HeroiInimigo:2;
-T5;Talos, o Portão de Bronze;Criatura;Monstro;Tita;6;4;8;Provocar,Protecao;-;
+T5;Talos, o Portão de Bronze;Criatura;Monstro;Tita;6;4;6;Provocar;-;

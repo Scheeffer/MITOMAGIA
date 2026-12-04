@@ -4,7 +4,7 @@
 # CLASSE;nome;vida;escudo;danoPoder;custoPoder
 CLASSE;Deus;30;10;5;5
 CLASSE;Semideus;20;15;2;1
-CLASSE;Tita;40;5;2;2
+CLASSE;Tita;35;5;2;2
 
 # ------------------- PERSONAGENS --- #
 # PERSONAGEM;nome;classe

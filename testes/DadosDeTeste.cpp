@@ -105,7 +105,7 @@ void preencherCatalogo(Catalogo& catalogo)
 
     // Tita
     catalogo.adicionarModelo(criaturaDoCatalogo("T1", "Carregador de Céu Júnior", ClasseCarta::Tita, LACAIO,
-                                                2, 1, 4, true, false, false));
+                                                2, 1, 3, true, false, false));
 
     Criatura* ninfa = criaturaDoCatalogo("T2", "Ninfa de Oceano", ClasseCarta::Tita, LACAIO,
                                          2, 2, 2, false, false, false);
@@ -123,7 +123,7 @@ void preencherCatalogo(Catalogo& catalogo)
     catalogo.adicionarModelo(lanche);
 
     catalogo.adicionarModelo(criaturaDoCatalogo("T5", "Talos, o Portão de Bronze", ClasseCarta::Tita, MONSTRO,
-                                                6, 4, 8, true, false, true));
+                                                6, 4, 6, true, false, false));
 
     // Herois (secao 5.3): vida, escudo, dano do poder, custo do poder
     catalogo.adicionarHeroi(Heroi("Zeus", ClasseHeroi::Deus, 30, 10, 5, 5));
@@ -132,9 +132,9 @@ void preencherCatalogo(Catalogo& catalogo)
     catalogo.adicionarHeroi(Heroi("Hércules", ClasseHeroi::Semideus, 20, 15, 2, 1));
     catalogo.adicionarHeroi(Heroi("Perseu", ClasseHeroi::Semideus, 20, 15, 2, 1));
     catalogo.adicionarHeroi(Heroi("Jasão", ClasseHeroi::Semideus, 20, 15, 2, 1));
-    catalogo.adicionarHeroi(Heroi("Cronos", ClasseHeroi::Tita, 40, 5, 2, 2));
-    catalogo.adicionarHeroi(Heroi("Oceano", ClasseHeroi::Tita, 40, 5, 2, 2));
-    catalogo.adicionarHeroi(Heroi("Hiperião", ClasseHeroi::Tita, 40, 5, 2, 2));
+    catalogo.adicionarHeroi(Heroi("Cronos", ClasseHeroi::Tita, 35, 5, 2, 2));
+    catalogo.adicionarHeroi(Heroi("Oceano", ClasseHeroi::Tita, 35, 5, 2, 2));
+    catalogo.adicionarHeroi(Heroi("Hiperião", ClasseHeroi::Tita, 35, 5, 2, 2));
 }
 
 Carta* copiaDoCatalogo(const Catalogo& catalogo, const std::string& id)

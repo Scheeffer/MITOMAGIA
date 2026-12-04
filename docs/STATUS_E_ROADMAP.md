@@ -10,8 +10,8 @@ Este arquivo diz onde o projeto está e o que vem depois. O histórico de cada e
 | Etapa da v1.1 | O que entra | O que mostra de POO | Situação |
 | --- | --- | --- | --- |
 | 0 | Reestruturação do repositório para iniciantes | — | concluída |
-| A | Os 7 achados dos testes de 29/11 ([lista](relatorios/v1_0_extra_testes_e_equilibrio.md#5-desvios-da-uml-e-pendências)) | Cada objeto informa o dano que sofreu de fato (encapsulamento) | feita, aguardando aprovação |
-| B | Equilíbrio das classes, mudando só `dados/herois.txt` e `dados/cartas.txt` | O ganho de as classes serem dados (DP03) | a fazer |
+| A | Os 7 achados dos testes de 29/11 ([lista](relatorios/v1_0_extra_testes_e_equilibrio.md#5-desvios-da-uml-e-pendências)) | Cada objeto informa o dano que sofreu de fato (encapsulamento) | concluída |
+| B | Equilíbrio das classes, mudando só `dados/herois.txt` e `dados/cartas.txt` | O ganho de as classes serem dados (DP03) | feita, aguardando aprovação: com a mesma IA nos dois lados, cada classe vence entre 46% e 54% contra as outras ([relatório](relatorios/v1_1_etapaB_equilibrio.md)) |
 | C | Tela de Regras e opção de ligar e desligar o relógio do turno (itens do backlog) | Mais uma tela no `QStackedWidget`; `Opcoes` ganha um atributo | a fazer |
 | D | Pacote do jogo para rodar num Windows sem Qt | — | a fazer |
 | E | Arte das 20 cartas e dos 9 heróis e imagens do README | — | aguarda as imagens |

@@ -128,7 +128,7 @@ Os três heróis de uma mesma classe têm a mesma força no jogo; só o nome e a
 | --- | --- | --- | --- |
 | Zeus | Deus | Chefe autoritário e meio exibido | Raio dourado, barba branca volumosa |
 | Poseidon | Deus | Confiante, sempre molhado | Tridente, coroa de conchas |
-| Hades | Deus | Mal-humorado e sarcástico | Cabelo de chamas azuis, elmo escuro |
+| Hades | Deus | Mal-humorado e sarcástico | Romã e bidente, coroa de ferro escuro |
 | Hércules | Semideus | Forte e convencido | Pele de leão na cabeça, clava no ombro |
 | Perseu | Semideus | Esperto e cuidadoso | Escudo espelhado, capacete alado |
 | Jasão | Semideus | Capitão aventureiro | Velo de ouro nos ombros, mar ao fundo |

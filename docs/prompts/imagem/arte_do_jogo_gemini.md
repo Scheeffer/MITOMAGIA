@@ -17,6 +17,7 @@ Prompts para gerar as 31 imagens do projeto: 20 cartas, 9 heróis, a capa e o lo
    - **Tamanho:** não precisa redimensionar. A Etapa E do Claude Code ajusta tamanho e peso.
 6. **Salvar.** Salve como PNG, com o **nome exato** da coluna "Arquivo" (com acento) e na pasta indicada.
 7. **Créditos.** Registre cada imagem em `recursos/arte/CREDITOS.md`: arquivo, "Google Gemini (Nano Banana 2)" e a data.
+8. **Se o Gemini recusar** com a mensagem sobre "interesses dos fornecedores de conteúdo de terceiros", a descrição lembrou uma obra protegida. Foi o caso do primeiro prompt do Hades, cujo cabelo em chamas azuis lembrava um filme de animação. Abra uma conversa nova e troque os detalhes que lembram a obra. Se ainda recusar, troque o nome do personagem por uma descrição (ex.: "o deus grego do mundo dos mortos").
 
 **Ordem sugerida:**
 1. N1 (referência);
@@ -85,7 +86,7 @@ Agora as imagens são retratos dos heróis do jogo: busto de frente, rosto grand
 | --- | --- | --- |
 | `Zeus.png` | Deus | Retrato de Zeus, rei dos deuses: barba branca volumosa, coroa de louros e um raio dourado na mão, com uma expressão de autoridade um pouco exagerada. Cor de destaque: dourado. |
 | `Poseidon.png` | Deus | Retrato de Poseidon: barba azul-esverdeada sempre molhada, coroa de conchas e tridente, com um sorriso confiante. Cor de destaque: dourado. Mesmo estilo da imagem de referência. |
-| `Hades.png` | Deus | Retrato de Hades: rosto pálido, cabelo de chamas azuis, elmo escuro e um ar mal-humorado. Cor de destaque: dourado. Mesmo estilo da imagem de referência. |
+| `Hades.png` | Deus | Retrato de Hades, deus do mundo dos mortos: homem de meia-idade, pele de tom natural, cabelo e barba pretos e curtos, coroa simples de ferro escuro e manto roxo-escuro, segurando uma romã aberta e um bidente, com cara de tédio e um meio sorriso sarcástico. Cor de destaque: dourado. Mesmo estilo da imagem de referência. |
 | `Hércules.png` | Semideus | Retrato de Hércules: jovem musculoso com a pele de leão sobre a cabeça e a clava apoiada no ombro, com um sorriso convencido. Cor de destaque: azul. Mesmo estilo da imagem de referência. |
 | `Perseu.png` | Semideus | Retrato de Perseu: jovem de capacete alado segurando um escudo espelhado e polido que reflete a luz. Cor de destaque: azul. Mesmo estilo da imagem de referência. |
 | `Jasão.png` | Semideus | Retrato de Jasão: jovem capitão aventureiro com o velo de ouro sobre os ombros e o mar ao fundo. Cor de destaque: azul. Mesmo estilo da imagem de referência. |

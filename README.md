@@ -26,7 +26,7 @@ Há 9 heróis, divididos em 3 classes. Os heróis da mesma classe só mudam o no
 | --- | --- | --- | --- | --- | --- |
 | Deus | 30 | 10 | 5 / 5 | Zeus, Poseidon, Hades | Dano direto e cura, cartas caras e fortes |
 | Semideus | 20 | 15 | 2 / 1 | Hércules, Perseu, Jasão | Ataques rápidos e reforços baratos |
-| Titã | 40 | 5 | 2 / 2 | Cronos, Oceano, Hiperião | Defesa (Provocar, vida alta) e controle da renda do adversário |
+| Titã | 35 | 5 | 2 / 2 | Cronos, Oceano, Hiperião | Defesa (Provocar, vida alta) e controle da renda do adversário |
 
 Uma partida, em 5 passos:
 1. Cada lado compra 3 cartas e pode trocar as que não quiser (o **mulligan**).
@@ -171,7 +171,7 @@ Para cada classe, a [Modelagem UML](docs/MODELAGEM_UML.md) mostra os atributos, 
 
 A **v1.1** está em andamento, em etapas:
 - correção de 7 detalhes encontrados nos testes (textos do log, botões em português, cor da classe Titã e outros);
-- equilíbrio das classes: hoje a Titã vence demais e o Semideus perde demais;
+- equilíbrio das classes, só com mudanças nos dados: a Titã, que vencia demais, ficou parelha com as outras;
 - Tela de Regras ("Como jogar") e a opção de ligar e desligar o relógio do turno;
 - um pacote do jogo que roda num Windows sem o Qt instalado;
 - a arte das 20 cartas e dos 9 heróis.
