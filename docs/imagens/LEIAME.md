@@ -32,7 +32,7 @@ Como tirar:
 | `tela_6_historico.png` | Histórico | Logo depois, pelo menu | Galeria | falta |
 | `tela_7_regras.png` | Regras | Tela "Como jogar", aberta pelo menu (existe a partir da Etapa C da v1.1) | Galeria | falta |
 
-Tire as capturas depois das Etapas A, B e C da v1.1, porque elas mudam a tela (cores, textos, a Tela de Regras e, talvez, a demonstração da semente 251). Se a arte das cartas já estiver pronta (Etapa E), melhor ainda.
+Com a v1.1 concluída e o código congelado, as telas não mudam mais: é o momento de tirar as capturas, já com a arte e a Tela de Regras.
 
 ## Já existentes em outras pastas
 

@@ -4,7 +4,7 @@
 
 Jogo de cartas por turnos, ambientado na mitologia grega e com tom cômico, em que você enfrenta o computador. É inspirado no Hearthstone e foi escrito em **C++17** com a biblioteca gráfica **Qt 6**.
 
-> **Situação:** a versão 1 (v1) está completa e jogável. A v1.1, com correções, equilíbrio das classes, Tela de Regras e a arte das cartas, está em andamento. Veja o [status e as próximas versões](docs/STATUS_E_ROADMAP.md).
+> **Situação:** a versão 1 (v1) está completa e jogável, e a v1.1 (correções, equilíbrio das classes, Tela de Regras, relógio opcional, pacote sem Qt e arte) foi concluída em 04/12/2026. Veja o [status e as próximas versões](docs/STATUS_E_ROADMAP.md).
 
 ## Sumário
 
@@ -190,12 +190,14 @@ Para cada classe, a [Modelagem UML](docs/MODELAGEM_UML.md) mostra os atributos, 
 
 ## 6. Próximas atualizações
 
-A **v1.1** está em andamento, em etapas:
+A **v1.1** foi concluída em 04/12/2026, em etapas ([relatórios](docs/relatorios/LEIAME.md)):
 - correção de 7 detalhes encontrados nos testes (textos do log, botões em português, cor da classe Titã e outros);
 - equilíbrio das classes, só com mudanças nos dados: a Titã, que vencia demais, ficou parelha com as outras;
-- Tela de Regras ("Como jogar") e a opção de ligar e desligar o relógio do turno (feitas);
-- um pacote do jogo que roda num Windows sem o Qt instalado (feito: alvo `pacote` do CMake);
+- Tela de Regras ("Como jogar") e a opção de ligar e desligar o relógio do turno;
+- um pacote do jogo que roda num Windows sem o Qt instalado (alvo `pacote` do CMake);
 - a arte das 20 cartas e dos 9 heróis.
+
+Faltam só as capturas de tela para esta página.
 
 Depois da apresentação, as ideias são poderes e efeitos novos, cartas novas (Armadilha, Equipamento), novas classes de herói, IA com níveis de dificuldade e montagem de baralho. O roteiro completo está em [docs/STATUS_E_ROADMAP.md](docs/STATUS_E_ROADMAP.md).
 

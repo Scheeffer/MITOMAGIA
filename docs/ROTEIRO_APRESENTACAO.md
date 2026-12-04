@@ -5,11 +5,12 @@ Apresentação em 11/12/2026. O professor vai ver o jogo funcionando, ler o cód
 ## Antes de começar
 
 - [ ] Qt Creator aberto com o projeto, compilado sem avisos.
-- [ ] `mitomagia_testes` rodado: 143 verificações, 0 falhas.
+- [ ] `mitomagia_testes` rodado: 161 verificações, 0 falhas.
 - [ ] Nos argumentos de execução do `mitomagia`, `--semente 251` (**Projects → Run → Command line arguments**; em português, **Projetos → Executar → Argumentos da linha de comando**).
 - [ ] `historico.txt` com algumas partidas, para a tela de Histórico não abrir vazia.
 - [ ] Projetor: a janela abre em 1366×768; confira se o texto das cartas está legível.
-- [ ] Plano B: se o computador da sala não tiver Qt, leve num pendrive a pasta gerada pelo alvo `pacote` do CMake (README, seção 4.6) e abra o `demo_semente_251.bat`.
+- [ ] Plano B: se o computador da sala não tiver Qt, leve num pendrive a pasta gerada pelo alvo `pacote` do CMake (README, seção 4.6) e abra o `demo_semente_251.bat`. Gere o pacote de novo depois da última mudança no código.
+- [ ] Se a banca costuma interromper com perguntas, desligue o relógio na aba Opções ("Relógio de 60 s por turno"): nenhum turno terá limite de tempo.
 
 ## 1. Abertura (1 min)
 
@@ -47,6 +48,8 @@ Não troque cartas no mulligan: a troca muda as compras seguintes. Se você fize
 
 Durante a demo, aponte o **log** à esquerda e o **relógio de 60 s** do turno.
 
+Se sobrar tempo: **Menu → Regras** mostra o resumo das regras (os números das classes vêm de `herois.txt`), e a aba Opções mostra a caixa que liga e desliga o relógio, gravada em `opcoes.txt`.
+
 ## 3. Código (5 a 8 min)
 
 Abra os arquivos nesta ordem no Qt Creator:
@@ -67,9 +70,10 @@ A seção 8 de [MODELAGEM_UML.md](MODELAGEM_UML.md) liga cada conceito de POO a 
 
 ## 4. Testes (1 min)
 
-Rode o `mitomagia_testes`: 143 verificações, 0 falhas. Destaque:
+Rode o `mitomagia_testes`: 161 verificações, 0 falhas. Destaque:
 - **Regras isoladas da interface:** as regras são testadas no console, sem abrir janela.
 - **Simulação contra a IA:** 30 partidas terminam sem travar, e no fim nenhuma carta sumiu nem foi duplicada.
+- **Fora dos testes:** uma simulação de 45 mil partidas (Etapa F da v1.1) conferiu as regras a cada ação, sem nenhuma violação.
 
 ## Perguntas prováveis
 
@@ -87,10 +91,14 @@ Rode o `mitomagia_testes`: 143 verificações, 0 falhas. Destaque:
 | E se o arquivo de cartas tiver erro? | A linha é ignorada e avisada no console; o jogo segue com as outras. Nada de exceção |
 | Onde há `new` e onde há `delete`? | Cartas: `clonar()` → `Jogador::~Jogador`. Modelos: leitura do catálogo → `Catalogo::~Catalogo`. Jogadores: `Partida` → `~Partida`. Partida: `JanelaPrincipal` → `liberarPartida`. Widgets: posse por parent do Qt |
 | O que é o `static_cast<int>`? | Conversão explícita do `size()` do vetor (sem sinal) para `int`, para comparar com índices sem aviso do compilador |
+| Como o "dano causado" do resultado é contado? | Só o dano efetivo. `receberDano()` devolve quanto o alvo perdeu de fato (encapsulamento): o dano anulado pela Proteção e o que passa da vida não contam. No combate, `atacar(Criatura&, int& danoSofrido)` devolve o dano causado e informa o do contra-ataque por referência |
+| Por que a Tela de Regras lê o catálogo? | O texto das regras é fixo, mas os números das classes vêm de `herois.txt`, como na seleção de herói. As classes são dados (DP03): se o equilíbrio mudar, a tela acompanha |
+| Onde fica a regra do relógio desligado? | O relógio de 60 s sempre foi um QTimer da interface (DP05). A opção só decide se ele corre; ela fica no `Opcoes` (persistência), e um `opcoes.txt` antigo, sem a chave, mantém o relógio ligado |
+| Como as classes foram equilibradas? | Só com dados (DP03): uma simulação com a mesma IA nos dois lados mostrou a Titã vencendo 93% e 98%. A vida da Titã caiu para 35, o Carregador ficou 1/3 e o Talos perdeu a Proteção. Agora cada classe vence entre 46% e 54% |
 
 ## Pontos fracos para assumir
 
 - A IA segue regras fixas, de propósito; os níveis de dificuldade estão no backlog.
 - A interface foi testada à mão; os testes automáticos cobrem o modelo e a persistência.
 - `turno` soma os turnos dos dois lados (regra interpretada, registrada na seção 7.1 da UML).
-- Se a arte ainda não estiver pronta, as cartas usam o placeholder.
+- A arte foi gerada por IA (Google Gemini), com o uso autorizado pelo professor. Os prompts e a origem de cada imagem estão no repositório.

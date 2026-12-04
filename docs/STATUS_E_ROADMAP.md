@@ -5,7 +5,8 @@ Este arquivo diz onde o projeto está e o que vem depois. O histórico de cada e
 ## 1. Onde o projeto está
 
 - **v1 completa.** As 4 etapas do desenvolvimento foram aprovadas. O jogo roda partidas inteiras contra a IA, lê as cartas e os heróis de arquivos `.txt` e grava o histórico. Os 7 critérios de aceite estão atendidos; a arte das cartas e dos heróis entrou na v1.1 ([checklist](CHECKLIST_V1.md)).
-- **v1.1 em andamento**, pelo prompt [02_finalizacao_reestruturacao_v1_1.md](prompts/desenvolvimento/02_finalizacao_reestruturacao_v1_1.md). O prazo é 02/12/2026. Depois disso, o código fica congelado e o tempo até a apresentação de 11/12/2026 vai para o ensaio com o [roteiro](ROTEIRO_APRESENTACAO.md).
+- **v1.1 concluída**, pelo prompt [02_finalizacao_reestruturacao_v1_1.md](prompts/desenvolvimento/02_finalizacao_reestruturacao_v1_1.md). O prazo era 02/12/2026, e as Etapas 0 e A a F terminaram em 04/12/2026.
+- **Código congelado** desde 04/12/2026. Até a apresentação de 11/12/2026, o tempo vai para o ensaio com o [roteiro](ROTEIRO_APRESENTACAO.md). Só entra mudança de código para corrigir um defeito.
 
 | Etapa da v1.1 | O que entra | O que mostra de POO | Situação |
 | --- | --- | --- | --- |
@@ -15,11 +16,13 @@ Este arquivo diz onde o projeto está e o que vem depois. O histórico de cada e
 | C | Tela de Regras e opção de ligar e desligar o relógio do turno (itens do backlog) | Mais uma tela no `QStackedWidget`; `Opcoes` ganha um atributo | concluída |
 | D | Pacote do jogo para rodar num Windows sem Qt | — | concluída: alvo `pacote` do CMake (README, seção 4.6) |
 | E | Arte das 20 cartas e dos 9 heróis e imagens do README | — | concluída: 29 imagens no jogo, capa e logo no README; faltam só as capturas de tela |
-| F | Revisão, regressão e congelamento do código | — | a fazer |
+| F | Revisão, regressão e congelamento do código | — | concluída: revisão de código sem problema crítico, 45 mil partidas simuladas sem violação e documentos finais ([relatório](relatorios/v1_1_etapaF_fechamento.md)) |
 
 **Depende do autor:**
-- gerar as imagens no Google Gemini e tirar as capturas de tela ([lista](imagens/LEIAME.md));
-- confirmar com o professor se a arte gerada por IA é aceita e se o `static_cast` é aceito.
+- tirar as 7 capturas de tela ([lista](imagens/LEIAME.md)); eu as coloco no README e no Documento;
+- gerar de novo no Astah os diagramas 3, 4, 5 e 7 (o script já tem os dados);
+- confirmar com o professor se o `static_cast` é aceito;
+- gerar o pacote de reserva de novo, se o código mudar, e ensaiar com o roteiro.
 
 ## 2. Roteiro de versões
 
