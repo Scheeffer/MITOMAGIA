@@ -4,8 +4,8 @@
 | --- | --- |
 | Data | 04/12/2026 |
 | Prompt | [02_finalizacao_reestruturacao_v1_1.md](../prompts/desenvolvimento/02_finalizacao_reestruturacao_v1_1.md), Etapa B |
-| Commit | Sugerido na seção 6 (aguardando aprovação) |
-| Aprovação | Aguardando |
+| Commit | Feito pelo Claude Code depois da aprovação, com a mensagem da seção 6; o hash está no [índice](LEIAME.md) |
+| Aprovação | Aprovada pelo autor em 04/12/2026 |
 
 ## 1. Objetivo
 
@@ -165,7 +165,7 @@ A IA continua difícil: venceu cerca de 80% das partidas simuladas contra o joga
 - **Imagens:** vi que as 20 cartas, os 9 heróis, a capa e o logo já estão nas pastas, como `.jpg`. A exceção são o Zeus e o Poseidon, em `.png`. O jogo procura `.png`, então a Etapa E converte, corta e reduz. Ela só começa quando você avisar que as imagens estão prontas.
 - **`docs/prompts/imagem/contexto_gemini.md`:** ainda descreve o Talos com "Provocar e Proteção". O arquivo tem edições suas sem commit, e os prompts são registro, então não mexi. A arte do Talos não depende disso.
 
-## 6. Commit sugerido
+## 6. Commit
 
 ```
 Etapa B da v1.1: equilíbrio das classes só com dados
