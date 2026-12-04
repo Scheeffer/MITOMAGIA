@@ -77,6 +77,7 @@ src/interface/        JanelaPrincipal, telas e WidgetCarta
 src/main.cpp
 dados/                cartas.txt, herois.txt e FORMATO.md (copiados para junto do executável no build)
 recursos/             recursos.qrc e arte/ (cartas/<id>.png, herois/<personagem>.png, LEIAME.md, CREDITOS.md)
+pacote/               LEIAME.txt e demo_semente_251.bat, copiados pelo alvo "pacote" do CMake
 testes/               testes do modelo, sem framework externo
 docs/                 documentação (atualize ao desviar da UML)
   relatorios/         um relatório por etapa do desenvolvimento + LEIAME.md (índice)

@@ -93,7 +93,7 @@ cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_PREFIX_PATH="C:/Qt/6.12.1/mingw
 cmake --build build
 ```
 
-Troque `C:/Qt/6.12.1/mingw_64` pela pasta do kit no seu computador. O executável fica em `build/`, e a pasta `dados/` é copiada para junto dele durante o build. Para rodar o jogo fora do Qt Creator, a pasta `bin` do kit (`C:/Qt/6.12.1/mingw_64/bin`) precisa estar no `PATH`, ou rode o `windeployqt` no executável para copiar as DLLs do Qt.
+Troque `C:/Qt/6.12.1/mingw_64` pela pasta do kit no seu computador. O executável fica em `build/`, e a pasta `dados/` é copiada para junto dele durante o build. Para rodar o jogo fora do Qt Creator, a pasta `bin` do kit (`C:/Qt/6.12.1/mingw_64/bin`) precisa estar no `PATH`, ou gere o pacote da seção 4.6.
 
 ### 4.4 Repetir uma partida (semente fixa)
 
@@ -117,6 +117,19 @@ Rode de dentro da pasta `build`, porque os testes leem a pasta `dados/` e gravam
 
 O programa imprime cada verificação (OK ou FALHA) e o total no fim, e termina com código diferente de zero se alguma falhar. Ele também está registrado no CTest (`ctest --test-dir build`). Os avisos de "linha ignorada" no console são esperados: vêm dos testes que leem arquivos com linhas propositalmente erradas.
 
+### 4.6 Gerar um pacote que roda sem o Qt
+
+O alvo `pacote` do CMake monta uma pasta que roda em qualquer Windows, mesmo sem o Qt instalado: bom para levar num pendrive.
+- No Qt Creator: na árvore do projeto, botão direito no alvo **pacote** → **Compilar**.
+- Pela linha de comando: `cmake --build build --target pacote`.
+
+A pasta aparece em `<pasta de build>/MITOMAGIA_pacote`, com:
+- o `mitomagia.exe` e as DLLs do Qt e do compilador, copiadas pelo `windeployqt` do próprio kit;
+- a pasta `dados/`;
+- o [LEIAME](pacote/LEIAME.txt) e o atalho `demo_semente_251.bat`, que abre o jogo com `--semente 251`.
+
+Ela não entra no git; gere de novo sempre que o código mudar.
+
 ## 5. Como o repositório está organizado
 
 ```
@@ -133,6 +146,7 @@ MITOMAGIA/
 ├── testes/            testes das regras, rodados no terminal
 ├── dados/             cartas.txt e herois.txt, editáveis sem recompilar (formato em FORMATO.md)
 ├── recursos/          recursos.qrc e arte/: as imagens embutidas no jogo
+├── pacote/            LEIAME.txt e atalho da demo, copiados para o pacote que roda sem o Qt
 └── docs/              documentação, diagramas UML, relatórios, prompts e imagens
 ```
 
@@ -174,7 +188,7 @@ A **v1.1** está em andamento, em etapas:
 - correção de 7 detalhes encontrados nos testes (textos do log, botões em português, cor da classe Titã e outros);
 - equilíbrio das classes, só com mudanças nos dados: a Titã, que vencia demais, ficou parelha com as outras;
 - Tela de Regras ("Como jogar") e a opção de ligar e desligar o relógio do turno (feitas);
-- um pacote do jogo que roda num Windows sem o Qt instalado;
+- um pacote do jogo que roda num Windows sem o Qt instalado (feito: alvo `pacote` do CMake);
 - a arte das 20 cartas e dos 9 heróis.
 
 Depois da apresentação, as ideias são poderes e efeitos novos, cartas novas (Armadilha, Equipamento), novas classes de herói, IA com níveis de dificuldade e montagem de baralho. O roteiro completo está em [docs/STATUS_E_ROADMAP.md](docs/STATUS_E_ROADMAP.md).

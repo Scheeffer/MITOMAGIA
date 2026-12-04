@@ -118,3 +118,24 @@ add_dependencies(mitomagia_testes mitomagia_dados)
 # Os testes abrem dados/cartas.txt relativo a pasta do executavel.
 enable_testing()
 add_test(NAME mitomagia_testes COMMAND mitomagia_testes WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
+
+# ------------------- PACOTE DE RESERVA (APRESENTACAO) --- #
+# Fora do build normal: "cmake --build <pasta de build> --target pacote" (no
+# Qt Creator: botao direito no alvo pacote -> Compilar). Monta a pasta
+# <pasta de build>/MITOMAGIA_pacote, que roda num Windows sem o Qt: o jogo, as
+# DLLs do Qt e do compilador (windeployqt do proprio kit), a pasta dados/ e os
+# arquivos de pacote/ (LEIAME.txt e o atalho da semente 251). A pasta gerada
+# nao entra no git.
+set(PASTA_PACOTE ${CMAKE_CURRENT_BINARY_DIR}/MITOMAGIA_pacote)
+add_custom_target(pacote
+    COMMAND ${CMAKE_COMMAND} -E remove_directory ${PASTA_PACOTE}
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${PASTA_PACOTE}
+    COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:mitomagia> ${PASTA_PACOTE}
+    COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_CURRENT_SOURCE_DIR}/dados ${PASTA_PACOTE}/dados
+    COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_CURRENT_SOURCE_DIR}/pacote ${PASTA_PACOTE}
+    COMMAND $<TARGET_FILE:Qt6::windeployqt> --no-translations --no-system-d3d-compiler --no-opengl-sw
+            --compiler-runtime ${PASTA_PACOTE}/mitomagia.exe
+    DEPENDS mitomagia
+    COMMENT "Montando o pacote de reserva em ${PASTA_PACOTE}"
+    VERBATIM
+)

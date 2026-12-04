@@ -9,7 +9,7 @@ Apresentação em 11/12/2026. O professor vai ver o jogo funcionando, ler o cód
 - [ ] Nos argumentos de execução do `mitomagia`, `--semente 251` (**Projects → Run → Command line arguments**; em português, **Projetos → Executar → Argumentos da linha de comando**).
 - [ ] `historico.txt` com algumas partidas, para a tela de Histórico não abrir vazia.
 - [ ] Projetor: a janela abre em 1366×768; confira se o texto das cartas está legível.
-- [ ] Plano B: se o computador da sala não tiver Qt, leve o executável preparado com `windeployqt` e a pasta `dados/` ao lado.
+- [ ] Plano B: se o computador da sala não tiver Qt, leve num pendrive a pasta gerada pelo alvo `pacote` do CMake (README, seção 4.6) e abra o `demo_semente_251.bat`.
 
 ## 1. Abertura (1 min)
 

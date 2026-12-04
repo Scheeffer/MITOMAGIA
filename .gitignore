@@ -3,6 +3,8 @@ build/
 build-*/
 out/
 cmake-build-*/
+# pacote de reserva gerado pelo alvo pacote do CMake
+MITOMAGIA_pacote/
 CMakeFiles/
 CMakeCache.txt
 cmake_install.cmake
