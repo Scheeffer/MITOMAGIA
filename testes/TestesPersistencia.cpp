@@ -307,6 +307,27 @@ void testarOpcoes(Verificador& verificador)
     verificador.verificar(!semArquivo.carregar(ARQUIVO_INEXISTENTE) && semArquivo.getPausaIA() == 1000,
                           "sem opcoes.txt ficam os valores padrao");
 
+    // Relogio do turno (Tela de Opcoes completa, v1.1)
+    Opcoes relogio;
+    verificador.verificar(relogio.getRelogioLigado(), "o relogio do turno comeca ligado");
+    relogio.setRelogioLigado(false);
+    Opcoes relidas;
+    bool gravouRelogio = relogio.salvar(TESTE_OPCOES);
+    bool leuRelogio = relidas.carregar(TESTE_OPCOES);
+    verificador.verificar(gravouRelogio && leuRelogio && !relidas.getRelogioLigado(),
+                          "gravar e reler o relogio desligado");
+
+    escreverArquivo(TESTE_OPCOES, "# opcoes.txt da v1\npausaIA;1500\n");
+    Opcoes antigas;
+    antigas.carregar(TESTE_OPCOES);
+    verificador.verificar(antigas.getRelogioLigado() && antigas.getPausaIA() == 1500,
+                          "opcoes.txt antigo, sem a chave do relogio: o relogio fica ligado e a pausa e lida");
+
+    escreverArquivo(TESTE_OPCOES, "relogioLigado;2\nrelogioLigado;sim\n");
+    Opcoes valorEstranho;
+    valorEstranho.carregar(TESTE_OPCOES);
+    verificador.verificar(valorEstranho.getRelogioLigado(), "valor do relogio diferente de 0 ou 1 e ignorado");
+
     std::remove(TESTE_OPCOES);
 }
 

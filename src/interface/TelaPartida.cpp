@@ -15,6 +15,7 @@
 #include "persistencia/Opcoes.h"
 
 #include <QBrush>
+#include <QCheckBox>
 #include <QColor>
 #include <QFile>
 #include <QFrame>
@@ -100,6 +101,7 @@ TelaPartida::TelaPartida(Opcoes& opcoes, QWidget* parent)
       maoJogador(),
       listaLog(new QListWidget),
       campoPausa(new QSpinBox),
+      caixaRelogio(new QCheckBox("Relógio de 60 s por turno")),
       rotuloSemente(new QLabel)
 {
     setFocusPolicy(Qt::ClickFocus);
@@ -119,6 +121,7 @@ TelaPartida::TelaPartida(Opcoes& opcoes, QWidget* parent)
     connect(botaoPoder, &QPushButton::clicked, this, &TelaPartida::poderClicado);
     connect(botaoEncerrar, &QPushButton::clicked, this, &TelaPartida::encerrarTurnoClicado);
     connect(campoPausa, &QSpinBox::valueChanged, this, &TelaPartida::pausaIAAlterada);
+    connect(caixaRelogio, &QCheckBox::toggled, this, &TelaPartida::relogioAlterado);
 }
 
 // ------------------- CICLO DA PARTIDA --- //
@@ -138,6 +141,9 @@ void TelaPartida::comecar(Partida* novaPartida)
     campoPausa->blockSignals(true);
     campoPausa->setValue(opcoes.getPausaIA());
     campoPausa->blockSignals(false);
+    caixaRelogio->blockSignals(true);
+    caixaRelogio->setChecked(opcoes.getRelogioLigado());
+    caixaRelogio->blockSignals(false);
     rotuloSemente->setText("Semente desta partida: " + QString::number(partida->getSemente())
                            + "\nPara repetir: mitomagia --semente " + QString::number(partida->getSemente()));
     definirArteDoHeroi(botaoHeroiIA, partida->getIA().getHeroi());
@@ -290,7 +296,9 @@ void TelaPartida::desistirClicado()
         verificarFim();
         return;
     }
-    timerTurno->start();
+    if (opcoes.getRelogioLigado()) {
+        timerTurno->start();
+    }
     if (iaAgendada) {
         agendarIA();
     }
@@ -306,6 +314,17 @@ void TelaPartida::pausaIAAlterada(int milissegundos)
         campoPausa->blockSignals(false);
     }
     emit opcoesAlteradas();
+}
+
+void TelaPartida::relogioAlterado(bool ligado)
+{
+    opcoes.setRelogioLigado(ligado);
+    emit opcoesAlteradas();
+    if (partida == nullptr || partida->terminou()) {
+        return;
+    }
+    reiniciarRelogio();
+    atualizarCentro();
 }
 
 // ------------------- SLOTS: TIMERS --- //
@@ -489,7 +508,11 @@ void TelaPartida::agendarIA()
 void TelaPartida::reiniciarRelogio()
 {
     segundosRestantes = SEGUNDOS_POR_TURNO;
-    timerTurno->start();
+    if (opcoes.getRelogioLigado()) {
+        timerTurno->start();
+    } else {
+        timerTurno->stop();
+    }
 }
 
 bool TelaPartida::verificarFim()
@@ -593,7 +616,7 @@ int TelaPartida::indiceDoEmissor(const std::vector<WidgetCarta*>& widgets) const
 
 // ------------------- MONTAGEM --- //
 
-/* Abas "Log" (eventos da partida, RF13) e "Opções" (Desistir, RF11; pausa da IA, RF17) */
+/* Abas "Log" (eventos da partida, RF13) e "Opções" (Desistir, RF11; pausa da IA e relogio, RF17) */
 QTabWidget* TelaPartida::criarPainelLateral()
 {
     listaLog->setWordWrap(true);
@@ -612,6 +635,9 @@ QTabWidget* TelaPartida::criarPainelLateral()
 
     QLabel* explicacaoPausa = new QLabel("Pausa entre as ações da IA (salva em opcoes.txt)");
     explicacaoPausa->setWordWrap(true);
+    QLabel* explicacaoRelogio = new QLabel("Desligado, nenhum turno tem limite de tempo: o seu acaba no botão "
+                                           "Encerrar turno, e a IA segue com a pausa acima.");
+    explicacaoRelogio->setWordWrap(true);
     QLabel* explicacaoDesistir = new QLabel("Desistir conta como derrota.");
     explicacaoDesistir->setWordWrap(true);
 
@@ -619,6 +645,9 @@ QTabWidget* TelaPartida::criarPainelLateral()
     QVBoxLayout* layoutOpcoes = new QVBoxLayout(abaOpcoes);
     layoutOpcoes->addWidget(explicacaoPausa);
     layoutOpcoes->addWidget(campoPausa);
+    layoutOpcoes->addSpacing(MARGEM * 2);
+    layoutOpcoes->addWidget(caixaRelogio);
+    layoutOpcoes->addWidget(explicacaoRelogio);
     layoutOpcoes->addSpacing(MARGEM * 2);
     layoutOpcoes->addWidget(rotuloSemente);
     layoutOpcoes->addStretch();
@@ -774,8 +803,9 @@ void TelaPartida::atualizarCentro()
 {
     QString vez = partida->ehVezDoHumano() ? "sua vez" : "vez da IA";
     rotuloTurno->setText("Turno " + QString::number(partida->getTurno()) + " — " + vez);
-    QString cor = segundosRestantes <= SEGUNDOS_DE_ALERTA ? COR_TEMPO_ALERTA : COR_TEMPO_NORMAL;
-    rotuloTempo->setText(QString::number(segundosRestantes) + " s");
+    bool relogioLigado = opcoes.getRelogioLigado();
+    QString cor = relogioLigado && segundosRestantes <= SEGUNDOS_DE_ALERTA ? COR_TEMPO_ALERTA : COR_TEMPO_NORMAL;
+    rotuloTempo->setText(relogioLigado ? QString::number(segundosRestantes) + " s" : "sem limite de tempo");
     rotuloTempo->setStyleSheet("font-weight: bold; font-size: " + QString::number(TAMANHO_ROTULO_TURNO)
                                + "px; color: " + cor + ";");
     botaoEncerrar->setEnabled(humanoPodeAgir());

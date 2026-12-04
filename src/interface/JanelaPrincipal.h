@@ -14,6 +14,7 @@ class TelaHistorico;
 class TelaMenu;
 class TelaMulligan;
 class TelaPartida;
+class TelaRegras;
 class TelaResultado;
 class TelaSelecaoHeroi;
 
@@ -24,7 +25,7 @@ const int SEM_SEMENTE = -1;
 
 // ------------------- JANELA PRINCIPAL --- //
 // Conduz o fluxo das telas (secao 7): Menu -> Heroi -> Mulligan -> Partida ->
-// Resultado -> Menu, e Menu -> Historico.
+// Resultado -> Menu, Menu -> Regras e Menu -> Historico.
 // Dona (composicao) do Catalogo, do Historico e das Opcoes, e da Partida atual:
 // new ao comecar, delete ao voltar ao menu. As telas so guardam ponteiros para
 // a Partida, por isso sao desligadas antes do delete.
@@ -47,6 +48,7 @@ public:
 private slots:
     void mostrarMenu();
     void mostrarSelecaoHeroi();
+    void mostrarRegras();
     void mostrarHistorico();
 
     /* Cria a Partida com o heroi escolhido e vai para o mulligan */
@@ -81,6 +83,7 @@ private:
     TelaPartida* telaPartida;
     TelaResultado* telaResultado;
     TelaHistorico* telaHistorico;
+    TelaRegras* telaRegras;
 
     void criarTelas();
     void registrarNoHistorico();

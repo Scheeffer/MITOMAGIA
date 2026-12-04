@@ -82,6 +82,7 @@ set(FONTES_INTERFACE
     src/interface/TelaPartida.h        src/interface/TelaPartida.cpp
     src/interface/TelaResultado.h      src/interface/TelaResultado.cpp
     src/interface/TelaHistorico.h      src/interface/TelaHistorico.cpp
+    src/interface/TelaRegras.h         src/interface/TelaRegras.cpp
     src/interface/JanelaPrincipal.h    src/interface/JanelaPrincipal.cpp
     recursos/recursos.qrc
 )

@@ -54,14 +54,14 @@ Abra os arquivos nesta ordem no Qt Creator:
 | Conceito | Onde mostrar | O que dizer |
 | --- | --- | --- |
 | Classe abstrata e polimorfismo | [Carta.h:34](../src/modelo/Carta.h#L34), [Criatura.cpp:33](../src/modelo/Criatura.cpp#L33), [Feitico.cpp:18](../src/modelo/Feitico.cpp#L18), [Partida.cpp:126](../src/modelo/Partida.cpp#L126) | `jogar()` é virtual pura. A Partida chama `carta->jogar()` sem saber se é Criatura ou Feitiço |
-| Polimorfismo do jogador | [Jogador.h:50](../src/modelo/Jogador.h#L50), [JogadorIA.cpp:17](../src/modelo/JogadorIA.cpp#L17), [TelaPartida.cpp:330](../src/interface/TelaPartida.cpp#L330) | A tela pede `executarProximaAcao()` a quem está na vez, sem saber que é a IA e sem `dynamic_cast` |
-| Ownership (DP01) | [Catalogo.cpp:103](../src/persistencia/Catalogo.cpp#L103), [Jogador.cpp:22](../src/modelo/Jogador.cpp#L22), [Partida.cpp:45](../src/modelo/Partida.cpp#L45), [JanelaPrincipal.cpp:190](../src/interface/JanelaPrincipal.cpp#L190) | O catálogo entrega cópias (`clonar()`); o Jogador apaga as suas cartas; a Partida apaga os jogadores; a janela apaga a Partida |
+| Polimorfismo do jogador | [Jogador.h:50](../src/modelo/Jogador.h#L50), [JogadorIA.cpp:17](../src/modelo/JogadorIA.cpp#L17), [TelaPartida.cpp:349](../src/interface/TelaPartida.cpp#L349) | A tela pede `executarProximaAcao()` a quem está na vez, sem saber que é a IA e sem `dynamic_cast` |
+| Ownership (DP01) | [Catalogo.cpp:103](../src/persistencia/Catalogo.cpp#L103), [Jogador.cpp:22](../src/modelo/Jogador.cpp#L22), [Partida.cpp:45](../src/modelo/Partida.cpp#L45), [JanelaPrincipal.cpp:201](../src/interface/JanelaPrincipal.cpp#L201) | O catálogo entrega cópias (`clonar()`); o Jogador apaga as suas cartas; a Partida apaga os jogadores; a janela apaga a Partida |
 | Destrutor virtual | [Carta.h:29](../src/modelo/Carta.h#L29), [Jogador.h:31](../src/modelo/Jogador.h#L31) | `delete` por ponteiro da base chama o destrutor da filha |
 | Objeto não copiável | [Jogador.h:85](../src/modelo/Jogador.h#L85) | Construtor de cópia privado e sem corpo: uma cópia faria `delete` duplicado |
 | Sobrecarga | [Criatura.cpp:126](../src/modelo/Criatura.cpp#L126) e [:135](../src/modelo/Criatura.cpp#L135), [Alvo.cpp:8](../src/modelo/Alvo.cpp#L8), [Atributos.cpp:14](../src/modelo/Atributos.cpp#L14), [Carta.h:70](../src/modelo/Carta.h#L70), [Carta.cpp:113](../src/modelo/Carta.cpp#L113) | `atacar(Criatura&, int&)` e `atacar(Heroi&)`; três construtores de Alvo; `+` soma buff, `==` compara id, `<<` escreve a carta |
 | Algoritmo à mão | [PilhaDeCartas.cpp:56](../src/modelo/PilhaDeCartas.cpp#L56) | Fisher-Yates sem `<algorithm>` |
 | Persistência sem exceções | [Campos.cpp:60](../src/persistencia/Campos.cpp#L60) | `lerInteiro` confere o texto antes do `std::stoi`; arquivos conferidos com `is_open()` |
-| Qt sem lambdas | [TelaPartida.cpp:116](../src/interface/TelaPartida.cpp#L116) | `connect` com slot nomeado |
+| Qt sem lambdas | [TelaPartida.cpp:118](../src/interface/TelaPartida.cpp#L118) | `connect` com slot nomeado |
 
 A seção 8 de [MODELAGEM_UML.md](MODELAGEM_UML.md) liga cada conceito de POO a uma classe. Os diagramas estão em [uml/diagramas](uml/diagramas/).
 

@@ -89,6 +89,10 @@ Uma preferência por linha, no formato `chave;valor`:
 
 ```
 pausaIA;1000
+relogioLigado;1
 ```
 
-`pausaIA` é a pausa entre as ações da IA, em milissegundos. Os valores ficam entre 200 e 5000; um valor fora da faixa é ajustado para o limite mais próximo.
+- `pausaIA` é a pausa entre as ações da IA, em milissegundos. Os valores ficam entre 200 e 5000; um valor fora da faixa é ajustado para o limite mais próximo.
+- `relogioLigado` liga (`1`) ou desliga (`0`) o relógio de 60 s do turno. Outro valor é ignorado.
+
+Uma chave que falta fica com o valor padrão (pausa de 1000 ms e relógio ligado). Assim, um `opcoes.txt` antigo, só com a pausa, continua valendo.

@@ -4,8 +4,8 @@
 #include <string>
 
 // ------------------- OPCOES --- //
-// Preferencias do jogador (RF17), gravadas em opcoes.txt.
-// Na v1 so ha a pausa entre as acoes da IA. Formato: "chave;valor" por linha.
+// Preferencias do jogador (RF17), gravadas em opcoes.txt: a pausa entre as
+// acoes da IA e o relogio do turno. Formato: "chave;valor" por linha.
 
 class Opcoes
 {
@@ -33,12 +33,20 @@ public:
     int getPausaIAMinima() const;
     int getPausaIAMaxima() const;
 
+    // ------------------- RELOGIO DO TURNO --- //
+
+    /* Relogio de 60 s por turno (RN07); desligado, nenhum turno tem limite de tempo */
+    bool getRelogioLigado() const;
+    void setRelogioLigado(bool ligado);
+
 private:
     const int PAUSA_IA_PADRAO = 1000;
     const int PAUSA_IA_MINIMA = 200;
     const int PAUSA_IA_MAXIMA = 5000;
+    const bool RELOGIO_LIGADO_PADRAO = true;
 
     int pausaIA;
+    bool relogioLigado;
 };
 
 #endif // OPCOES_H

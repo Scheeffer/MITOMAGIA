@@ -13,6 +13,7 @@ class Heroi;
 class Jogador;
 class Opcoes;
 class Partida;
+class QCheckBox;
 class QHBoxLayout;
 class QKeyEvent;
 class QLabel;
@@ -35,8 +36,9 @@ enum class ModoSelecao { Nenhum, Carta, Ataque, Poder };
 // cliques em chamadas dos metodos publicos dela. NENHUMA regra fica aqui:
 // para destacar jogadas e alvos a tela pergunta a Partida (podeJogarCarta,
 // podeAtacar, podeUsarPoder) e, para agir, chama as acoes, que validam de novo.
-// Timers: timerTurno conta os 60 s de cada turno (vale tambem para a IA, RN07)
-// e timerIA da a pausa antes de cada acao da IA (uma por disparo, DP05).
+// Timers: timerTurno conta os 60 s de cada turno (vale tambem para a IA, RN07;
+// pode ser desligado na aba Opcoes) e timerIA da a pausa antes de cada acao da
+// IA (uma por disparo, DP05).
 
 class TelaPartida : public QWidget
 {
@@ -55,7 +57,7 @@ signals:
     /* A partida acabou (vitoria, derrota ou desistencia); emitido uma unica vez */
     void partidaTerminada();
 
-    /* A pausa da IA mudou na aba Opcoes (a JanelaPrincipal grava o arquivo) */
+    /* A pausa da IA ou o relogio mudou na aba Opcoes (a JanelaPrincipal grava o arquivo) */
     void opcoesAlteradas();
 
 protected:
@@ -74,6 +76,9 @@ private slots:
     void encerrarTurnoClicado();
     void desistirClicado();
     void pausaIAAlterada(int milissegundos);
+
+    /* Liga ou desliga o relogio do turno; ligado, o turno atual ganha 60 s novos */
+    void relogioAlterado(bool ligado);
 
     /* Disparo de 1 s do timerTurno: conta o tempo e encerra o turno no zero */
     void segundoPassou();
@@ -122,6 +127,7 @@ private:
 
     QListWidget* listaLog;
     QSpinBox* campoPausa;
+    QCheckBox* caixaRelogio;
     QLabel* rotuloSemente;
 
     // ------------------- MONTAGEM --- //
@@ -158,6 +164,7 @@ private:
 
     void passarTurno();
     void agendarIA();
+    /* 60 s novos para o turno; o relogio so corre se estiver ligado nas Opcoes */
     void reiniciarRelogio();
 
     /* Avisa o fim da partida (uma vez); true se terminou */

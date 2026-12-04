@@ -11,7 +11,7 @@ MITOMAGIA é um jogo de cartas por turnos, estilo Hearthstone, ambientado na mit
 | Projeto | MITOMAGIA — jogo de cartas por turnos |
 | Unidade curricular | PRG203405 — Programação Orientada a Objetos, 5º semestre |
 | Curso | CST em Eletrônica Industrial — IFSC Campus Florianópolis |
-| Versão do documento | 1.2 |
+| Versão do documento | 1.3 |
 | Apresentação | 11/12/2026 (último dia de aula: 18/12/2026) |
 | Avaliação | O professor confere o código, vê o jogo funcionando e faz questionamentos |
 
@@ -73,7 +73,7 @@ Todos fazem parte da v1.
 
 | ID | Requisito |
 | --- | --- |
-| RF01 | Exibir menu inicial com Jogar, Histórico e Sair |
+| RF01 | Exibir menu inicial com Jogar, Regras, Histórico e Sair |
 | RF02 | Permitir escolher um dos 9 personagens (3 por classe); a IA recebe um personagem aleatório |
 | RF03 | Montar o deck de cada lado com 5 cartas neutras + 5 da classe do herói, embaralhadas |
 | RF04 | Distribuir a mão inicial de 3 cartas e permitir mulligan |
@@ -82,14 +82,14 @@ Todos fazem parte da v1.
 | RF07 | Jogar cartas da mão pagando Dracmas e escolhendo o alvo quando houver |
 | RF08 | Atacar com criaturas da mesa |
 | RF09 | Usar o poder do herói 1 vez por turno |
-| RF10 | Encerrar o turno por botão ou automaticamente após 60 s |
+| RF10 | Encerrar o turno por botão ou automaticamente após 60 s (relógio que pode ser desligado nas Opções) |
 | RF11 | Permitir ao jogador desistir pela aba Opções |
 | RF12 | IA joga seu turno sozinha, uma ação por vez, com pausa entre ações |
 | RF13 | Exibir o log de eventos da partida |
 | RF14 | Exibir tela de vitória/derrota com resumo (turnos, dano causado, cartas jogadas) |
 | RF15 | Gravar cada partida no histórico e exibir histórico e estatísticas por herói |
 | RF16 | Carregar cartas e heróis de arquivos de texto ao iniciar |
-| RF17 | Salvar e carregar as preferências do jogador (pausa da IA) |
+| RF17 | Salvar e carregar as preferências do jogador (pausa da IA e relógio do turno) |
 
 ## 4. Requisitos não funcionais
 
@@ -117,7 +117,7 @@ Todos fazem parte da v1.
 | RN04 | Quem começa é sorteado; quem joga em segundo recebe 1 ou 2 Dracmas (aleatório), uma única vez |
 | RN05 | Início do turno: a renda sobe +1 (até 6), o jogador recebe a renda (estoque até 10) e compra 1 carta |
 | RN06 | Durante o turno, em qualquer ordem: jogar cartas, atacar com criaturas e usar o poder (1 vez) |
-| RN07 | O turno termina pelo botão "Encerrar turno" ou após 60 s; o limite vale também para a IA |
+| RN07 | O turno termina pelo botão "Encerrar turno" ou após 60 s; o limite vale também para a IA. Com o relógio desligado na aba Opções, nenhum turno tem limite de tempo |
 | RN08 | Vence quem zerar a vida do herói adversário |
 | RN09 | Desistir conta como derrota; só o jogador pode desistir, a IA nunca desiste |
 
@@ -249,16 +249,17 @@ Identidade das classes: Deus = dano direto e cura, cartas caras e fortes; Semide
 | Interação | Clicar na carta e depois no alvo |
 | Cartas | Arte, custo, ataque/vida e texto do efeito |
 | Log de eventos | Canto esquerdo da tela |
-| Opções na partida | Aba "Opções" com o botão "Desistir" |
+| Opções na partida | Aba "Opções" com o botão "Desistir", a pausa da IA e o relógio do turno |
 
 Fluxo de telas da v1:
 
-1. Menu inicial — Jogar, Histórico, Sair.
+1. Menu inicial — Jogar, Regras, Histórico, Sair.
 2. Seleção de herói — os 9 personagens com vida, escudo e poder.
 3. Mulligan — mão inicial com troca de cartas.
 4. Partida.
 5. Resultado — vitória ou derrota com resumo; volta ao menu.
 6. Histórico e estatísticas — acessado pelo menu.
+7. Regras ("Como jogar") — acessada pelo menu; resume as regras deste documento.
 
 ## 8. Persistência de dados
 
@@ -267,7 +268,7 @@ Fluxo de telas da v1:
 | cartas.txt | As 20 cartas: tipo, categoria, classe, custo, atributos e efeitos | Leitura ao iniciar |
 | herois.txt | Classes e personagens: vida, escudo e poder | Leitura ao iniciar |
 | historico.txt | Uma linha por partida: data, herói e classe do jogador, herói da IA, resultado, turnos | Gravação ao fim da partida; leitura na tela de histórico |
-| opcoes.txt | Preferências do jogador (pausa da IA) | Leitura e gravação |
+| opcoes.txt | Preferências do jogador (pausa da IA e relógio do turno) | Leitura e gravação |
 
 Formato: texto, uma linha por registro, campos separados por ponto e vírgula. Estatísticas por herói são calculadas a partir do histórico, sem arquivo próprio.
 
@@ -320,14 +321,15 @@ A conferência de cada critério, com a evidência, está no [CHECKLIST_V1.md](C
 | Deck maior | 15 cartas e depois 30 | Ideia |
 | IA mais complexa | Níveis de dificuldade | Ideia |
 | Montagem de baralho | Jogador escolhe as cartas do deck | Ideia |
-| Tela de Regras | Como jogar | Ideia |
-| Tela de Opções completa | Velocidade da IA, ligar/desligar timer | Ideia |
+| Tela de Regras | Como jogar | Implementada (v1.1) |
+| Tela de Opções completa | Velocidade da IA, ligar/desligar timer | Implementada (v1.1) |
 | Salvar partida em andamento | Gravar e reconstruir o estado completo (mão, mesa, deck, efeitos) | Ideia |
 
 ## 13. Histórico de revisões
 
 | Versão | Data | Alterações |
 | --- | --- | --- |
+| 1.3 | 04/12/2026 | Tela de Regras e opção de ligar e desligar o relógio do turno (backlog implementado): RF01, RF10, RF17, RN07 e seções 7, 8 e 12 |
 | 1.2 | 04/12/2026 | Equilíbrio das classes: Titã com 35 de vida, Carregador de Céu Júnior 1/3, Talos 4/6 só com Provocar; item 1 da seção 11 concluído |
 | 1.1 | 29/11/2026 | Este arquivo passa a ser a versão oficial; RNF07 sem CC0; colunas do historico.txt conferidas com o código; contagem de criaturas e feitiços da seção 6 corrigida (12 e 8); glossário com os 4 gatilhos; RN19 sem raridade na v1; item 2 da seção 11 concluído; revisão de texto |
 | 1.0 | 28/11/2026 | Documento reestruturado como documentação de projeto; modelagem UML criada |

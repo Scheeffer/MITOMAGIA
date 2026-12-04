@@ -30,19 +30,6 @@ const int LINHA_IDENTIDADE = 1;
 const int PRIMEIRA_LINHA_HEROIS = 2;
 const int ESPACO_GRADE = 16;
 
-// ------------------- AUXILIARES DO ARQUIVO --- //
-
-/* Identidade de cada classe (secao 6 do documento de projeto) */
-QString identidadeDaClasse(ClasseHeroi classe)
-{
-    switch (classe) {
-    case ClasseHeroi::Deus:     return "Dano direto e cura; cartas caras e fortes";
-    case ClasseHeroi::Semideus: return "Ataques rápidos e buffs baratos";
-    case ClasseHeroi::Tita:     return "Defesa e controle da renda do adversário";
-    }
-    return "";
-}
-
 // ------------------- CONSTRUTOR --- //
 
 TelaSelecaoHeroi::TelaSelecaoHeroi(const Catalogo& catalogo, QWidget* parent)

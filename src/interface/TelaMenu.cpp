@@ -28,9 +28,11 @@ TelaMenu::TelaMenu(QWidget* parent)
     subtitulo->setStyleSheet("font-style: italic; font-size: " + QString::number(TAMANHO_SUBTITULO) + "px;");
 
     QPushButton* botaoJogar = new QPushButton("Jogar");
+    QPushButton* botaoRegras = new QPushButton("Regras");
     QPushButton* botaoHistorico = new QPushButton("Histórico");
     QPushButton* botaoSair = new QPushButton("Sair");
     botaoJogar->setFixedSize(LARGURA_BOTAO, ALTURA_BOTAO);
+    botaoRegras->setFixedSize(LARGURA_BOTAO, ALTURA_BOTAO);
     botaoHistorico->setFixedSize(LARGURA_BOTAO, ALTURA_BOTAO);
     botaoSair->setFixedSize(LARGURA_BOTAO, ALTURA_BOTAO);
 
@@ -41,6 +43,8 @@ TelaMenu::TelaMenu(QWidget* parent)
     layout->addSpacing(ESPACO_ANTES_DOS_BOTOES);
     layout->addWidget(botaoJogar, 0, Qt::AlignHCenter);
     layout->addSpacing(ESPACO_ENTRE_BOTOES);
+    layout->addWidget(botaoRegras, 0, Qt::AlignHCenter);
+    layout->addSpacing(ESPACO_ENTRE_BOTOES);
     layout->addWidget(botaoHistorico, 0, Qt::AlignHCenter);
     layout->addSpacing(ESPACO_ENTRE_BOTOES);
     layout->addWidget(botaoSair, 0, Qt::AlignHCenter);
@@ -48,6 +52,7 @@ TelaMenu::TelaMenu(QWidget* parent)
 
     // Sinal ligado a sinal: o clique vira o pedido da tela
     connect(botaoJogar, &QPushButton::clicked, this, &TelaMenu::jogarPedido);
+    connect(botaoRegras, &QPushButton::clicked, this, &TelaMenu::regrasPedido);
     connect(botaoHistorico, &QPushButton::clicked, this, &TelaMenu::historicoPedido);
     connect(botaoSair, &QPushButton::clicked, this, &TelaMenu::sairPedido);
 }

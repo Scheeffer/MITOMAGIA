@@ -5,6 +5,7 @@
 #include "TelaMenu.h"
 #include "TelaMulligan.h"
 #include "TelaPartida.h"
+#include "TelaRegras.h"
 #include "TelaResultado.h"
 #include "TelaSelecaoHeroi.h"
 
@@ -47,7 +48,8 @@ JanelaPrincipal::JanelaPrincipal(int semente, QWidget* parent)
       telaMulligan(nullptr),
       telaPartida(nullptr),
       telaResultado(nullptr),
-      telaHistorico(nullptr)
+      telaHistorico(nullptr),
+      telaRegras(nullptr)
 {
     carregou = catalogo.carregar(ARQUIVO_CARTAS, ARQUIVO_HEROIS) && catalogo.quantidadeHerois() > 0
             && catalogo.quantidadeModelos() > 0;
@@ -82,6 +84,11 @@ void JanelaPrincipal::mostrarMenu()
 void JanelaPrincipal::mostrarSelecaoHeroi()
 {
     telas->setCurrentWidget(telaSelecaoHeroi);
+}
+
+void JanelaPrincipal::mostrarRegras()
+{
+    telas->setCurrentWidget(telaRegras);
 }
 
 void JanelaPrincipal::mostrarHistorico()
@@ -151,6 +158,7 @@ void JanelaPrincipal::criarTelas()
     telaPartida = new TelaPartida(opcoes);
     telaResultado = new TelaResultado;
     telaHistorico = new TelaHistorico(historico, catalogo);
+    telaRegras = new TelaRegras(catalogo);
 
     // addWidget passa a posse de cada tela para o QStackedWidget
     telas->addWidget(telaMenu);
@@ -159,8 +167,10 @@ void JanelaPrincipal::criarTelas()
     telas->addWidget(telaPartida);
     telas->addWidget(telaResultado);
     telas->addWidget(telaHistorico);
+    telas->addWidget(telaRegras);
 
     connect(telaMenu, &TelaMenu::jogarPedido, this, &JanelaPrincipal::mostrarSelecaoHeroi);
+    connect(telaMenu, &TelaMenu::regrasPedido, this, &JanelaPrincipal::mostrarRegras);
     connect(telaMenu, &TelaMenu::historicoPedido, this, &JanelaPrincipal::mostrarHistorico);
     connect(telaMenu, &TelaMenu::sairPedido, this, &JanelaPrincipal::close);
     connect(telaSelecaoHeroi, &TelaSelecaoHeroi::heroiEscolhido, this, &JanelaPrincipal::comecarPartida);
@@ -170,6 +180,7 @@ void JanelaPrincipal::criarTelas()
     connect(telaPartida, &TelaPartida::opcoesAlteradas, this, &JanelaPrincipal::salvarOpcoes);
     connect(telaResultado, &TelaResultado::voltarAoMenuPedido, this, &JanelaPrincipal::voltarAoMenu);
     connect(telaHistorico, &TelaHistorico::voltarPedido, this, &JanelaPrincipal::mostrarMenu);
+    connect(telaRegras, &TelaRegras::voltarPedido, this, &JanelaPrincipal::mostrarMenu);
 }
 
 /* Uma linha de historico.txt por partida terminada (RF15) */

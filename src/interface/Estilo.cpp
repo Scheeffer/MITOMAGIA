@@ -61,6 +61,16 @@ QString nomeDaClasse(ClasseHeroi classe)
     return "";
 }
 
+QString identidadeDaClasse(ClasseHeroi classe)
+{
+    switch (classe) {
+    case ClasseHeroi::Deus:     return "Dano direto e cura; cartas caras e fortes";
+    case ClasseHeroi::Semideus: return "Ataques rápidos e buffs baratos";
+    case ClasseHeroi::Tita:     return "Defesa e controle da renda do adversário";
+    }
+    return "";
+}
+
 // ------------------- ARTE (RECURSOS DO QT) --- //
 
 QString caminhoArteCarta(const std::string& caminhoArte)

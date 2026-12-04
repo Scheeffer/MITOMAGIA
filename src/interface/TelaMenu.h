@@ -4,8 +4,8 @@
 #include <QWidget>
 
 // ------------------- TELA MENU --- //
-// Menu inicial (RF01): Jogar, Histórico e Sair. So emite sinais; quem troca
-// de tela e a JanelaPrincipal.
+// Menu inicial (RF01): Jogar, Regras, Histórico e Sair. So emite sinais; quem
+// troca de tela e a JanelaPrincipal.
 
 class TelaMenu : public QWidget
 {
@@ -16,6 +16,7 @@ public:
 
 signals:
     void jogarPedido();
+    void regrasPedido();
     void historicoPedido();
     void sairPedido();
 };

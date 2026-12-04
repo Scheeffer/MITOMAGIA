@@ -23,6 +23,9 @@ QColor corDaClasse(ClasseHeroi classe);
 QString nomeDaClasse(ClasseCarta classe);
 QString nomeDaClasse(ClasseHeroi classe);
 
+/* Estilo de jogo da classe (secao 6 do documento de projeto), para a selecao de heroi e as regras */
+QString identidadeDaClasse(ClasseHeroi classe);
+
 // ------------------- ARTE (RECURSOS DO QT) --- //
 
 /* Caminho no .qrc da arte de uma carta (ex.: "cartas/N1.png" -> ":/arte/cartas/N1.png") */

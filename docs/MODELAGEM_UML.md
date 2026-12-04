@@ -4,13 +4,13 @@
 
 > Este arquivo é a versão oficial da modelagem. **A UML é o artefato autoritativo:** o código segue este documento. Todo desvio feito na implementação deve ser registrado aqui (seção 7.1 e na tabela da classe afetada).
 
-O projeto tem 21 classes de modelo e persistência, 8 classes de interface e 8 enum class em C++, divididos em três camadas: interface (Qt), modelo (regras) e persistência. A decisão central é de ownership: cada Jogador cria (new) e destrói (delete) todas as suas cartas, enquanto deck, mão, descarte e mesa apenas guardam ponteiros. Requisitos e regras de negócio estão em [DOCUMENTO_DE_PROJETO.md](DOCUMENTO_DE_PROJETO.md).
+O projeto tem 21 classes de modelo e persistência, 9 classes de interface e 8 enum class em C++, divididos em três camadas: interface (Qt), modelo (regras) e persistência. A decisão central é de ownership: cada Jogador cria (new) e destrói (delete) todas as suas cartas, enquanto deck, mão, descarte e mesa apenas guardam ponteiros. Requisitos e regras de negócio estão em [DOCUMENTO_DE_PROJETO.md](DOCUMENTO_DE_PROJETO.md).
 
 ## 1. Visão da arquitetura
 
 | Camada | Responsabilidade | Classes | Depende de |
 | --- | --- | --- | --- |
-| Interface | Exibir o estado, capturar cliques, timers de turno e da IA | JanelaPrincipal, TelaMenu, TelaSelecaoHeroi, TelaMulligan, TelaPartida, TelaResultado, TelaHistorico, WidgetCarta | Modelo, Persistência, Qt Widgets |
+| Interface | Exibir o estado, capturar cliques, timers de turno e da IA | JanelaPrincipal, TelaMenu, TelaRegras, TelaSelecaoHeroi, TelaMulligan, TelaPartida, TelaResultado, TelaHistorico, WidgetCarta | Modelo, Persistência, Qt Widgets |
 | Modelo | Regras do jogo, turnos, combate, efeitos e IA | Partida, Jogador, JogadorHumano, JogadorIA, Heroi, Tesouro, ModificadorRenda, PilhaDeCartas, Mesa, Carta, Criatura, Feitico, Efeito, Atributos, Alvo, LogPartida, GeradorAleatorio | C++ padrão (QRandomGenerator isolado no GeradorAleatorio) |
 | Persistência | Ler cartas, heróis e opções; gravar o histórico | Catalogo, Historico, RegistroPartida, Opcoes | Modelo (Carta, Heroi), fstream/sstream |
 
@@ -83,7 +83,7 @@ As seções 3.1 e 3.2 aparecem juntas no diagrama 3:
 | Catalogo | Lê cartas e heróis dos arquivos e monta decks | −modelos: vector<Carta*> · −herois: vector<Heroi> · −CARTAS_NEUTRAS_POR_DECK = 5, CARTAS_DA_CLASSE_POR_DECK = 5 (const) | +Catalogo() · +~Catalogo() (delete dos modelos) · +carregar(const string& cartas, const string& herois): bool · +adicionarModelo(Carta*) (passa a ser o dono) · +adicionarHeroi(const Heroi&) · +montarDeck(Jogador&, ClasseHeroi) (5 neutras + 5 da classe, via clonar()) · +heroiPorNome(string): Heroi · +heroiAleatorio(GeradorAleatorio&): Heroi · +quantidadeModelos(), modeloEm(int), quantidadeHerois(), heroiEm(int) · −Catalogo(const Catalogo&) e −operator= (sem implementação: não copiável) · −carregarCartas(), carregarHerois(), lerCarta(), lerEfeito(), lerClasse(), lerPersonagem() (validam tudo antes do new) |
 | Historico | Histórico e estatísticas | −registros: vector<RegistroPartida> | +registrar(const RegistroPartida&) (recusa partida em andamento) · +salvar(const string&): bool const · +carregar(const string&): bool · +vitorias(ClasseHeroi), derrotas(ClasseHeroi): int · +vitorias(const string& personagem), derrotas(const string&): int (sobrecarga) · +quantidade(), registroEm(int) |
 | RegistroPartida | Uma partida terminada | −data, heroiJogador, heroiIA: string · −classeJogador: ClasseHeroi · −resultado: ResultadoPartida · −turnos: int · −valido: bool | +RegistroPartida(data, heroiJogador, classeJogador, heroiIA, resultado, turnos) · +RegistroPartida(const string& linha) (lê do arquivo — sobrecarga) · +ehValido(): bool · operator<< (grava a linha) |
-| Opcoes | Preferências do jogador | −pausaIA: int (ms) · −PAUSA_IA_PADRAO = 1000, PAUSA_IA_MINIMA = 200, PAUSA_IA_MAXIMA = 5000 (const) | +carregar(const string&): bool · +salvar(const string&): bool const · +getPausaIA() · +setPausaIA(int) (sempre dentro da faixa) · +getPausaIAMinima(), getPausaIAMaxima() |
+| Opcoes | Preferências do jogador | −pausaIA: int (ms) · −relogioLigado: bool · −PAUSA_IA_PADRAO = 1000, PAUSA_IA_MINIMA = 200, PAUSA_IA_MAXIMA = 5000, RELOGIO_LIGADO_PADRAO = true (const) | +carregar(const string&): bool (chave que falta mantém o padrão) · +salvar(const string&): bool const · +getPausaIA() · +setPausaIA(int) (sempre dentro da faixa) · +getPausaIAMinima(), getPausaIAMaxima() · +getRelogioLigado(): bool · +setRelogioLigado(bool) |
 | LogPartida | Eventos exibidos no canto esquerdo | −linhas: vector<string> | +registrar(const string&) · +ultimas(int n): vector<string> · +quantidade(): int |
 | GeradorAleatorio | Único ponto de aleatoriedade; encapsula o QRandomGenerator — única classe do modelo que inclui um cabeçalho do Qt | −semente: int · −motor: QRandomGenerator | +GeradorAleatorio() (semente aleatória) · +GeradorAleatorio(int semente) (fixa — sobrecarga) · +inteiro(int min, int max): int · +getSemente(): int |
 
@@ -100,7 +100,7 @@ Quatro cabeçalhos têm funções que não guardam estado, por isso não são cl
 | `modelo/Enumeracoes.h` | Modelo | `paraTexto(X)` e `deTexto(const string&, X&): bool`, sobrecarregadas para as 8 enumerações (leitura e gravação dos .txt) |
 | `modelo/Tesouro.h` | Modelo | `textoDracmas(int)`: a quantia com singular e plural ("1 Dracma", "2 Dracmas"), usada no log, no texto das cartas e nas telas |
 | `persistencia/Campos.h` | Persistência | `separarCampos`, `limparEspacos`, `removerMarcaUtf8`, `linhaIgnoravel`, `lerInteiro` (sem std::stoi, que lançaria exceção), `lerLinhasDoArquivo`, `avisarLinhaIgnorada` e as constantes dos separadores |
-| `interface/Estilo.h` | Interface | `corDaClasse` e `nomeDaClasse` (sobrecarga para ClasseCarta e ClasseHeroi), `caminhoArteCarta`, `caminhoArteHeroi`, `folhaDeEstilo`, `estiloDoHeroi` |
+| `interface/Estilo.h` | Interface | `corDaClasse` e `nomeDaClasse` (sobrecarga para ClasseCarta e ClasseHeroi), `identidadeDaClasse`, `caminhoArteCarta`, `caminhoArteHeroi`, `folhaDeEstilo`, `estiloDoHeroi` |
 
 ## 4. Enumerações
 
@@ -149,10 +149,11 @@ As 8 ficam em `src/modelo/Enumeracoes.h`. A interface tem mais duas, que só exi
 | Classe | Herda de | Papel | Membros principais |
 | --- | --- | --- | --- |
 | JanelaPrincipal | QMainWindow | QStackedWidget com as telas; dona do Catalogo, Historico, Opcoes e da Partida atual (new ao começar, delete ao voltar ao menu) | −telas: QStackedWidget* · −catalogo: Catalogo · −historico: Historico · −opcoes: Opcoes · −partida: Partida* · −semente: int · +JanelaPrincipal(int semente = SEM_SEMENTE) · +dadosCarregados(): bool · slots que trocam de tela, começam e terminam a partida e gravam historico.txt e opcoes.txt |
-| TelaMenu | QWidget | Botões Jogar, Histórico e Sair | sinais jogarPedido(), historicoPedido(), sairPedido() |
+| TelaMenu | QWidget | Botões Jogar, Regras, Histórico e Sair | sinais jogarPedido(), regrasPedido(), historicoPedido(), sairPedido() |
+| TelaRegras | QWidget | "Como jogar": texto fixo da seção 5 do documento de projeto, em seis blocos; os números das classes vêm do Catalogo | −catalogo: const Catalogo& · +TelaRegras(const Catalogo&) · sinal voltarPedido() |
 | TelaSelecaoHeroi | QWidget | Lista os 9 personagens com vida, escudo e poder, por classe | +TelaSelecaoHeroi(const Catalogo&) · sinais heroiEscolhido(QString), voltarPedido() |
 | TelaMulligan | QWidget | Mostra a mão inicial e permite trocar cartas | −partida: Partida* · +mostrar(Partida*) · +desligar() · sinal mulliganConcluido() |
-| TelaPartida | QWidget | Desenha heróis, mesa e mão a partir da Partida; QTimer de 60 s do turno; QTimer da pausa chama executarProximaAcao(); log e aba Opções no canto esquerdo | −partida: Partida* · −opcoes: Opcoes& · −timerTurno, −timerIA: QTimer* · −modo: ModoSelecao {Nenhum, Carta, Ataque, Poder} · +comecar(Partida*) · +desligar() · sinais partidaTerminada(), opcoesAlteradas() |
+| TelaPartida | QWidget | Desenha heróis, mesa e mão a partir da Partida; QTimer de 60 s do turno (desligável na aba Opções); QTimer da pausa chama executarProximaAcao(); log e aba Opções no canto esquerdo | −partida: Partida* · −opcoes: Opcoes& · −timerTurno, −timerIA: QTimer* · −modo: ModoSelecao {Nenhum, Carta, Ataque, Poder} · +comecar(Partida*) · +desligar() · slot relogioAlterado(bool) · sinais partidaTerminada(), opcoesAlteradas() |
 | WidgetCarta | QFrame | Desenha a carta (arte ou placeholder, custo, ataque/vida, texto) ou o verso; emite um sinal ao ser clicada | −carta: const Carta* · −destaque: DestaqueCarta {Nenhum, Disponivel, Selecionada, AlvoValido} · +setCarta(const Carta*) · +setDestaque(DestaqueCarta) · +setEstado(QString) · sinal clicada() |
 | TelaResultado | QWidget | Vitória/Derrota e resumo da partida | −partida: Partida* · +mostrar(Partida*) · +desligar() · sinal voltarAoMenuPedido() |
 | TelaHistorico | QWidget | Partidas anteriores e estatísticas por herói e por classe | +TelaHistorico(const Historico&, const Catalogo&) · +atualizar() · sinal voltarPedido() |
@@ -222,6 +223,10 @@ Mudanças feitas no código em relação à modelagem original, aprovadas pelo a
 | v1.1 A | Jogador | `+precisaRefazerDeck(): bool` (consulta const), usada por `comprarCarta()` e pela Partida | O Jogador não conhece o log. A Partida pergunta antes da compra e registra "embaralha o descarte, que vira o novo deck"; a regra (RN31) continua num lugar só |
 | v1.1 A | Partida | `−nomeComDono(const Criatura&, const Jogador&): string`. O log do ataque e da morte mostra o dono: "Hoplita Estagiário (Você) ataca Hoplita Estagiário (IA)", "… (IA) morre" | Com nomes iguais nos dois lados, o log não dizia de quem era cada criatura. "Morre" não tem marca de gênero, ao contrário de "é destruída" |
 | v1.1 A | (novo) `textoDracmas` | Função livre em `Tesouro.h` | Singular e plural ("1 Dracma") em um lugar só, para o modelo e a interface |
+| v1.1 C | (nova) TelaRegras | Tela "Como jogar" no QStackedWidget, aberta pelo novo sinal `TelaMenu::regrasPedido()`; a JanelaPrincipal é dona dela, como das outras telas | Item "Tela de Regras" do backlog. O texto é fixo (seção 5 do documento); os números das classes são lidos do Catalogo, para não repetir o `herois.txt` (DP03) |
+| v1.1 C | Opcoes | `−relogioLigado: bool` (padrão ligado), com `+getRelogioLigado()` e `+setRelogioLigado(bool)`, gravado como `relogioLigado;1` ou `;0`. Um `opcoes.txt` antigo, sem a chave, mantém o padrão | Item "Tela de Opções completa" do backlog. O Opcoes continua sendo o único lugar das preferências |
+| v1.1 C | TelaPartida | Caixa "Relógio de 60 s por turno" na aba Opções e o slot `relogioAlterado(bool)`. Desligado, o timerTurno não corre e o centro mostra "sem limite de tempo"; religado, o turno atual ganha 60 s novos | O relógio sempre foi da interface (timerTurno); a opção só decide se ele corre |
+| v1.1 C | Estilo | `identidadeDaClasse(ClasseHeroi)` saiu do `TelaSelecaoHeroi.cpp` para o `Estilo.h` | A seleção de herói e a Tela de Regras usam o mesmo texto, sem repetição |
 
 Regras interpretadas (onde o documento de projeto não fixa o detalhe):
 
@@ -234,6 +239,7 @@ Regras interpretadas (onde o documento de projeto não fixa o detalhe):
 - `turno` soma os turnos dos dois lados.
 - O mulligan só vale antes do primeiro turno. A carta nova é comprada antes de a antiga voltar ao deck.
 - O relógio de 60 s recomeça a cada turno e, ao zerar, encerra o turno de quem está na vez, humano ou IA. Enquanto a pergunta "Desistir?" está aberta, os dois timers ficam parados.
+- Com o relógio desligado na aba Opções, nenhum turno tem limite de tempo: o do humano acaba no botão, e a IA encerra o seu quando não tem mais o que fazer. Religado no meio de um turno, o relógio começa de novo em 60 s.
 - Com `--semente N`, todas as partidas daquela execução usam a semente N.
 - Uma carta com efeito de entrada que tem alvo válido em jogo exige o segundo clique. Sem alvo válido, ela é jogada direto.
 

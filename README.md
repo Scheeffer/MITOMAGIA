@@ -46,8 +46,9 @@ Uma partida, em 5 passos:
 | Encerrar o turno | Botão **Encerrar turno** (o turno também acaba sozinho após 60 s) |
 | Desistir | Aba **Opções**, no painel da esquerda (conta como derrota) |
 | Mudar a pausa entre as ações da IA | Aba **Opções** (200 a 5000 ms, salva em `opcoes.txt`) |
+| Ligar ou desligar o relógio de 60 s | Aba **Opções** (desligado, o turno só acaba no botão; salvo em `opcoes.txt`) |
 
-Passe o mouse sobre uma carta para ver o texto completo. As regras completas estão no [Documento de Projeto](docs/DOCUMENTO_DE_PROJETO.md).
+Passe o mouse sobre uma carta para ver o texto completo. No jogo, o botão **Regras** do menu resume como jogar; as regras completas estão no [Documento de Projeto](docs/DOCUMENTO_DE_PROJETO.md).
 
 ## 2. Por que este projeto existe
 
@@ -164,7 +165,7 @@ Para cada classe, a [Modelagem UML](docs/MODELAGEM_UML.md) mostra os atributos, 
 ### Dados e arte
 
 - Para criar ou balancear cartas, edite [dados/cartas.txt](dados/cartas.txt). Não é preciso recompilar. As colunas estão em [dados/FORMATO.md](dados/FORMATO.md). Uma linha inválida é ignorada e avisada no console, e o jogo segue com as outras.
-- O jogo grava `historico.txt` (uma linha por partida) e `opcoes.txt` (a pausa da IA) junto do executável.
+- O jogo grava `historico.txt` (uma linha por partida) e `opcoes.txt` (a pausa da IA e o relógio do turno) junto do executável.
 - Cada carta procura a imagem `recursos/arte/cartas/<id>.png` e cada herói, `recursos/arte/herois/<personagem>.png`. Sem a imagem, a carta é desenhada com a cor da classe e o nome. O formato e a lista das 29 imagens estão em [recursos/arte/LEIAME.md](recursos/arte/LEIAME.md).
 
 ## 6. Próximas atualizações
@@ -172,7 +173,7 @@ Para cada classe, a [Modelagem UML](docs/MODELAGEM_UML.md) mostra os atributos, 
 A **v1.1** está em andamento, em etapas:
 - correção de 7 detalhes encontrados nos testes (textos do log, botões em português, cor da classe Titã e outros);
 - equilíbrio das classes, só com mudanças nos dados: a Titã, que vencia demais, ficou parelha com as outras;
-- Tela de Regras ("Como jogar") e a opção de ligar e desligar o relógio do turno;
+- Tela de Regras ("Como jogar") e a opção de ligar e desligar o relógio do turno (feitas);
 - um pacote do jogo que roda num Windows sem o Qt instalado;
 - a arte das 20 cartas e dos 9 heróis.
 
