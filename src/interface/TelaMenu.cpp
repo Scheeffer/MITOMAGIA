@@ -23,7 +23,7 @@ TelaMenu::TelaMenu(QWidget* parent)
     titulo->setStyleSheet("color: #c9a13b; font-weight: bold; font-size: " + QString::number(TAMANHO_TITULO)
                           + "px;");
 
-    QLabel* subtitulo = new QLabel("Deuses, semideuses e titãs. Ninguém leu o manual.");
+    QLabel* subtitulo = new QLabel("Deuses, semideuses e titãs. E parece que ninguém leu o manual.");
     subtitulo->setAlignment(Qt::AlignCenter);
     subtitulo->setStyleSheet("font-style: italic; font-size: " + QString::number(TAMANHO_SUBTITULO) + "px;");
 
