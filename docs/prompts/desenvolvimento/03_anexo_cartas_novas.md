@@ -1,6 +1,6 @@
 # Anexo do prompt 03 — as 20 cartas novas da v1.2
 
-> **Situação: RASCUNHO, aguardando a aprovação do autor.** Depois de aprovado, este anexo é a fonte da Etapa 4 do [03_acabamento_v1_2.md](03_acabamento_v1_2.md). Os números são o ponto de partida; a Etapa 4 pode ajustá-los para cumprir a meta de equilíbrio, e cada ajuste fica registrado no relatório da etapa.
+> **Situação: APROVADO pelo autor em 05/12/2026.** Este anexo é a fonte da Etapa 4 do [03_acabamento_v1_2.md](03_acabamento_v1_2.md). Os números são o ponto de partida; a Etapa 4 pode ajustá-los para cumprir a meta de equilíbrio, e cada ajuste fica registrado no relatório da etapa.
 
 ## Regras usadas no desenho
 
