@@ -1,7 +1,7 @@
 #ifndef TELAMULLIGAN_H
 #define TELAMULLIGAN_H
 
-#include <QWidget>
+#include "TelaComFundo.h"
 
 #include <vector>
 
@@ -14,7 +14,7 @@ class WidgetCarta;
 // Mostra a mao inicial (RN03): o jogador marca as cartas que quer trocar e
 // confirma. A troca em si e feita por Partida::trocarCartasMulligan().
 
-class TelaMulligan : public QWidget
+class TelaMulligan : public TelaComFundo
 {
     Q_OBJECT
 
@@ -29,6 +29,10 @@ public:
 
 signals:
     void mulliganConcluido();
+
+protected:
+    /* Mesa de marmore branco; sem veu (vale o padrao da TelaComFundo) */
+    QString caminhoDoFundo() const override;
 
 private slots:
     /* Marca ou desmarca a carta clicada */

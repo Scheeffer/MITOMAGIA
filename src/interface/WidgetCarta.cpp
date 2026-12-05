@@ -12,6 +12,7 @@
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPen>
+#include <QRect>
 
 // ------------------- CONSTANTES --- //
 // Proporcoes do desenho em relacao ao tamanho do widget: a mesma carta serve
@@ -34,6 +35,8 @@ const double PROPORCAO_FONTE_PLACEHOLDER = 0.12;
 const double PROPORCAO_FONTE_NUMERO = 0.62;
 const double PROPORCAO_FONTE_VERSO = 0.16;
 const int FONTE_MINIMA = 8;
+const int FONTE_MINIMA_NOME = 9;
+const int ALTURA_SEM_LIMITE = 1000;
 
 const int ESPESSURA_BORDA_NORMAL = 2;
 const int ESPESSURA_BORDA_DESTAQUE = 4;
@@ -61,14 +64,28 @@ const char* const TEXTO_VERSO = "MITO\nMAGIA";
 
 // ------------------- AUXILIARES DO ARQUIVO --- //
 
-/* Fonte em pixels proporcional a medida, nunca menor que a minima */
-QFont fonteProporcional(const QFont& base, double medida, double proporcao, bool negrito)
+/* Fonte do papel (Estilo.h) em pixels, proporcional a medida e nunca menor que a minima.
+   O WidgetCarta desenha com QPainter: a fonte padrao do programa nao chega aqui sozinha */
+QFont fonteProporcional(PapelDaFonte papel, double medida, double proporcao)
 {
-    QFont fonte(base);
     int tamanho = static_cast<int>(medida * proporcao);
-    fonte.setPixelSize(tamanho < FONTE_MINIMA ? FONTE_MINIMA : tamanho);
-    fonte.setBold(negrito);
-    return fonte;
+    return fonteDoPapel(papel, tamanho < FONTE_MINIMA ? FONTE_MINIMA : tamanho);
+}
+
+/* Maior tamanho, de 'inicial' ate 'minimo', em que o texto cabe inteiro na area,
+   quebrando as linhas entre as palavras (no nome da carta, a faixa so tem altura
+   para uma ou duas linhas). 0 = nao cabe nem no minimo */
+int tamanhoQueCabe(PapelDaFonte papel, const QString& texto, const QRectF& area, int inicial, int minimo)
+{
+    QRect semLimite(0, 0, static_cast<int>(area.width()), ALTURA_SEM_LIMITE);
+    for (int tamanho = inicial; tamanho >= minimo; tamanho--) {
+        QFontMetrics medidas(fonteDoPapel(papel, tamanho));
+        QRect necessario = medidas.boundingRect(semLimite, Qt::TextWordWrap, texto);
+        if (necessario.width() <= area.width() && necessario.height() <= area.height()) {
+            return tamanho;
+        }
+    }
+    return 0;
 }
 
 // ------------------- CONSTRUTOR --- //
@@ -158,8 +175,13 @@ void WidgetCarta::desenharVerso(QPainter& pintor, const QRectF& area)
     pintor.setPen(QPen(QColor(COR_DETALHE_VERSO), ESPESSURA_BORDA_NORMAL));
     pintor.setBrush(Qt::NoBrush);
     pintor.drawRoundedRect(interna, RAIO_CANTO / 2, RAIO_CANTO / 2);
-    pintor.setFont(fonteProporcional(font(), area.width(), PROPORCAO_FONTE_VERSO, true));
-    pintor.drawText(interna, Qt::AlignCenter, TEXTO_VERSO);
+    // No verso pequeno (mao da IA) o texto nao cabe: fica so a moldura
+    int inicial = fonteProporcional(PapelDaFonte::Destaque, area.width(), PROPORCAO_FONTE_VERSO).pixelSize();
+    int tamanho = tamanhoQueCabe(PapelDaFonte::Destaque, TEXTO_VERSO, interna, inicial, FONTE_MINIMA);
+    if (tamanho > 0) {
+        pintor.setFont(fonteDoPapel(PapelDaFonte::Destaque, tamanho));
+        pintor.drawText(interna, Qt::AlignCenter, TEXTO_VERSO);
+    }
 }
 
 void WidgetCarta::desenharFrente(QPainter& pintor, const QRectF& area)
@@ -194,7 +216,9 @@ void WidgetCarta::desenharFrente(QPainter& pintor, const QRectF& area)
     }
 }
 
-/* Custo no circulo azul e o nome ao lado (cortado com "..." se nao couber) */
+/* Custo no circulo azul e o nome ao lado. Nome longo: a fonte diminui ate um
+   minimo legivel e, se preciso, o nome quebra em duas linhas; se nem assim
+   couber, termina em "..." e o nome inteiro fica na dica (atualizarDica) */
 void WidgetCarta::desenharTopo(QPainter& pintor, const QRectF& faixa)
 {
     double diametro = faixa.height();
@@ -202,11 +226,18 @@ void WidgetCarta::desenharTopo(QPainter& pintor, const QRectF& faixa)
     desenharNumero(pintor, circulo, QColor(COR_CUSTO), carta->getCusto());
 
     QRectF areaNome = faixa.adjusted(diametro + ESPACO_APOS_CUSTO, 0, 0, 0);
-    QFont fonte = fonteProporcional(font(), width(), PROPORCAO_FONTE_NOME, true);
-    pintor.setFont(fonte);
+    QString nome = QString::fromStdString(carta->getNome());
+    int inicial = fonteProporcional(PapelDaFonte::Destaque, width(), PROPORCAO_FONTE_NOME).pixelSize();
+    int tamanho = tamanhoQueCabe(PapelDaFonte::Destaque, nome, areaNome, inicial, FONTE_MINIMA_NOME);
     pintor.setPen(QColor(COR_LETRA_CLARA));
-    QString nome = QFontMetrics(fonte).elidedText(QString::fromStdString(carta->getNome()), Qt::ElideRight,
-                                                  static_cast<int>(areaNome.width()));
+    if (tamanho > 0) {
+        pintor.setFont(fonteDoPapel(PapelDaFonte::Destaque, tamanho));
+        pintor.drawText(areaNome, Qt::AlignVCenter | Qt::AlignLeft | Qt::TextWordWrap, nome);
+        return;
+    }
+    QFont minima = fonteDoPapel(PapelDaFonte::Destaque, FONTE_MINIMA_NOME);
+    pintor.setFont(minima);
+    nome = QFontMetrics(minima).elidedText(nome, Qt::ElideRight, static_cast<int>(areaNome.width()));
     pintor.drawText(areaNome, Qt::AlignVCenter | Qt::AlignLeft, nome);
 }
 
@@ -222,9 +253,12 @@ void WidgetCarta::desenharArte(QPainter& pintor, const QRectF& faixa)
         double y = faixa.top() + (faixa.height() - ajustada.height()) / 2;
         pintor.drawPixmap(QPointF(x, y), ajustada);
     } else {
+        // Placeholder: o nome encolhe ate caber na faixa (no minimo, o que sobrar e cortado; o nome esta na dica)
         pintor.fillRect(faixa, corDaClasse(carta->getClasse()));
-        pintor.setFont(fonteProporcional(font(), width(), PROPORCAO_FONTE_PLACEHOLDER, true));
         QString nome = QString::fromStdString(carta->getNome());
+        int inicial = fonteProporcional(PapelDaFonte::Titulo, width(), PROPORCAO_FONTE_PLACEHOLDER).pixelSize();
+        int tamanho = tamanhoQueCabe(PapelDaFonte::Titulo, nome, faixa, inicial, FONTE_MINIMA);
+        pintor.setFont(fonteDoPapel(PapelDaFonte::Titulo, tamanho > 0 ? tamanho : FONTE_MINIMA));
         int alinhamento = Qt::AlignCenter | Qt::TextWordWrap;
         pintor.setPen(QColor(COR_TINTA));
         pintor.drawText(faixa.translated(DESLOCAMENTO_SOMBRA, DESLOCAMENTO_SOMBRA), alinhamento, nome);
@@ -236,7 +270,7 @@ void WidgetCarta::desenharArte(QPainter& pintor, const QRectF& faixa)
         double alturaFaixa = faixa.height() * FATIA_FAIXA_ESTADO;
         QRectF faixaEstado(faixa.left(), faixa.bottom() - alturaFaixa, faixa.width(), alturaFaixa);
         pintor.fillRect(faixaEstado, QColor(0, 0, 0, ALFA_FAIXA_ESTADO));
-        pintor.setFont(fonteProporcional(font(), width(), PROPORCAO_FONTE_TIPO, true));
+        pintor.setFont(fonteProporcional(PapelDaFonte::TextoNegrito, width(), PROPORCAO_FONTE_TIPO));
         pintor.setPen(QColor(COR_LETRA_CLARA));
         pintor.drawText(faixaEstado, Qt::AlignCenter, estado);
     }
@@ -246,7 +280,7 @@ void WidgetCarta::desenharArte(QPainter& pintor, const QRectF& faixa)
 /* Tipo e classe numa linha; texto (ou a frase, se nao houver texto) no pergaminho */
 void WidgetCarta::desenharTexto(QPainter& pintor, const QRectF& faixaTipo, const QRectF& faixaTexto)
 {
-    QFont fonteTipo = fonteProporcional(font(), width(), PROPORCAO_FONTE_TIPO, false);
+    QFont fonteTipo = fonteProporcional(PapelDaFonte::Texto, width(), PROPORCAO_FONTE_TIPO);
     fonteTipo.setItalic(true);
     pintor.setFont(fonteTipo);
     pintor.setPen(QColor(COR_LETRA_CLARA));
@@ -258,16 +292,20 @@ void WidgetCarta::desenharTexto(QPainter& pintor, const QRectF& faixaTipo, const
     pintor.setBrush(QColor(COR_PERGAMINHO));
     pintor.drawRoundedRect(faixaTexto, RAIO_CANTO / 2, RAIO_CANTO / 2);
 
+    // Efeito longo em carta pequena: a fonte diminui ate o texto caber no pergaminho
     QString texto = QString::fromStdString(carta->texto());
-    QFont fonteTexto = fonteProporcional(font(), width(), PROPORCAO_FONTE_TEXTO, false);
-    if (texto.isEmpty()) {
+    bool ehFrase = texto.isEmpty();
+    if (ehFrase) {
         texto = QString::fromStdString(carta->getFrase());
-        fonteTexto.setItalic(true);
     }
-    pintor.setFont(fonteTexto);
-    pintor.setPen(QColor(COR_TINTA));
     QRectF areaTexto = faixaTexto.adjusted(RECUO_TEXTO_HORIZONTAL, RECUO_TEXTO_VERTICAL,
                                            -RECUO_TEXTO_HORIZONTAL, -RECUO_TEXTO_VERTICAL);
+    int inicial = fonteProporcional(PapelDaFonte::Texto, width(), PROPORCAO_FONTE_TEXTO).pixelSize();
+    int tamanho = tamanhoQueCabe(PapelDaFonte::Texto, texto, areaTexto, inicial, FONTE_MINIMA);
+    QFont fonteTexto = fonteDoPapel(PapelDaFonte::Texto, tamanho > 0 ? tamanho : FONTE_MINIMA);
+    fonteTexto.setItalic(ehFrase);
+    pintor.setFont(fonteTexto);
+    pintor.setPen(QColor(COR_TINTA));
     pintor.drawText(areaTexto, Qt::AlignCenter | Qt::TextWordWrap, texto);
 }
 
@@ -287,7 +325,7 @@ void WidgetCarta::desenharNumero(QPainter& pintor, const QRectF& circulo, const 
     pintor.setPen(QPen(QColor(COR_BORDA_NORMAL), 1));
     pintor.setBrush(cor);
     pintor.drawEllipse(circulo);
-    pintor.setFont(fonteProporcional(font(), circulo.height(), PROPORCAO_FONTE_NUMERO, true));
+    pintor.setFont(fonteProporcional(PapelDaFonte::Destaque, circulo.height(), PROPORCAO_FONTE_NUMERO));
     pintor.setPen(QColor(COR_LETRA_CLARA));
     pintor.drawText(circulo, Qt::AlignCenter, QString::number(numero));
 }

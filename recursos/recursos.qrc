@@ -3,16 +3,25 @@
     As entradas de arte sao pastas: todo arquivo colocado nelas entra no .qrc.
       arte/cartas/<id>.png          ex.: arte/cartas/N1.png  ->  :/arte/cartas/N1.png
       arte/herois/<personagem>.png  ex.: arte/herois/Zeus.png -> :/arte/herois/Zeus.png
+      arte/fundos/<nome>.jpg        olimpo.jpg (menus) e mesa.jpg (mulligan e partida)
     Enquanto a imagem nao existir, a interface desenha um placeholder (cor da classe + nome).
     Depois de adicionar imagens, rode o CMake de novo para elas entrarem no build.
     O icone da janela entra como arquivo (:/icone/mitomagia.ico). O mesmo .ico
     tambem vai para o arquivo .exe pelo recurso do Windows (recursos/mitomagia.rc.in).
     O mitomagia.png (256 px) da mesma pasta nao entra no jogo.
+    As fontes (fontes/*.ttf) sao registradas no main.cpp; as licencas OFL ficam
+    em recursos/fontes/ e nao precisam entrar no executavel.
 -->
 <RCC>
     <qresource prefix="/">
         <file>arte/cartas</file>
         <file>arte/herois</file>
+        <file>arte/fundos</file>
         <file>icone/mitomagia.ico</file>
+        <file>fontes/Cinzel-Regular.ttf</file>
+        <file>fontes/Cinzel-Bold.ttf</file>
+        <file>fontes/Cinzel-Black.ttf</file>
+        <file>fontes/Nunito-Regular.ttf</file>
+        <file>fontes/Nunito-Bold.ttf</file>
     </qresource>
 </RCC>

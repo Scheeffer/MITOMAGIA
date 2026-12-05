@@ -50,4 +50,5 @@ Prompt: [03_acabamento_v1_2.md](../prompts/desenvolvimento/03_acabamento_v1_2.md
 
 | Etapa | Data | Resumo | Commit |
 | --- | --- | --- | --- |
-| [1 — Ícone, executável sem console e versão 1.2](v1_2_etapa1_icone_versao.md) | 05/12/2026 | `MITOMAGIA.exe` com ícone e versão 1.2.0 (recurso do Windows gerado do `project()`), ícone da janela, Release sem console e pacote com o nome novo; 161 testes em Debug e Release | (este commit) |
+| [1 — Ícone, executável sem console e versão 1.2](v1_2_etapa1_icone_versao.md) | 05/12/2026 | `MITOMAGIA.exe` com ícone e versão 1.2.0 (recurso do Windows gerado do `project()`), ícone da janela, Release sem console e pacote com o nome novo; 161 testes em Debug e Release | `c824044` |
+| [2 — `TelaComFundo` e os fundos](v1_2_etapa2_fundos.md) | 05/12/2026 | Classe abstrata `TelaComFundo` (virtual pura e virtual com padrão) nas 7 telas: Olimpo nos menus e mesa de mármore na partida, com painéis escuros; fontes Cinzel e Nunito embutidas; moldura dourada nos retratos; nomes longos de carta encolhem, quebram ou ganham reticências | (este commit) |

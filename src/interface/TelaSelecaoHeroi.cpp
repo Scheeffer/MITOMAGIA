@@ -7,10 +7,11 @@
 #include "persistencia/Catalogo.h"
 
 #include <QButtonGroup>
-#include <QFile>
+#include <QFrame>
 #include <QGridLayout>
 #include <QIcon>
 #include <QLabel>
+#include <QPixmap>
 #include <QPushButton>
 #include <QSize>
 #include <QVBoxLayout>
@@ -19,7 +20,8 @@
 
 // ------------------- CONSTANTES --- //
 
-const int LARGURA_BOTAO_HEROI = 300;
+// Cabe "Poder: 5 de dano (custa 5 Dracmas)" em Nunito Bold ao lado do retrato de 72 px
+const int LARGURA_BOTAO_HEROI = 340;
 const int ALTURA_BOTAO_HEROI = 96;
 const int TAMANHO_ICONE_HEROI = 72;
 const int TAMANHO_TITULO = 30;
@@ -29,17 +31,18 @@ const int LINHA_CABECALHO = 0;
 const int LINHA_IDENTIDADE = 1;
 const int PRIMEIRA_LINHA_HEROIS = 2;
 const int ESPACO_GRADE = 16;
+const int MARGEM_PAINEL = 28;
 
 // ------------------- CONSTRUTOR --- //
 
 TelaSelecaoHeroi::TelaSelecaoHeroi(const Catalogo& catalogo, QWidget* parent)
-    : QWidget(parent),
+    : TelaComFundo(parent),
       catalogo(catalogo),
       grupoHerois(new QButtonGroup(this))
 {
     QLabel* titulo = new QLabel("Escolha seu herói");
     titulo->setAlignment(Qt::AlignCenter);
-    titulo->setStyleSheet("font-weight: bold; font-size: " + QString::number(TAMANHO_TITULO) + "px;");
+    titulo->setStyleSheet(estiloDaFonte(PapelDaFonte::Titulo, TAMANHO_TITULO));
     QLabel* dica = new QLabel("A IA recebe um personagem sorteado.");
     dica->setAlignment(Qt::AlignCenter);
 
@@ -52,8 +55,8 @@ TelaSelecaoHeroi::TelaSelecaoHeroi(const Catalogo& catalogo, QWidget* parent)
     classes.push_back(ClasseHeroi::Tita);
     for (int i = 0; i < static_cast<int>(classes.size()); i++) {
         QLabel* cabecalho = new QLabel(nomeDaClasse(classes[i]));
-        cabecalho->setStyleSheet("font-weight: bold; font-size: " + QString::number(TAMANHO_CABECALHO)
-                                 + "px; color: " + corDaClasse(classes[i]).name() + ";");
+        cabecalho->setStyleSheet(estiloDaFonte(PapelDaFonte::Titulo, TAMANHO_CABECALHO) + " color: "
+                                 + corDaClasse(classes[i]).name() + ";");
         QLabel* identidade = new QLabel(identidadeDaClasse(classes[i]));
         identidade->setStyleSheet("font-style: italic;");
         grade->addWidget(cabecalho, LINHA_CABECALHO, colunaDaClasse(classes[i]), Qt::AlignCenter);
@@ -73,14 +76,19 @@ TelaSelecaoHeroi::TelaSelecaoHeroi(const Catalogo& catalogo, QWidget* parent)
 
     QPushButton* botaoVoltar = new QPushButton("Voltar");
 
+    QFrame* painel = novoPainel();
+    QVBoxLayout* conteudo = new QVBoxLayout(painel);
+    conteudo->setContentsMargins(MARGEM_PAINEL, MARGEM_PAINEL, MARGEM_PAINEL, MARGEM_PAINEL);
+    conteudo->addWidget(titulo);
+    conteudo->addWidget(dica);
+    conteudo->addSpacing(ESPACO_GRADE);
+    conteudo->addLayout(grade);
+    conteudo->addSpacing(ESPACO_GRADE);
+    conteudo->addWidget(botaoVoltar, 0, Qt::AlignHCenter);
+
     QVBoxLayout* layout = new QVBoxLayout(this);
     layout->addStretch();
-    layout->addWidget(titulo);
-    layout->addWidget(dica);
-    layout->addSpacing(ESPACO_GRADE);
-    layout->addLayout(grade);
-    layout->addSpacing(ESPACO_GRADE);
-    layout->addWidget(botaoVoltar, 0, Qt::AlignHCenter);
+    layout->addWidget(painel, 0, Qt::AlignHCenter);
     layout->addStretch();
 
     connect(grupoHerois, &QButtonGroup::idClicked, this, &TelaSelecaoHeroi::heroiClicado);
@@ -107,9 +115,10 @@ QPushButton* TelaSelecaoHeroi::criarBotaoHeroi(const Heroi& heroi)
     botao->setStyleSheet(estiloDoHeroi(heroi.getClasse(), false));
     botao->setCursor(Qt::PointingHandCursor);
 
-    QString caminho = caminhoArteHeroi(heroi.getPersonagem());
-    if (QFile::exists(caminho)) {
-        botao->setIcon(QIcon(caminho));
+    // Sem arte no .qrc o botao fica so com a cor da classe (placeholder), sem moldura
+    QPixmap retrato = retratoComMoldura(caminhoArteHeroi(heroi.getPersonagem()), TAMANHO_ICONE_HEROI);
+    if (!retrato.isNull()) {
+        botao->setIcon(QIcon(retrato));
         botao->setIconSize(QSize(TAMANHO_ICONE_HEROI, TAMANHO_ICONE_HEROI));
     }
     return botao;
@@ -123,4 +132,16 @@ int TelaSelecaoHeroi::colunaDaClasse(ClasseHeroi classe) const
     case ClasseHeroi::Tita:     return 2;
     }
     return 0;
+}
+
+// ------------------- FUNDO --- //
+
+QString TelaSelecaoHeroi::caminhoDoFundo() const
+{
+    return CAMINHO_FUNDO_OLIMPO;
+}
+
+int TelaSelecaoHeroi::opacidadeDoVeu() const
+{
+    return VEU_OLIMPO;
 }

@@ -12,9 +12,9 @@ Este arquivo diz onde o projeto está e o que vem depois. O histórico de cada e
 
 | Etapa | O que entra | O que mostra de POO | Situação |
 | --- | --- | --- | --- |
-| 0 | Preparação: push da v1.1, tag `v1.1`, kit Release e este roadmap | — | em andamento |
+| 0 | Preparação: push da v1.1, tag `v1.1`, kit Release e este roadmap | — | concluída: tag `v1.1` no commit `be2c7a9`, configuração Release em `C:\build\MITOMAGIA-Release` |
 | 1 | Ícone do jogo, executável sem a janela de console, versão 1.2 | — | concluída: `MITOMAGIA.exe` com ícone e versão 1.2.0, Release sem console ([relatório](relatorios/v1_2_etapa1_icone_versao.md)) |
-| 2 | Fundos: vista do Olimpo nos menus e mesa de mármore branco na partida | Classe abstrata `TelaComFundo`, com método virtual puro e herança em vários níveis | pendente |
+| 2 | Fundos: vista do Olimpo nos menus e mesa de mármore branco na partida | Classe abstrata `TelaComFundo`, com método virtual puro e herança em vários níveis | concluída: 7 telas com fundo e painéis escuros, fontes Cinzel e Nunito, moldura nos retratos ([relatório](relatorios/v1_2_etapa2_fundos.md)) |
 | 3 | Balões de dano, cura, bônus e Proteção sobre as cartas e os heróis | Classe de valor `EventoBatalha` com sobrecarga de construtores; a tela só conversa com a `Partida` | pendente |
 | 4 | Deck de 20 cartas e 20 cartas novas (catálogo de 40), com novo equilíbrio | Cartas novas só com dados: nenhuma classe nova (DP03 e DP08) | pendente |
 | 5 | Pacote portátil zipado: extrair e clicar em `MITOMAGIA.exe` | — | pendente |
@@ -55,6 +55,7 @@ O backlog da seção 12 do [Documento de Projeto](DOCUMENTO_DE_PROJETO.md) foi o
 | **Gatilhos extras** (início e fim de turno) | Médio | Novos valores de `Gatilho`; a `Partida` dispara no começo e no fim do turno |
 | **Palavras-chave extras** (roubo de vida, veneno, furtividade) | Médio | Novos atributos e regras em `Criatura` |
 | **Efeitos extras** (destruir, invocar, regenerar escudo, buff por N turnos) | Médio | Novos `TipoEfeito` (DP08); o buff temporário exige desfazer o efeito (DP10) |
+| **Alvos mais seguros:** hoje vale a regra do Hearthstone, e o poder e os feitiços podem mirar o próprio lado. Opções: o poder só em inimigos (a RN16 o chama de ataque); alvos por tipo de efeito (dano só em inimigos, cura e buff só em aliados); ou confirmação antes de causar dano a si mesmo | Baixo a médio | Novos valores de `TipoAlvo` e a regra concentrada em `Efeito::alvoEhValido` e `Partida::podeUsarPoder` |
 
 ### v2.0 — Conteúdo novo
 

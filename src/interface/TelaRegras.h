@@ -1,8 +1,9 @@
 #ifndef TELAREGRAS_H
 #define TELAREGRAS_H
 
+#include "TelaComFundo.h"
+
 #include <QString>
-#include <QWidget>
 
 class Catalogo;
 
@@ -12,7 +13,7 @@ class Catalogo;
 // das classes vem do Catalogo (herois.txt), para a tela nao repetir os dados.
 // So emite o sinal de voltar; quem troca de tela e a JanelaPrincipal.
 
-class TelaRegras : public QWidget
+class TelaRegras : public TelaComFundo
 {
     Q_OBJECT
 
@@ -21,6 +22,11 @@ public:
 
 signals:
     void voltarPedido();
+
+protected:
+    /* Vista do Monte Olimpo, com o veu leve dos menus */
+    QString caminhoDoFundo() const override;
+    int opacidadeDoVeu() const override;
 
 private:
     const Catalogo& catalogo;

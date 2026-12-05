@@ -2,14 +2,17 @@
 # Corta a imagem a partir do centro na proporcao certa, reduz e grava em PNG.
 #   cartas: 2:1, 400 x 200 px   -> recursos/arte/cartas/<id>.png
 #   herois: 1:1, 256 x 256 px   -> recursos/arte/herois/<personagem>.png
+#   fundos: proporcao original, ate 1920 px de largura, JPG com menos de 500 KB
+#           -> recursos/arte/fundos/olimpo.jpg e mesa.jpg (sem corte: o jogo corta na tela)
 #   capa e logo do README       -> docs/imagens/capa.png (1200 px de largura) e logo.png (512 x 512)
 # Os originais (as imagens grandes do Gemini) ficam em arte_originais/, pasta
-# ignorada pelo git, com as subpastas cartas/, herois/ e documentacao/.
+# ignorada pelo git, com as subpastas cartas/, herois/, fundos/ e documentacao/.
 # Usa so o que o Windows ja tem (System.Drawing); nada a instalar.
 #
 # Uso, na raiz do repositorio:
 #   powershell -ExecutionPolicy Bypass -File recursos/arte/preparar_arte.ps1
 #   powershell -ExecutionPolicy Bypass -File recursos/arte/preparar_arte.ps1 -Somente N1,Zeus
+#   powershell -ExecutionPolicy Bypass -File recursos/arte/preparar_arte.ps1 -Somente olimpo,mesa
 # Depois: no Qt Creator, Build -> Run CMake, e compile.
 
 param(
@@ -20,6 +23,9 @@ param(
 )
 
 Add-Type -AssemblyName System.Drawing
+
+# Com -File, o PowerShell entrega "-Somente N1,Zeus" como um texto so: separa nas virgulas
+$Somente = @($Somente | ForEach-Object { $_.Split(",") } | Where-Object { $_ -ne "" })
 
 # O System.Drawing usa caminhos absolutos (a pasta atual do .NET nao segue o cd do PowerShell)
 $raiz = (Get-Location).Path
@@ -33,6 +39,9 @@ $LADO_HEROI = 256
 $LARGURA_CAPA = 1200
 $LADO_LOGO = 512
 $LIMITE_KB = 200
+$LARGURA_MAXIMA_FUNDO = 1920
+$LIMITE_KB_FUNDO = 500
+$QUALIDADES_JPEG = @(90, 85, 80, 75, 70, 65, 60)
 $EXTENSOES = @(".png", ".jpg", ".jpeg")
 
 # ------------------- CORTE NO CENTRO E REDUCAO --- #
@@ -73,6 +82,47 @@ function Converter-Imagem([string]$origem, [string]$destino, [int]$largura, [int
     "{0,-45} {1}x{2}  {3,4} KB{4}" -f $destino, $largura, $altura, $kb, $aviso
 }
 
+# ------------------- FUNDOS EM JPG --- #
+# Mantem a proporcao (o jogo faz o corte "cobrir" conforme o tamanho da janela)
+# e so reduz se passar da largura maxima. Grava em JPG, baixando a qualidade
+# ate o arquivo ficar abaixo do limite.
+
+function Converter-Fundo([string]$origem, [string]$destino) {
+    $imagem = [System.Drawing.Image]::FromFile($origem)
+    $largura = [math]::Min($imagem.Width, $LARGURA_MAXIMA_FUNDO)
+    $altura = [int][math]::Round($largura * $imagem.Height / $imagem.Width)
+
+    $saida = New-Object System.Drawing.Bitmap $largura, $altura, ([System.Drawing.Imaging.PixelFormat]::Format24bppRgb)
+    $pintor = [System.Drawing.Graphics]::FromImage($saida)
+    $pintor.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+    $pintor.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+    $pintor.CompositingQuality = [System.Drawing.Drawing2D.CompositingQuality]::HighQuality
+    $atributos = New-Object System.Drawing.Imaging.ImageAttributes
+    $atributos.SetWrapMode([System.Drawing.Drawing2D.WrapMode]::TileFlipXY)
+    $area = New-Object System.Drawing.Rectangle 0, 0, $largura, $altura
+    $pintor.DrawImage($imagem, $area, 0, 0, $imagem.Width, $imagem.Height,
+                      [System.Drawing.GraphicsUnit]::Pixel, $atributos)
+
+    $codificador = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() |
+                   Where-Object { $_.MimeType -eq "image/jpeg" }
+    $parametros = New-Object System.Drawing.Imaging.EncoderParameters 1
+    foreach ($qualidade in $QUALIDADES_JPEG) {
+        $parametros.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter ([System.Drawing.Imaging.Encoder]::Quality), ([long]$qualidade)
+        $saida.Save($destino, $codificador, $parametros)
+        $kb = [math]::Round((Get-Item -LiteralPath $destino).Length / 1KB)
+        if ($kb -lt $LIMITE_KB_FUNDO) { break }
+    }
+
+    $parametros.Dispose()
+    $atributos.Dispose()
+    $pintor.Dispose()
+    $saida.Dispose()
+    $imagem.Dispose()
+
+    $aviso = if ($kb -ge $LIMITE_KB_FUNDO) { "  ACIMA DE $LIMITE_KB_FUNDO KB" } else { "" }
+    "{0,-45} {1}x{2}  {3,4} KB  (qualidade {4}){5}" -f $destino, $largura, $altura, $kb, $qualidade, $aviso
+}
+
 function Achar-Original([string]$pasta, [string]$nome) {
     foreach ($extensao in $EXTENSOES) {
         $caminho = Join-Path $pasta ($nome + $extensao)
@@ -85,6 +135,7 @@ function Achar-Original([string]$pasta, [string]$nome) {
 
 # ------------------- LISTAS (IGUAIS AO GUIA DA ARTE) --- #
 
+$fundos = "olimpo","mesa"
 $cartas = "N1","N2","N3","N4","N5","D1","D2","D3","D4","D5","S1","S2","S3","S4","S5","T1","T2","T3","T4","T5"
 $herois = Get-Content (Join-Path $raiz "dados/herois.txt") -Encoding UTF8 |
           Where-Object { $_ -like "PERSONAGEM;*" } |
@@ -102,6 +153,14 @@ foreach ($nome in $herois) {
     $original = Achar-Original (Join-Path $Originais "herois") $nome
     if ($null -eq $original) { $faltando += "herois/$nome"; continue }
     Converter-Imagem $original (Join-Path $Destino "herois/$nome.png") $LADO_HEROI $LADO_HEROI
+}
+foreach ($nome in $fundos) {
+    if ($Somente.Count -gt 0 -and $Somente -notcontains $nome) { continue }
+    $original = Achar-Original (Join-Path $Originais "fundos") $nome
+    if ($null -eq $original) { $faltando += "fundos/$nome"; continue }
+    $pasta = Join-Path $Destino "fundos"
+    if (-not (Test-Path -LiteralPath $pasta)) { New-Item -ItemType Directory -Path $pasta | Out-Null }
+    Converter-Fundo $original (Join-Path $pasta "$nome.jpg")
 }
 # Capa e logo do README: a capa mantem a proporcao original (sem corte)
 if ($Somente.Count -eq 0 -or $Somente -contains "capa") {

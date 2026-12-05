@@ -1,7 +1,7 @@
 #ifndef TELAHISTORICO_H
 #define TELAHISTORICO_H
 
-#include <QWidget>
+#include "TelaComFundo.h"
 
 class Catalogo;
 class Historico;
@@ -12,7 +12,7 @@ class QTableWidget;
 // Partidas anteriores e estatisticas por heroi e por classe (RF15).
 // So le o Historico: os numeros vem de Historico::vitorias()/derrotas().
 
-class TelaHistorico : public QWidget
+class TelaHistorico : public TelaComFundo
 {
     Q_OBJECT
 
@@ -24,6 +24,11 @@ public:
 
 signals:
     void voltarPedido();
+
+protected:
+    /* Vista do Monte Olimpo, com o veu leve dos menus */
+    QString caminhoDoFundo() const override;
+    int opacidadeDoVeu() const override;
 
 private:
     const Historico& historico;

@@ -1,10 +1,11 @@
 #ifndef TELAPARTIDA_H
 #define TELAPARTIDA_H
 
+#include "TelaComFundo.h"
+
 #include "modelo/Alvo.h"
 
 #include <QString>
-#include <QWidget>
 
 #include <vector>
 
@@ -40,7 +41,7 @@ enum class ModoSelecao { Nenhum, Carta, Ataque, Poder };
 // pode ser desligado na aba Opcoes) e timerIA da a pausa antes de cada acao da
 // IA (uma por disparo, DP05).
 
-class TelaPartida : public QWidget
+class TelaPartida : public TelaComFundo
 {
     Q_OBJECT
 
@@ -61,6 +62,9 @@ signals:
     void opcoesAlteradas();
 
 protected:
+    /* Mesa de marmore branco; sem veu (vale o padrao da TelaComFundo) */
+    QString caminhoDoFundo() const override;
+
     /* Clique fora das cartas e dos botoes cancela a selecao */
     void mousePressEvent(QMouseEvent* evento) override;
 
@@ -135,8 +139,8 @@ private:
     QTabWidget* criarPainelLateral();
     QWidget* criarCampo();
 
-    /* Quadro com uma fileira de cartas centralizada */
-    QWidget* criarQuadro(QHBoxLayout* fileira, int alturaMinima, bool comFundo);
+    /* Quadro com uma fileira de cartas centralizada; com painel escuro (mao) ou sem (mesas, mostrando o marmore) */
+    QWidget* criarQuadro(QHBoxLayout* fileira, int alturaMinima, bool comPainel);
 
     /* Cria widgets ate a fileira ter 'quantidade' (nunca destroi: os extras so ficam ocultos) */
     void completarFileira(std::vector<WidgetCarta*>& widgets, QHBoxLayout* fileira, int quantidade,

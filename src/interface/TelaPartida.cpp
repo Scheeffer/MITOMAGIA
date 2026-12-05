@@ -17,18 +17,20 @@
 #include <QBrush>
 #include <QCheckBox>
 #include <QColor>
-#include <QFile>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QIcon>
 #include <QKeyEvent>
 #include <QLabel>
+#include <QLayout>
 #include <QListWidget>
 #include <QListWidgetItem>
 #include <QMessageBox>
 #include <QMouseEvent>
+#include <QPixmap>
 #include <QPushButton>
 #include <QSize>
+#include <QSizePolicy>
 #include <QSpinBox>
 #include <QStringList>
 #include <QTabWidget>
@@ -45,16 +47,21 @@ const int LARGURA_CARTA_MESA = 100;
 const int ALTURA_CARTA_MESA = 135;
 const int LARGURA_VERSO = 34;
 const int ALTURA_VERSO = 50;
-const int LARGURA_BOTAO_HEROI = 230;
+// Cabe "Vida 20/20   Escudo 15" em Cinzel Black ao lado do retrato de 48 px
+const int LARGURA_BOTAO_HEROI = 250;
 const int ALTURA_BOTAO_HEROI = 62;
 const int LARGURA_BOTAO_PODER = 200;
 const int TAMANHO_ICONE_HEROI = 48;
 const int LARGURA_PAINEL_LATERAL = 270;
 const int MARGEM = 8;
 const int MARGEM_QUADRO = 4;
+// Margem vertical pequena: os paineis nao aumentam a altura minima da janela (notebook de 1366 x 768)
+const int MARGEM_PAINEL = 6;
+const int MARGEM_PAINEL_VERTICAL = 2;
 const int ESPACO_ENTRE_CARTAS = 6;
 const int ESPACO_VERSOS = 3;
 const int TAMANHO_ROTULO_TURNO = 16;
+const int TAMANHO_TEMPO = 17;
 const int LINHAS_DA_MENSAGEM = 2;
 const int SEGUNDOS_DE_ALERTA = 10;
 
@@ -65,14 +72,26 @@ const char* const COR_TEMPO_NORMAL = "#f3ead7";
 const char* const COR_TEMPO_ALERTA = "#ff5a36";
 const char* const COR_LINHA_DE_TURNO = "#c9a13b";
 const char* const PREFIXO_LINHA_DE_TURNO = "---";
-const char* const ESTILO_QUADRO = "QFrame#quadro { background-color: #262d40; border-radius: 10px; }";
 const char* const ESTILO_DESISTIR = "QPushButton { background-color: #b23a32; color: #fdf8ec; border-color: #7a241f; }"
                                     "QPushButton:hover { background-color: #c9483f; }";
+
+// ------------------- AUXILIARES DO ARQUIVO --- //
+
+/* Painel escuro (Estilo) em volta de um grupo de widgets: o texto claro nao fica sobre o marmore branco.
+   Na vertical o painel fica na altura do conteudo; com a janela maior, quem cresce sao as mesas */
+QFrame* painelCom(QLayout* conteudo)
+{
+    QFrame* painel = novoPainel();
+    conteudo->setContentsMargins(MARGEM_PAINEL, MARGEM_PAINEL_VERTICAL, MARGEM_PAINEL, MARGEM_PAINEL_VERTICAL);
+    painel->setLayout(conteudo);
+    painel->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum);
+    return painel;
+}
 
 // ------------------- CONSTRUTOR --- //
 
 TelaPartida::TelaPartida(Opcoes& opcoes, QWidget* parent)
-    : QWidget(parent),
+    : TelaComFundo(parent),
       partida(nullptr),
       opcoes(opcoes),
       timerTurno(new QTimer(this)),
@@ -106,9 +125,15 @@ TelaPartida::TelaPartida(Opcoes& opcoes, QWidget* parent)
 {
     setFocusPolicy(Qt::ClickFocus);
 
+    // Log e Opcoes num painel escuro da altura da tela
+    QFrame* painelLateral = novoPainel();
+    QVBoxLayout* lateral = new QVBoxLayout(painelLateral);
+    lateral->setContentsMargins(MARGEM_PAINEL, MARGEM_PAINEL, MARGEM_PAINEL, MARGEM_PAINEL);
+    lateral->addWidget(criarPainelLateral());
+
     QHBoxLayout* raiz = new QHBoxLayout(this);
     raiz->setContentsMargins(MARGEM, MARGEM, MARGEM, MARGEM);
-    raiz->addWidget(criarPainelLateral());
+    raiz->addWidget(painelLateral);
     raiz->addWidget(criarCampo(), 1);
 
     timerTurno->setInterval(UM_SEGUNDO_MS);
@@ -177,7 +202,7 @@ void TelaPartida::mousePressEvent(QMouseEvent* evento)
         mostrarMensagem("");
         atualizar();
     }
-    QWidget::mousePressEvent(evento);
+    TelaComFundo::mousePressEvent(evento);
 }
 
 void TelaPartida::keyPressEvent(QKeyEvent* evento)
@@ -188,7 +213,7 @@ void TelaPartida::keyPressEvent(QKeyEvent* evento)
         atualizar();
         return;
     }
-    QWidget::keyPressEvent(evento);
+    TelaComFundo::keyPressEvent(evento);
 }
 
 // ------------------- SLOTS: CLIQUES --- //
@@ -674,8 +699,8 @@ QWidget* TelaPartida::criarCampo()
     botaoPoder->setFocusPolicy(Qt::NoFocus);
     botaoEncerrar->setFocusPolicy(Qt::NoFocus);
 
-    rotuloTurno->setStyleSheet("font-weight: bold; font-size: " + QString::number(TAMANHO_ROTULO_TURNO) + "px;");
-    rotuloTempo->setStyleSheet("font-weight: bold; font-size: " + QString::number(TAMANHO_ROTULO_TURNO) + "px;");
+    rotuloTurno->setStyleSheet(estiloDaFonte(PapelDaFonte::Titulo, TAMANHO_ROTULO_TURNO));
+    rotuloTempo->setStyleSheet(estiloDaFonte(PapelDaFonte::Destaque, TAMANHO_TEMPO));
     rotuloMensagem->setStyleSheet(QString("color: ") + COR_MENSAGEM + ";");
     rotuloMensagem->setWordWrap(true);
     // Altura de duas linhas reservada: o centro nao muda de tamanho quando a mensagem quebra a linha
@@ -704,24 +729,24 @@ QWidget* TelaPartida::criarCampo()
     barraJogador->addWidget(recursosJogador);
     barraJogador->addStretch();
 
+    // Paineis escuros nas barras e na mao; as duas mesas ficam sobre o marmore
     QWidget* campo = new QWidget;
     QVBoxLayout* layout = new QVBoxLayout(campo);
     layout->setContentsMargins(0, 0, 0, 0);
-    layout->addLayout(barraIA);
-    layout->addWidget(criarQuadro(fileiraMesaIA, ALTURA_CARTA_MESA, true));
-    layout->addLayout(centro);
-    layout->addWidget(criarQuadro(fileiraMesaJogador, ALTURA_CARTA_MESA, true));
-    layout->addLayout(barraJogador);
-    layout->addWidget(criarQuadro(fileiraMaoJogador, ALTURA_CARTA_MAO, false));
+    layout->addWidget(painelCom(barraIA));
+    layout->addWidget(criarQuadro(fileiraMesaIA, ALTURA_CARTA_MESA, false));
+    layout->addWidget(painelCom(centro));
+    layout->addWidget(criarQuadro(fileiraMesaJogador, ALTURA_CARTA_MESA, false));
+    layout->addWidget(painelCom(barraJogador));
+    layout->addWidget(criarQuadro(fileiraMaoJogador, ALTURA_CARTA_MAO, true));
     return campo;
 }
 
-QWidget* TelaPartida::criarQuadro(QHBoxLayout* fileira, int alturaMinima, bool comFundo)
+QWidget* TelaPartida::criarQuadro(QHBoxLayout* fileira, int alturaMinima, bool comPainel)
 {
-    QFrame* quadro = new QFrame;
-    if (comFundo) {
-        quadro->setObjectName("quadro");
-        quadro->setStyleSheet(ESTILO_QUADRO);
+    QFrame* quadro = comPainel ? novoPainel() : new QFrame;
+    if (comPainel) {
+        quadro->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum);
     }
     quadro->setMinimumHeight(alturaMinima + 2 * MARGEM_QUADRO);
     fileira->setContentsMargins(MARGEM_QUADRO, MARGEM_QUADRO, MARGEM_QUADRO, MARGEM_QUADRO);
@@ -806,8 +831,7 @@ void TelaPartida::atualizarCentro()
     bool relogioLigado = opcoes.getRelogioLigado();
     QString cor = relogioLigado && segundosRestantes <= SEGUNDOS_DE_ALERTA ? COR_TEMPO_ALERTA : COR_TEMPO_NORMAL;
     rotuloTempo->setText(relogioLigado ? QString::number(segundosRestantes) + " s" : "sem limite de tempo");
-    rotuloTempo->setStyleSheet("font-weight: bold; font-size: " + QString::number(TAMANHO_ROTULO_TURNO)
-                               + "px; color: " + cor + ";");
+    rotuloTempo->setStyleSheet(estiloDaFonte(PapelDaFonte::Destaque, TAMANHO_TEMPO) + " color: " + cor + ";");
     botaoEncerrar->setEnabled(humanoPodeAgir());
 }
 
@@ -890,15 +914,15 @@ void TelaPartida::atualizarHeroi(QPushButton* botao, const Heroi& heroi, bool al
     botao->setText(QString::fromStdString(heroi.getPersonagem()) + " · " + nomeDaClasse(heroi.getClasse())
                    + "\nVida " + QString::number(heroi.getVida()) + "/" + QString::number(heroi.getVidaMaxima())
                    + "   Escudo " + QString::number(heroi.getEscudo()));
-    botao->setStyleSheet(estiloDoHeroi(heroi.getClasse(), alvo));
+    botao->setStyleSheet(estiloDoHeroi(heroi.getClasse(), alvo, PapelDaFonte::Destaque));
 }
 
-/* Sem arte no .qrc o botao fica so com a cor da classe (placeholder) */
+/* Retrato com a moldura dourada; sem arte no .qrc o botao fica so com a cor da classe (placeholder) */
 void TelaPartida::definirArteDoHeroi(QPushButton* botao, const Heroi& heroi)
 {
-    QString caminho = caminhoArteHeroi(heroi.getPersonagem());
-    if (QFile::exists(caminho)) {
-        botao->setIcon(QIcon(caminho));
+    QPixmap retrato = retratoComMoldura(caminhoArteHeroi(heroi.getPersonagem()), TAMANHO_ICONE_HEROI);
+    if (!retrato.isNull()) {
+        botao->setIcon(QIcon(retrato));
         botao->setIconSize(QSize(TAMANHO_ICONE_HEROI, TAMANHO_ICONE_HEROI));
     } else {
         botao->setIcon(QIcon());
@@ -944,4 +968,11 @@ QString TelaPartida::estadoDaCriatura(const Criatura& criatura, bool doJogador) 
         }
     }
     return partes.join(" · ");
+}
+
+// ------------------- FUNDO --- //
+
+QString TelaPartida::caminhoDoFundo() const
+{
+    return CAMINHO_FUNDO_MESA;
 }

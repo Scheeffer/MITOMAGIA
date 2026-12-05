@@ -31,6 +31,7 @@ Este prompt cobre as **Etapas 1 a 7**. As Etapas 0 (preparação) e 8 (varredura
   - `recursos/icone/mitomagia.ico` (16 a 256 px; de 16 a 32 px a arte é só a carta com o raio) e `recursos/icone/mitomagia.png` (256 px): já estão no repositório;
   - `docs/STATUS_E_ROADMAP.md` atualizado e este prompt;
   - os originais dos fundos, `arte_originais/fundos/olimpo` e `arte_originais/fundos/mesa` (JPG ou PNG, 16:9, fora do git), antes da Etapa 2;
+  - as fontes em `recursos/fontes/` (Cinzel Regular, Bold e Black; Nunito Regular e Bold, em TTF estático, com as licenças `OFL_Cinzel.txt` e `OFL_Nunito.txt`), antes da Etapa 2;
   - `docs/prompts/desenvolvimento/03_anexo_cartas_novas.md` (as 20 cartas aprovadas) e as artes novas em `arte_originais/cartas/`, antes da Etapa 4;
   - `docs/uml/rascunho_v1_2/` (rascunho da UML nova), antes da Etapa 6;
   - `docs/prompts/imagem/arte_v1_2_gemini.md`, com os prompts das imagens da v1.2.
@@ -91,7 +92,7 @@ Este prompt cobre as **Etapas 1 a 7**. As Etapas 0 (preparação) e 8 (varredura
 
 ### Etapa 2 — `TelaComFundo` e os fundos
 
-**Objetivo:** os menus mostram uma vista do Monte Olimpo e a partida acontece sobre uma mesa de mármore branco, estilo Grécia antiga, com o centro livre para as cartas. Todo texto continua legível.
+**Objetivo:** os menus mostram uma vista do Monte Olimpo e a partida acontece sobre uma mesa de mármore branco, estilo Grécia antiga, com o centro livre para as cartas. Todas as telas usam as fontes novas, e os retratos dos heróis ganham moldura. Todo texto continua legível.
 
 **Contexto:**
 - As 7 telas: `TelaMenu`, `TelaSelecaoHeroi`, `TelaHistorico`, `TelaRegras`, `TelaResultado`, `TelaMulligan` e `TelaPartida`, trocadas pelo `QStackedWidget` da `JanelaPrincipal`.
@@ -115,6 +116,25 @@ Este prompt cobre as **Etapas 1 a 7**. As Etapas 0 (preparação) e 8 (varredura
    - cor e opacidade dos painéis e dos véus são **constantes nomeadas** em `Estilo` (ou na própria tela), fáceis de ajustar.
 7. **Tamanho:** estenda o `recursos/arte/preparar_arte.ps1` para gerar `recursos/arte/fundos/olimpo.jpg` e `mesa.jpg` a partir de `arte_originais/fundos/` (o script já aceita `.png`, `.jpg` e `.jpeg`): largura máxima de 1920 px, cada JPG com menos de 500 KB. Documente em `recursos/arte/LEIAME.md`.
 8. Inclua `arte/fundos/` no `.qrc`.
+9. **Fontes novas em todas as telas** (escolha do autor: combinação "Olimpo clássico"):
+
+   | Papel | Fonte | Onde |
+   | --- | --- | --- |
+   | Títulos | **Cinzel Bold** (Cinzel Regular para subtítulos, se precisar) | Título do menu, cabeçalhos das telas, título do log, nomes das abas |
+   | Nomes de carta, números e balões | **Cinzel Black** | Nome e custo na carta, ataque/vida, valores dos heróis, balões da Etapa 3 |
+   | Texto | **Nunito Regular** e **Nunito Bold** | Efeitos das cartas, regras, log, botões, tabelas, mensagens |
+
+   - Os TTF e as licenças já estão em `recursos/fontes/`. Embuta-os pelo `.qrc` e registre-os com `QFontDatabase::addApplicationFont` no `main.cpp`, antes de criar a `JanelaPrincipal`. Use os nomes de família que essa função devolve (a Cinzel Black pode vir como família própria, "Cinzel Black"), em constantes nomeadas no `Estilo`.
+   - Fonte padrão do programa: `QApplication::setFont` com a Nunito. A folha de estilo global e cada lugar que cria uma `QFont` própria passam a usar as constantes. O `WidgetCarta` desenha o texto com `QFont` própria e **não** recebe a fonte padrão sozinho.
+   - **Nomes longos:** a Cinzel é cerca de 30% mais larga que a fonte atual. "Sandálias Aladas de Segunda Mão" mede ~300 px a 16 px. Nenhum nome pode ser cortado sem aviso: reduza o tamanho até um mínimo legível e, abaixo dele, quebre em duas linhas ou abrevie com reticências e mostre o nome inteiro na dica (tooltip). Teste com os nomes das cartas novas do anexo, mesmo que elas só entrem na Etapa 4.
+   - Se a fonte não carregar, o jogo usa a fonte do sistema e avisa uma vez no console.
+   - Registre as fontes no `recursos/arte/CREDITOS.md` (ou num `recursos/fontes/LEIAME.md`): nome, autores, licença SIL OFL 1.1 e origem (repositórios oficiais do Google Fonts e da Cinzel).
+10. **Moldura nos retratos dos heróis** (pedido do autor; estilo escolhido por ele em 05/12/2026, entre 3 simulações: **moldura dourada dupla**, igual para todas as classes):
+    - por fora, uma linha escura de ~2 px; por dentro, um contorno dourado de ~1 px (a 48 px) a ~2 px (a 72 px); cantos levemente arredondados;
+    - o retrato é um ícone de `QPushButton` (`TelaPartida::definirArteDoHeroi`, 48 px, e `TelaSelecaoHeroi`, 72 px), e a borda da folha de estilo pega o botão, não a imagem. Desenhe a moldura no próprio `QPixmap` com `QPainter` (antialiasing), numa função do `Estilo`, por exemplo `QPixmap retratoComMoldura(const QString& caminho, int lado)`, e use-a nas telas que mostram retrato;
+    - respeite a escala da tela (`devicePixelRatio`), para a moldura não ficar borrada;
+    - o destaque de alvo válido (`COR_BORDA_ALVO` no botão) continua igual;
+    - herói sem arte continua com o placeholder, sem moldura.
 
 **Fora de escopo:** mudar a disposição dos elementos da partida, criar telas, mexer no modelo.
 
@@ -123,6 +143,8 @@ Este prompt cobre as **Etapas 1 a 7**. As Etapas 0 (preparação) e 8 (varredura
 - Maximizar, restaurar e redimensionar a janela não distorce a imagem nem trava a interface.
 - Sem os JPG, a aparência é a da v1.1.
 - Nenhum texto claro sobre área clara: liste no relatório cada tela e onde ficam os painéis.
+- As 7 telas com as fontes novas, inclusive o texto desenhado pelo `WidgetCarta`; nenhum nome de carta cortado sem reticências e dica.
+- Retratos com moldura nítida na seleção de herói e na partida.
 - Build sem avisos; testes passam.
 - No relatório, uma seção curta "O que a `TelaComFundo` mostra de POO": a hierarquia `QWidget → TelaComFundo → TelaMenu`, o virtual puro comparado ao virtual com padrão, e a regra da chamada virtual no construtor.
 
@@ -139,6 +161,11 @@ Este prompt cobre as **Etapas 1 a 7**. As Etapas 0 (preparação) e 8 (varredura
    - **O exemplo de polimorfismo do roteiro continua valendo:** a `Partida` não sabe que quem está na vez é a IA e não usa `dynamic_cast`. Mantenha o comentário que explica isso no lugar novo.
    - As ações da IA passam a gerar balões pelo mesmo caminho do jogador.
 2. **Ocultação de nome em `Feitico`.** `Feitico::precisaDeAlvo()` (sem parâmetro) esconde `Carta::precisaDeAlvo(Gatilho)` da classe base. Renomeie o de `Feitico` para `precisaDeAlvoAoJogar()` com a ferramenta de renomear do `qtcreator`. Não use `using`, que não foi visto no semestre. Explique a ocultação em um comentário de uma linha.
+
+3. **Estatística de dano causado.** Pela regra do Hearthstone, que o autor decidiu manter, o poder e os feitiços com alvo "Escolhido" podem acertar o próprio herói ou as próprias criaturas. Mas hoje esse dano entra como "dano causado" no resumo: `Partida.cpp:195` (poder) e `Efeito.cpp:64` (feitiços).
+   - Passe a somar **só o dano efetivo no herói e nas criaturas do adversário**.
+   - Acrescente um teste que mira o próprio herói e confere que a estatística não muda.
+   - As restrições de alvo (o poder só em inimigos, alvos por tipo de efeito, confirmação na tela) **não** entram agora: a Etapa 6 registra essas opções como possíveis melhorias.
 
 **Não pode quebrar:** as 161 verificações e o comportamento da IA (mesmas jogadas com a mesma semente).
 
@@ -226,6 +253,27 @@ Este prompt cobre as **Etapas 1 a 7**. As Etapas 0 (preparação) e 8 (varredura
 - Com a semente 251 e Zeus, a demo do roteiro continua igual, agora com balões.
 
 **Liberdade:** os nomes do item "Modelo" são fixos. O mecanismo de registro e a implementação do balão são livres dentro das regras acima.
+
+#### Parte C — Easter eggs (pedido explícito do autor)
+
+Esta parte é o pedido explícito do autor para quatro easter eggs. Os textos entre aspas são **exatos**: copie-os com a acentuação e a pontuação como estão aqui.
+
+| # | Como ativa | O que acontece |
+| --- | --- | --- |
+| 1 | **Clicar no subtítulo do menu** ("Deuses, semideuses e titãs. Ninguém leu o manual.") | Abre **"O Manual"**: uma janela em tom de pergaminho cômico (fundo cor de pergaminho, texto marrom-escuro, título em Cinzel). Primeiro vem um texto curto e engraçado de "regras" que ninguém lê; você escreve um rascunho de 5 a 8 itens no tom das cartas e mostra no relatório para o autor aprovar. No fim, os **créditos de verdade**: autor Henzo Gabriel Scheeffer; PRG203405 — Programação Orientada a Objetos; CST em Eletrônica Industrial, IFSC — Câmpus Florianópolis; 2026. Por último, o versículo, em destaque e separado dos créditos: "Depois, ouvi todas as criaturas existentes no céu, na terra, debaixo da terra e no mar, e tudo o que neles há, que diziam: “Ao que está assentado no trono e ao Cordeiro sejam o louvor, a honra, a glória e o poder, pelos séculos dos séculos!”." e, na linha de baixo, "Apocalipse 5:13 (NVI)". O texto do versículo foi conferido pelo autor na edição da NVI que ele usa: mantenha-o exatamente assim. |
+| 2 | **Vencer a partida sem perder vida** (o escudo pode cair) | Na tela de resultado, abaixo de "Vitória", uma frase especial: "Nem Aquiles foi tão invulnerável". Condição: o humano venceu e terminou com a vida do herói igual à vida máxima. |
+| 3 | **Desistir antes de terminar o seu primeiro turno** (vale também se a IA começou e o humano desiste ainda no turno dela) | Na tela de resultado, abaixo de "Derrota", a frase: "Nem Ícaro caiu tão rápido". |
+| 4 | **Clicar no relógio do turno quando o herói do jogador é o Cronos** | Sai do retrato do Cronos um **balão de fala** (estilo história em quadrinhos, com a "ponta" apontando para o herói, fundo claro e texto escuro) com a frase "Ninguém mexe no meu tempo". Some sozinho depois de ~2,5 s. Cliques repetidos não empilham balões: enquanto um estiver na tela, outro não aparece. Com o relógio desligado nas Opções, nada acontece. |
+
+**Regras:**
+- **Só na camada de interface.** Nenhuma regra, número ou equilíbrio muda, e o modelo não ganha nada só para o easter egg. Ler o estado público da `Partida` é permitido; por exemplo, a condição do item 2 usa a vida e a vida máxima do herói no fim.
+- **Sem lambdas e sem `static`.** Contadores e sequências de cliques são atributos da tela, e temporizadores usam slots nomeados.
+- **Discrição:** o subtítulo e o relógio continuam parecendo o que são (sem cursor de mão nem destaque ao passar o mouse). Um clique normal do jogo nunca dispara um easter egg, e a demo do roteiro não pode ser afetada.
+- **Classes novas são bem-vindas se ajudarem a mostrar POO**, por exemplo uma `DialogoManual : public QDialog`, ou um rótulo clicável que herda de `QLabel` e sobrescreve `mousePressEvent`. O balão de fala pode reaproveitar o `BalaoDeValor` da Parte B, com outro estilo, ou ser uma classe própria; justifique a escolha. Toda classe nova entra na tabela de desvios da UML.
+- **Se a descrição deixar algo em aberto, pergunte.**
+- **No relatório:** uma seção "Easter eggs" com como ativar cada um, para o autor testar, e o rascunho do texto cômico do Manual. O autor decide depois se isso fica no README ou só no relatório.
+
+Faça a Parte C depois das Partes A e B, para os balões e os easter eggs não se misturarem no mesmo teste.
 
 ---
 
@@ -332,7 +380,7 @@ Este prompt cobre as **Etapas 1 a 7**. As Etapas 0 (preparação) e 8 (varredura
      - seção 6 (as 40 cartas);
      - seção 8 (`cartas.txt`);
      - critério de aceite das cartas na seção 10;
-     - seção 12: "Deck maior" passa a ser 20 implementado na v1.2, e 30 continua como ideia;
+     - seção 12: "Deck maior" passa a ser 20 implementado na v1.2, e 30 continua como ideia; entra a linha **"Alvos mais seguros"** (ideia), com as três opções que o autor deixou para depois: o poder só em inimigos (a RN16 o chama de ataque), alvos por tipo de efeito (dano só em inimigos, cura e buff só em aliados, com novos valores de `TipoAlvo`) e confirmação na tela antes de causar dano a si mesmo;
      - seção 13: versão 1.5.
    - **`CLAUDE.md`:**
      - deck 20;
@@ -348,7 +396,7 @@ Este prompt cobre as **Etapas 1 a 7**. As Etapas 0 (preparação) e 8 (varredura
    - **`recursos/arte/LEIAME.md`** e **`CREDITOS.md`**.
    - **`docs/imagens/LEIAME.md`:** lista de capturas da Etapa 7, com fundos e balões.
    - **`docs/CHECKLIST_V1.md`:** nota no topo de que é o registro da v1.
-   - **`docs/prompts/LEIAME.md`:** este prompt, o anexo e o `imagem/arte_v1_2_gemini.md`.
+   - **`docs/prompts/LEIAME.md`:** este prompt, o anexo (`03_anexo_cartas_novas.md`) e o `imagem/arte_v1_2_gemini.md`. A arte das cartas novas foi gerada no site do Gemini pelo Claude (navegador), com os prompts desse arquivo: registre no `CREDITOS.md` o modelo e a data de cada imagem.
    - **`ROTEIRO_APRESENTACAO.md`:**
      - **todos os links `arquivo:linha` conferidos e corrigidos**;
      - os itens novos de POO: `TelaComFundo`, `EventoBatalha` e a sobrecarga de construtores, e `executarAcaoAutomatica`.

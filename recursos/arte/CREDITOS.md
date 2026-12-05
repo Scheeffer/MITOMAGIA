@@ -6,6 +6,8 @@ Origem de cada imagem do jogo e da documentação (RNF07). Ao trocar uma imagem,
 - **Origem:** "feita pelo autor do projeto", o link da página de onde veio, ou a ferramenta usada e a data.
 - **Licença:** "própria", "domínio público" ou "gerada por IA, uso autorizado pelo professor".
 
+As fontes do jogo (Cinzel e Nunito, licença SIL OFL 1.1) têm os créditos próprios em [recursos/fontes/LEIAME.md](../fontes/LEIAME.md).
+
 Toda a arte da v1.1 foi gerada no **Google Gemini (modelo Nano Banana 2)** a partir dos prompts de [docs/prompts/imagem/arte_do_jogo_gemini.md](../../docs/prompts/imagem/arte_do_jogo_gemini.md). O professor autorizou o uso de imagens geradas por IA (registrado em 04/12/2026). Os originais grandes ficam fora do git, em `arte_originais/`; o jogo usa as versões cortadas e reduzidas pelo [preparar_arte.ps1](preparar_arte.ps1).
 
 ## Cartas
@@ -46,6 +48,15 @@ Toda a arte da v1.1 foi gerada no **Google Gemini (modelo Nano Banana 2)** a par
 | `Cronos.png` | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 04/12/2026 | Gerada por IA, uso autorizado pelo professor | Reduzida de 1024×1024 para 256×256 |
 | `Oceano.png` | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 04/12/2026 | Gerada por IA, uso autorizado pelo professor | Reduzida de 1024×1024 para 256×256 |
 | `Hiperião.png` | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 04/12/2026 | Gerada por IA, uso autorizado pelo professor | Reduzida de 1024×1024 para 256×256 |
+
+## Fundos
+
+Gerados no mesmo Gemini com os prompts de [docs/prompts/imagem/arte_v1_2_gemini.md](../../docs/prompts/imagem/arte_v1_2_gemini.md).
+
+| Arquivo | Telas | Autor | Origem | Licença | Observações |
+| --- | --- | --- | --- | --- | --- |
+| `fundos/olimpo.jpg` | Menus | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 05/12/2026 | Gerada por IA, uso autorizado pelo professor | 1376×768, regravada em JPG (qualidade 90) pelo `preparar_arte.ps1` |
+| `fundos/mesa.jpg` | Mulligan e partida | Henzo Gabriel Scheeffer (prompt) | Google Gemini (Nano Banana 2), 05/12/2026 | Gerada por IA, uso autorizado pelo professor | 1376×768, regravada em JPG (qualidade 90) pelo `preparar_arte.ps1` |
 
 ## Imagens da documentação
 

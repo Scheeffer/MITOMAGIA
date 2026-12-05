@@ -1,7 +1,7 @@
 #ifndef TELARESULTADO_H
 #define TELARESULTADO_H
 
-#include <QWidget>
+#include "TelaComFundo.h"
 
 class Partida;
 class QLabel;
@@ -11,7 +11,7 @@ class QLabel;
 // cartas jogadas. Guarda so um ponteiro para a Partida, que pertence a
 // JanelaPrincipal.
 
-class TelaResultado : public QWidget
+class TelaResultado : public TelaComFundo
 {
     Q_OBJECT
 
@@ -26,6 +26,11 @@ public:
 
 signals:
     void voltarAoMenuPedido();
+
+protected:
+    /* Vista do Monte Olimpo, com o veu leve dos menus */
+    QString caminhoDoFundo() const override;
+    int opacidadeDoVeu() const override;
 
 private:
     Partida* partida;

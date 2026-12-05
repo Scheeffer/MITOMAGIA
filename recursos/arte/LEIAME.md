@@ -1,33 +1,36 @@
 # Arte do MITOMAGIA
 
-Guia para produzir e colocar as 29 imagens do jogo: 20 cartas e 9 heróis. Enquanto uma imagem não existe, o jogo desenha um placeholder com a cor da classe e o nome. Por isso, cada imagem pode entrar sozinha, sem mudar código.
+Guia para produzir e colocar as 31 imagens do jogo: 20 cartas, 9 heróis e 2 fundos de tela. Enquanto uma imagem não existe, o jogo desenha um placeholder: a cor da classe e o nome, nas cartas e nos heróis, e a cor sólida da v1.1, nos fundos. Por isso, cada imagem pode entrar sozinha, sem mudar código.
 
 ## Regras (RNF07)
 
 - **Origem:** imagem **própria** (desenhada ou fotografada por você), de **licença livre** (domínio público) ou **gerada por IA**. Nada de arte de outros jogos, filmes ou livros, nem imagem "achada no Google".
 - **Arte da v1.1:** gerada no Google Gemini (modelo Nano Banana 2) a partir dos prompts de [docs/prompts/imagem/arte_do_jogo_gemini.md](../../docs/prompts/imagem/arte_do_jogo_gemini.md). O professor autorizou o uso de imagens geradas por IA (registrado em 04/12/2026).
+- **Arte da v1.2 (fundos):** mesma ferramenta, com os prompts de [docs/prompts/imagem/arte_v1_2_gemini.md](../../docs/prompts/imagem/arte_v1_2_gemini.md).
 - **Registro:** cada arquivo tem uma linha em [CREDITOS.md](CREDITOS.md), com autor, origem (ferramenta e data) e licença.
 
 ## Formato
 
-| | Cartas | Heróis |
-| --- | --- | --- |
-| Pasta | `recursos/arte/cartas/` | `recursos/arte/herois/` |
-| Nome do arquivo | `<id>.png` (ex.: `N1.png`) | `<personagem>.png`, igual ao `dados/herois.txt`, **com acento** (ex.: `Hércules.png`) |
-| Formato | PNG | PNG, fundo transparente opcional |
-| Proporção | **2:1** (largura = 2 × altura) | **Quadrada** |
-| Tamanho sugerido | 400 × 200 px | 256 × 256 px |
-| Como aparece | Faixa da arte da carta (mão, mesa e mulligan) | Ícone no botão do herói: 72 px na seleção e 48 px na partida |
+| | Cartas | Heróis | Fundos |
+| --- | --- | --- | --- |
+| Pasta | `recursos/arte/cartas/` | `recursos/arte/herois/` | `recursos/arte/fundos/` |
+| Nome do arquivo | `<id>.png` (ex.: `N1.png`) | `<personagem>.png`, igual ao `dados/herois.txt`, **com acento** (ex.: `Hércules.png`) | `olimpo.jpg` e `mesa.jpg` |
+| Formato | PNG | PNG, fundo transparente opcional | JPG |
+| Proporção | **2:1** (largura = 2 × altura) | **Quadrada** | **16:9**, como a janela |
+| Tamanho sugerido | 400 × 200 px | 256 × 256 px | Até 1920 px de largura, menos de 500 KB |
+| Como aparece | Faixa da arte da carta (mão, mesa e mulligan) | Ícone no botão do herói, com moldura dourada desenhada pelo jogo: 72 px na seleção e 48 px na partida | Fundo inteiro da tela, atrás dos painéis escuros |
 
 - **Enquadramento:** a imagem é ampliada até cobrir a faixa e as sobras são cortadas a partir do centro. Na mão o corte tira um pouco das laterais; na mesa, um pouco de cima e de baixo (menos de 5% de cada lado). Deixe o assunto no meio.
-- **Peso:** as imagens são embutidas no executável. Prefira arquivos com menos de 200 KB cada.
+- **Fundos:** valem a mesma escala "cobrir" e o corte a partir do centro, feitos pelo jogo a cada mudança de tamanho da janela. Por isso o fundo entra sem corte e o centro dele (céu no Olimpo, tampo liso na mesa) fica sempre no centro da tela.
+- **Retratos:** o jogo desenha a moldura dourada por cima do retrato. Não desenhe moldura na imagem.
+- **Peso:** as imagens são embutidas no executável. Prefira arquivos com menos de 200 KB cada (fundos: menos de 500 KB).
 
 ## Como colocar no jogo
 
 O Gemini entrega imagens grandes e, nas cartas, em 16:9. O script [preparar_arte.ps1](preparar_arte.ps1) corta a partir do centro e reduz para o formato da tabela acima:
 
-1. Guarde o original em `arte_originais/cartas/<id>.jpg` ou `arte_originais/herois/<personagem>.jpg`, na raiz do repositório. Essa pasta não entra no git.
-2. Na raiz do repositório, rode `powershell -ExecutionPolicy Bypass -File recursos/arte/preparar_arte.ps1` (ou, para uma imagem só, acrescente `-Somente N1`). O PNG pronto vai para a pasta certa, e o script avisa se passar de 200 KB.
+1. Guarde o original em `arte_originais/cartas/<id>.jpg`, `arte_originais/herois/<personagem>.jpg` ou `arte_originais/fundos/<nome>.jpg`, na raiz do repositório. Essa pasta não entra no git.
+2. Na raiz do repositório, rode `powershell -ExecutionPolicy Bypass -File recursos/arte/preparar_arte.ps1` (ou, para algumas imagens só, acrescente `-Somente N1` ou `-Somente olimpo,mesa`). O arquivo pronto vai para a pasta certa, e o script avisa se passar do limite: 200 KB nas cartas e nos heróis. Nos fundos, o script mantém a proporção, reduz para no máximo 1920 px de largura e grava em JPG, baixando a qualidade (de 90 até 60) até ficar abaixo de 500 KB.
 3. Atualize a linha da imagem em [CREDITOS.md](CREDITOS.md).
 
 Se você já tiver o PNG no formato certo, pule o script:
@@ -68,6 +71,13 @@ A coluna "Ideia" é só uma sugestão, a partir do nome e da frase da carta.
 | `T3.png` | Fogo de Prometeu (Sem Nota) | Feitiço | Titã | Prometeu passando a tocha escondido, sem nota fiscal |
 | `T4.png` | Hora do Lanche de Cronos | Feitiço | Titã | Cronos à mesa, de guardanapo, olhando o relógio |
 | `T5.png` | Talos, o Portão de Bronze | Criatura — Monstro | Titã | Gigante de bronze parado como um portão |
+
+## Fundos (2)
+
+| Arquivo | Telas | Como deve ser |
+| --- | --- | --- |
+| `olimpo.jpg` | Menu, seleção de herói, histórico, regras e resultado | Vista do Monte Olimpo; o centro, só céu e nuvens, fica atrás do painel escuro. O jogo põe um véu escuro leve por cima (`VEU_OLIMPO`, no `Estilo.h`) |
+| `mesa.jpg` | Mulligan e partida | Tampo de mármore branco visto de cima, com o centro liso para as cartas. Sem véu: os textos ficam em painéis escuros |
 
 ## Heróis (9)
 

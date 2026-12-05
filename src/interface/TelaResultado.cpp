@@ -6,6 +6,7 @@
 #include "modelo/Jogador.h"
 #include "modelo/Partida.h"
 
+#include <QFrame>
 #include <QLabel>
 #include <QPushButton>
 #include <QVBoxLayout>
@@ -16,6 +17,8 @@ const int TAMANHO_TITULO = 72;
 const int TAMANHO_CONFRONTO = 22;
 const int TAMANHO_RESUMO = 17;
 const int ESPACO = 24;
+const int MARGEM_HORIZONTAL_PAINEL = 56;
+const int MARGEM_VERTICAL_PAINEL = 32;
 const char* const COR_VITORIA = "#ffd400";
 const char* const COR_DERROTA = "#e0524a";
 
@@ -30,7 +33,7 @@ QString descricaoDoHeroi(const Heroi& heroi)
 // ------------------- CONSTRUTOR --- //
 
 TelaResultado::TelaResultado(QWidget* parent)
-    : QWidget(parent),
+    : TelaComFundo(parent),
       partida(nullptr),
       titulo(new QLabel),
       confronto(new QLabel),
@@ -38,20 +41,26 @@ TelaResultado::TelaResultado(QWidget* parent)
 {
     titulo->setAlignment(Qt::AlignCenter);
     confronto->setAlignment(Qt::AlignCenter);
-    confronto->setStyleSheet("font-size: " + QString::number(TAMANHO_CONFRONTO) + "px;");
+    confronto->setStyleSheet(estiloDaFonte(PapelDaFonte::TextoNegrito, TAMANHO_CONFRONTO));
     resumo->setAlignment(Qt::AlignCenter);
-    resumo->setStyleSheet("font-size: " + QString::number(TAMANHO_RESUMO) + "px;");
+    resumo->setStyleSheet(estiloDaFonte(PapelDaFonte::Texto, TAMANHO_RESUMO));
 
     QPushButton* botaoVoltar = new QPushButton("Voltar ao menu");
 
+    QFrame* painel = novoPainel();
+    QVBoxLayout* conteudo = new QVBoxLayout(painel);
+    conteudo->setContentsMargins(MARGEM_HORIZONTAL_PAINEL, MARGEM_VERTICAL_PAINEL, MARGEM_HORIZONTAL_PAINEL,
+                                 MARGEM_VERTICAL_PAINEL);
+    conteudo->addWidget(titulo);
+    conteudo->addWidget(confronto);
+    conteudo->addSpacing(ESPACO);
+    conteudo->addWidget(resumo);
+    conteudo->addSpacing(ESPACO);
+    conteudo->addWidget(botaoVoltar, 0, Qt::AlignHCenter);
+
     QVBoxLayout* layout = new QVBoxLayout(this);
     layout->addStretch();
-    layout->addWidget(titulo);
-    layout->addWidget(confronto);
-    layout->addSpacing(ESPACO);
-    layout->addWidget(resumo);
-    layout->addSpacing(ESPACO);
-    layout->addWidget(botaoVoltar, 0, Qt::AlignHCenter);
+    layout->addWidget(painel, 0, Qt::AlignHCenter);
     layout->addStretch();
 
     connect(botaoVoltar, &QPushButton::clicked, this, &TelaResultado::voltarAoMenuPedido);
@@ -70,7 +79,7 @@ void TelaResultado::mostrar(Partida* novaPartida)
     bool venceu = partida->getResultado() == ResultadoPartida::Vitoria;
 
     titulo->setText(venceu ? "Vitória!" : "Derrota!");
-    titulo->setStyleSheet("font-weight: bold; font-size: " + QString::number(TAMANHO_TITULO) + "px; color: "
+    titulo->setStyleSheet(estiloDaFonte(PapelDaFonte::Titulo, TAMANHO_TITULO) + " color: "
                           + (venceu ? COR_VITORIA : COR_DERROTA) + ";");
     confronto->setText(descricaoDoHeroi(humano.getHeroi()) + "  x  " + descricaoDoHeroi(ia.getHeroi()));
     resumo->setText("Turnos: " + QString::number(partida->getTurno())
@@ -85,4 +94,16 @@ void TelaResultado::mostrar(Partida* novaPartida)
 void TelaResultado::desligar()
 {
     partida = nullptr;
+}
+
+// ------------------- FUNDO --- //
+
+QString TelaResultado::caminhoDoFundo() const
+{
+    return CAMINHO_FUNDO_OLIMPO;
+}
+
+int TelaResultado::opacidadeDoVeu() const
+{
+    return VEU_OLIMPO;
 }

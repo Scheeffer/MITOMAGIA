@@ -1,13 +1,13 @@
 #ifndef TELAMENU_H
 #define TELAMENU_H
 
-#include <QWidget>
+#include "TelaComFundo.h"
 
 // ------------------- TELA MENU --- //
 // Menu inicial (RF01): Jogar, Regras, Histórico e Sair. So emite sinais; quem
-// troca de tela e a JanelaPrincipal.
+// troca de tela e a JanelaPrincipal. O fundo vem da TelaComFundo.
 
-class TelaMenu : public QWidget
+class TelaMenu : public TelaComFundo
 {
     Q_OBJECT
 
@@ -19,6 +19,11 @@ signals:
     void regrasPedido();
     void historicoPedido();
     void sairPedido();
+
+protected:
+    /* Vista do Monte Olimpo, com o veu leve dos menus */
+    QString caminhoDoFundo() const override;
+    int opacidadeDoVeu() const override;
 };
 
 #endif // TELAMENU_H

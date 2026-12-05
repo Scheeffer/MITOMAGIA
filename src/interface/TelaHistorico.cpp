@@ -7,6 +7,7 @@
 #include "persistencia/Historico.h"
 
 #include <QAbstractItemView>
+#include <QFrame>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
@@ -21,7 +22,10 @@
 // ------------------- CONSTANTES --- //
 
 const int TAMANHO_TITULO = 30;
+const int TAMANHO_TITULO_TABELA = 16;
 const int ESPACO = 12;
+const int MARGEM_EXTERNA = 36;
+const int MARGEM_PAINEL = 20;
 
 const int COLUNA_DATA = 0;
 const int COLUNA_SEU_HEROI = 1;
@@ -39,6 +43,14 @@ const int PESO_TABELA_PARTIDAS = 3;
 const int PESO_TABELA_HEROIS = 2;
 
 // ------------------- AUXILIARES DO ARQUIVO --- //
+
+/* Titulo de uma tabela (Cinzel) */
+QLabel* novoTituloDeTabela(const QString& texto)
+{
+    QLabel* rotulo = new QLabel(texto);
+    rotulo->setStyleSheet(estiloDaFonte(PapelDaFonte::Titulo, TAMANHO_TITULO_TABELA));
+    return rotulo;
+}
 
 /* Celula so de leitura, centralizada */
 QTableWidgetItem* novaCelula(const QString& texto)
@@ -63,7 +75,7 @@ void configurarTabela(QTableWidget* tabela, const QStringList& cabecalhos)
 // ------------------- CONSTRUTOR --- //
 
 TelaHistorico::TelaHistorico(const Historico& historico, const Catalogo& catalogo, QWidget* parent)
-    : QWidget(parent),
+    : TelaComFundo(parent),
       historico(historico),
       catalogo(catalogo),
       tabelaPartidas(new QTableWidget),
@@ -72,7 +84,7 @@ TelaHistorico::TelaHistorico(const Historico& historico, const Catalogo& catalog
 {
     QLabel* titulo = new QLabel("Histórico e estatísticas");
     titulo->setAlignment(Qt::AlignCenter);
-    titulo->setStyleSheet("font-weight: bold; font-size: " + QString::number(TAMANHO_TITULO) + "px;");
+    titulo->setStyleSheet(estiloDaFonte(PapelDaFonte::Titulo, TAMANHO_TITULO));
 
     QStringList cabecalhosPartidas;
     cabecalhosPartidas << "Data" << "Seu herói" << "Classe" << "Herói da IA" << "Resultado" << "Turnos";
@@ -85,10 +97,10 @@ TelaHistorico::TelaHistorico(const Historico& historico, const Catalogo& catalog
     resumoClasses->setAlignment(Qt::AlignCenter);
 
     QVBoxLayout* colunaPartidas = new QVBoxLayout;
-    colunaPartidas->addWidget(new QLabel("Partidas (mais recentes primeiro)"));
+    colunaPartidas->addWidget(novoTituloDeTabela("Partidas (mais recentes primeiro)"));
     colunaPartidas->addWidget(tabelaPartidas);
     QVBoxLayout* colunaHerois = new QVBoxLayout;
-    colunaHerois->addWidget(new QLabel("Por herói"));
+    colunaHerois->addWidget(novoTituloDeTabela("Por herói"));
     colunaHerois->addWidget(tabelaHerois);
 
     QHBoxLayout* tabelas = new QHBoxLayout;
@@ -98,12 +110,19 @@ TelaHistorico::TelaHistorico(const Historico& historico, const Catalogo& catalog
 
     QPushButton* botaoVoltar = new QPushButton("Voltar");
 
+    // Um painel escuro com tudo; nas margens, o Olimpo aparece em volta
+    QFrame* painel = novoPainel();
+    QVBoxLayout* conteudo = new QVBoxLayout(painel);
+    conteudo->setContentsMargins(MARGEM_PAINEL, MARGEM_PAINEL, MARGEM_PAINEL, MARGEM_PAINEL);
+    conteudo->addWidget(titulo);
+    conteudo->addWidget(resumoClasses);
+    conteudo->addSpacing(ESPACO);
+    conteudo->addLayout(tabelas);
+    conteudo->addWidget(botaoVoltar, 0, Qt::AlignHCenter);
+
     QVBoxLayout* layout = new QVBoxLayout(this);
-    layout->addWidget(titulo);
-    layout->addWidget(resumoClasses);
-    layout->addSpacing(ESPACO);
-    layout->addLayout(tabelas);
-    layout->addWidget(botaoVoltar, 0, Qt::AlignHCenter);
+    layout->setContentsMargins(MARGEM_EXTERNA, MARGEM_EXTERNA, MARGEM_EXTERNA, MARGEM_EXTERNA);
+    layout->addWidget(painel);
 
     connect(botaoVoltar, &QPushButton::clicked, this, &TelaHistorico::voltarPedido);
 }
@@ -163,4 +182,16 @@ void TelaHistorico::preencherResumoClasses()
                 + " V / " + QString::number(historico.derrotas(classes[i])) + " D";
     }
     resumoClasses->setText(resumo);
+}
+
+// ------------------- FUNDO --- //
+
+QString TelaHistorico::caminhoDoFundo() const
+{
+    return CAMINHO_FUNDO_OLIMPO;
+}
+
+int TelaHistorico::opacidadeDoVeu() const
+{
+    return VEU_OLIMPO;
 }

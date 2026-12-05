@@ -75,11 +75,12 @@ add_custom_target(mitomagia_dados ALL
 
 # ------------------- JOGO (INTERFACE QT) --- #
 # As telas so leem o estado e chamam os metodos publicos da Partida.
-# recursos.qrc embute a arte de recursos/arte/ (AUTORCC); sem imagem, a
-# interface desenha um placeholder.
+# recursos.qrc embute a arte de recursos/arte/, o icone e as fontes de
+# recursos/fontes/ (AUTORCC); sem imagem, a interface desenha um placeholder.
 set(FONTES_INTERFACE
     src/interface/Estilo.h             src/interface/Estilo.cpp
     src/interface/WidgetCarta.h        src/interface/WidgetCarta.cpp
+    src/interface/TelaComFundo.h       src/interface/TelaComFundo.cpp
     src/interface/TelaMenu.h           src/interface/TelaMenu.cpp
     src/interface/TelaSelecaoHeroi.h   src/interface/TelaSelecaoHeroi.cpp
     src/interface/TelaMulligan.h       src/interface/TelaMulligan.cpp

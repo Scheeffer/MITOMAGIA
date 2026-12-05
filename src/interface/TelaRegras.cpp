@@ -17,11 +17,13 @@
 // ------------------- CONSTANTES --- //
 
 const int TAMANHO_TITULO = 30;
+const int TAMANHO_SUBTITULO = 15;
 const int TAMANHO_TITULO_BLOCO = 17;
 const int TAMANHO_TEXTO = 14;
 const int COLUNAS_DA_GRADE = 3;
 const int ESPACO_GRADE = 14;
 const int MARGEM_BLOCO = 14;
+const int MARGEM_PAINEL = 24;
 const char* const COR_TITULO_BLOCO = "#c9a13b";
 const char* const ESTILO_BLOCO = "QFrame#bloco { background-color: #262d40; border-radius: 10px; }";
 
@@ -64,15 +66,15 @@ const char* const TEXTO_PALAVRAS =
 // ------------------- CONSTRUTOR --- //
 
 TelaRegras::TelaRegras(const Catalogo& catalogo, QWidget* parent)
-    : QWidget(parent),
+    : TelaComFundo(parent),
       catalogo(catalogo)
 {
     QLabel* titulo = new QLabel("Como jogar");
     titulo->setAlignment(Qt::AlignCenter);
-    titulo->setStyleSheet("font-weight: bold; font-size: " + QString::number(TAMANHO_TITULO) + "px;");
+    titulo->setStyleSheet(estiloDaFonte(PapelDaFonte::Titulo, TAMANHO_TITULO));
     QLabel* subtitulo = new QLabel("O manual que ninguém leu, em seis partes.");
     subtitulo->setAlignment(Qt::AlignCenter);
-    subtitulo->setStyleSheet("font-style: italic;");
+    subtitulo->setStyleSheet(estiloDaFonte(PapelDaFonte::Subtitulo, TAMANHO_SUBTITULO));
 
     std::vector<QWidget*> blocos;
     blocos.push_back(criarBloco("1. Objetivo", TEXTO_OBJETIVO));
@@ -90,14 +92,20 @@ TelaRegras::TelaRegras(const Catalogo& catalogo, QWidget* parent)
 
     QPushButton* botaoVoltar = new QPushButton("Voltar");
 
+    // Titulo, blocos e botao num painel escuro sobre o Olimpo
+    QFrame* painel = novoPainel();
+    QVBoxLayout* conteudo = new QVBoxLayout(painel);
+    conteudo->setContentsMargins(MARGEM_PAINEL, MARGEM_PAINEL, MARGEM_PAINEL, MARGEM_PAINEL);
+    conteudo->addWidget(titulo);
+    conteudo->addWidget(subtitulo);
+    conteudo->addSpacing(ESPACO_GRADE);
+    conteudo->addLayout(grade);
+    conteudo->addSpacing(ESPACO_GRADE);
+    conteudo->addWidget(botaoVoltar, 0, Qt::AlignHCenter);
+
     QVBoxLayout* layout = new QVBoxLayout(this);
     layout->addStretch();
-    layout->addWidget(titulo);
-    layout->addWidget(subtitulo);
-    layout->addSpacing(ESPACO_GRADE);
-    layout->addLayout(grade);
-    layout->addSpacing(ESPACO_GRADE);
-    layout->addWidget(botaoVoltar, 0, Qt::AlignHCenter);
+    layout->addWidget(painel);
     layout->addStretch();
 
     connect(botaoVoltar, &QPushButton::clicked, this, &TelaRegras::voltarPedido);
@@ -112,13 +120,13 @@ QWidget* TelaRegras::criarBloco(const QString& titulo, const QString& texto) con
     bloco->setStyleSheet(ESTILO_BLOCO);
 
     QLabel* rotuloTitulo = new QLabel(titulo);
-    rotuloTitulo->setStyleSheet(QString("font-weight: bold; color: ") + COR_TITULO_BLOCO + "; font-size: "
-                                + QString::number(TAMANHO_TITULO_BLOCO) + "px;");
+    rotuloTitulo->setStyleSheet(QString("color: ") + COR_TITULO_BLOCO + "; "
+                                + estiloDaFonte(PapelDaFonte::Titulo, TAMANHO_TITULO_BLOCO));
     QLabel* rotuloTexto = new QLabel(texto);
     rotuloTexto->setTextFormat(Qt::RichText);
     rotuloTexto->setWordWrap(true);
     rotuloTexto->setAlignment(Qt::AlignLeft | Qt::AlignTop);
-    rotuloTexto->setStyleSheet("font-size: " + QString::number(TAMANHO_TEXTO) + "px;");
+    rotuloTexto->setStyleSheet(estiloDaFonte(PapelDaFonte::Texto, TAMANHO_TEXTO));
 
     QVBoxLayout* layout = new QVBoxLayout(bloco);
     layout->setContentsMargins(MARGEM_BLOCO, MARGEM_BLOCO, MARGEM_BLOCO, MARGEM_BLOCO);
@@ -152,4 +160,16 @@ QString TelaRegras::textoDasClasses() const
     }
     texto += "Os três heróis de uma classe só mudam o nome e a arte.";
     return texto;
+}
+
+// ------------------- FUNDO --- //
+
+QString TelaRegras::caminhoDoFundo() const
+{
+    return CAMINHO_FUNDO_OLIMPO;
+}
+
+int TelaRegras::opacidadeDoVeu() const
+{
+    return VEU_OLIMPO;
 }

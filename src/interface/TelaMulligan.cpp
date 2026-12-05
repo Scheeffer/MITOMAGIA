@@ -9,6 +9,7 @@
 #include "modelo/PilhaDeCartas.h"
 #include "modelo/Tesouro.h"
 
+#include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPushButton>
@@ -22,11 +23,13 @@ const int ESPACO_ENTRE_CARTAS = 24;
 const int ESPACO = 20;
 const int TAMANHO_TITULO = 30;
 const int TAMANHO_CONFRONTO = 18;
+const int MARGEM_HORIZONTAL_PAINEL = 40;
+const int MARGEM_VERTICAL_PAINEL = 16;
 
 // ------------------- CONSTRUTOR --- //
 
 TelaMulligan::TelaMulligan(QWidget* parent)
-    : QWidget(parent),
+    : TelaComFundo(parent),
       partida(nullptr),
       cartas(),
       marcadas(),
@@ -36,9 +39,9 @@ TelaMulligan::TelaMulligan(QWidget* parent)
 {
     QLabel* titulo = new QLabel("Mão inicial");
     titulo->setAlignment(Qt::AlignCenter);
-    titulo->setStyleSheet("font-weight: bold; font-size: " + QString::number(TAMANHO_TITULO) + "px;");
+    titulo->setStyleSheet(estiloDaFonte(PapelDaFonte::Titulo, TAMANHO_TITULO));
     confronto->setAlignment(Qt::AlignCenter);
-    confronto->setStyleSheet("font-size: " + QString::number(TAMANHO_CONFRONTO) + "px;");
+    confronto->setStyleSheet(estiloDaFonte(PapelDaFonte::TextoNegrito, TAMANHO_CONFRONTO));
     quemComeca->setAlignment(Qt::AlignCenter);
     QLabel* instrucao = new QLabel("Clique nas cartas que quer trocar (borda amarela) e confirme.");
     instrucao->setAlignment(Qt::AlignCenter);
@@ -49,16 +52,29 @@ TelaMulligan::TelaMulligan(QWidget* parent)
 
     QPushButton* botaoConfirmar = new QPushButton("Confirmar");
 
+    // Textos e botao em paineis escuros; as cartas ficam direto sobre o marmore
+    QFrame* painelTopo = novoPainel();
+    QVBoxLayout* topo = new QVBoxLayout(painelTopo);
+    topo->setContentsMargins(MARGEM_HORIZONTAL_PAINEL, MARGEM_VERTICAL_PAINEL, MARGEM_HORIZONTAL_PAINEL,
+                             MARGEM_VERTICAL_PAINEL);
+    topo->addWidget(titulo);
+    topo->addWidget(confronto);
+    topo->addWidget(quemComeca);
+
+    QFrame* painelBase = novoPainel();
+    QVBoxLayout* base = new QVBoxLayout(painelBase);
+    base->setContentsMargins(MARGEM_HORIZONTAL_PAINEL, MARGEM_VERTICAL_PAINEL, MARGEM_HORIZONTAL_PAINEL,
+                             MARGEM_VERTICAL_PAINEL);
+    base->addWidget(instrucao);
+    base->addWidget(botaoConfirmar, 0, Qt::AlignHCenter);
+
     QVBoxLayout* layout = new QVBoxLayout(this);
     layout->addStretch();
-    layout->addWidget(titulo);
-    layout->addWidget(confronto);
-    layout->addWidget(quemComeca);
+    layout->addWidget(painelTopo, 0, Qt::AlignHCenter);
     layout->addSpacing(ESPACO);
     layout->addLayout(linhaCartas);
     layout->addSpacing(ESPACO);
-    layout->addWidget(instrucao);
-    layout->addWidget(botaoConfirmar, 0, Qt::AlignHCenter);
+    layout->addWidget(painelBase, 0, Qt::AlignHCenter);
     layout->addStretch();
 
     connect(botaoConfirmar, &QPushButton::clicked, this, &TelaMulligan::confirmarClicado);
@@ -156,4 +172,11 @@ void TelaMulligan::atualizar()
             cartas[i]->setDestaque(marcadas[i] ? DestaqueCarta::Selecionada : DestaqueCarta::Nenhum);
         }
     }
+}
+
+// ------------------- FUNDO --- //
+
+QString TelaMulligan::caminhoDoFundo() const
+{
+    return CAMINHO_FUNDO_MESA;
 }
