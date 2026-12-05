@@ -1,0 +1,46 @@
+// ------------------- MITOMAGIA - RECURSO DO WINDOWS --- //
+// Modelo lido pelo CMake (configure_file no CMakeLists.txt): cada nome entre
+// arrobas e trocado pelo valor do project(), como a versao. O arquivo gerado,
+// mitomagia.rc na pasta de build, e compilado pelo windres do MinGW e da ao
+// MITOMAGIA.exe o icone (Explorer e atalhos) e os dados de Propriedades -> Detalhes.
+// Para mudar a versao, mude so o project() do CMakeLists.txt.
+
+#pragma code_page(65001)
+
+#include <winver.h>
+
+// ------------------- ICONE DO ARQUIVO --- //
+// IDI_ICON1 e o nome que o Qt procura quando a janela nao tem icone proprio.
+
+IDI_ICON1 ICON "@CAMINHO_ICONE@"
+
+// ------------------- DADOS DE VERSAO --- //
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION     @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@VERSAO_CORRECAO@,0
+PRODUCTVERSION  @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@VERSAO_CORRECAO@,0
+FILEFLAGSMASK   VS_FFI_FILEFLAGSMASK
+FILEFLAGS       0
+FILEOS          VOS_NT_WINDOWS32
+FILETYPE        VFT_APP
+FILESUBTYPE     VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        // 0416 = portugues do Brasil; 04B0 = texto em Unicode
+        BLOCK "041604B0"
+        BEGIN
+            VALUE "ProductName",      "@PROJECT_NAME@"
+            VALUE "FileDescription",  "@PROJECT_NAME@ — jogo de cartas (projeto de POO, IFSC)"
+            VALUE "ProductVersion",   "@PROJECT_VERSION_MAJOR@.@PROJECT_VERSION_MINOR@.@VERSAO_CORRECAO@"
+            VALUE "FileVersion",      "@PROJECT_VERSION_MAJOR@.@PROJECT_VERSION_MINOR@.@VERSAO_CORRECAO@"
+            VALUE "LegalCopyright",   "© 2026 Henzo Gabriel Scheeffer"
+            VALUE "OriginalFilename", "@PROJECT_NAME@.exe"
+            VALUE "InternalName",     "mitomagia"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0416, 1200
+    END
+END

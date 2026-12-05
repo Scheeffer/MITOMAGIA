@@ -5,30 +5,49 @@ Este arquivo diz onde o projeto está e o que vem depois. O histórico de cada e
 ## 1. Onde o projeto está
 
 - **v1 completa.** As 4 etapas do desenvolvimento foram aprovadas. O jogo roda partidas inteiras contra a IA, lê as cartas e os heróis de arquivos `.txt` e grava o histórico. Os 7 critérios de aceite estão atendidos; a arte das cartas e dos heróis entrou na v1.1 ([checklist](CHECKLIST_V1.md)).
-- **v1.1 concluída**, pelo prompt [02_finalizacao_reestruturacao_v1_1.md](prompts/desenvolvimento/02_finalizacao_reestruturacao_v1_1.md). O prazo era 02/12/2026, e as Etapas 0 e A a F terminaram em 04/12/2026.
-- **Código congelado** desde 04/12/2026. Até a apresentação de 11/12/2026, o tempo vai para o ensaio com o [roteiro](ROTEIRO_APRESENTACAO.md). Só entra mudança de código para corrigir um defeito.
+- **v1.1 concluída** em 04/12/2026, pelo prompt [02_finalizacao_reestruturacao_v1_1.md](prompts/desenvolvimento/02_finalizacao_reestruturacao_v1_1.md): reestruturação do repositório, os 7 achados, o equilíbrio das classes, a Tela de Regras, o pacote para Windows e a arte. Os detalhes estão nos [relatórios](relatorios/LEIAME.md).
+- **v1.2 "Acabamento" em andamento**, pelo prompt [03_acabamento_v1_2.md](prompts/desenvolvimento/03_acabamento_v1_2.md). Prazo: **quarta, 09/12/2026**. A quinta fica livre para o ensaio com o [roteiro](ROTEIRO_APRESENTACAO.md), e a apresentação é na sexta, 11/12/2026.
 
-| Etapa da v1.1 | O que entra | O que mostra de POO | Situação |
+### 1.1 Etapas da v1.2
+
+| Etapa | O que entra | O que mostra de POO | Situação |
 | --- | --- | --- | --- |
-| 0 | Reestruturação do repositório para iniciantes | — | concluída |
-| A | Os 7 achados dos testes de 29/11 ([lista](relatorios/v1_0_extra_testes_e_equilibrio.md#5-desvios-da-uml-e-pendências)) | Cada objeto informa o dano que sofreu de fato (encapsulamento) | concluída |
-| B | Equilíbrio das classes, mudando só `dados/herois.txt` e `dados/cartas.txt` | O ganho de as classes serem dados (DP03) | concluída: com a mesma IA nos dois lados, cada classe vence entre 46% e 54% contra as outras ([relatório](relatorios/v1_1_etapaB_equilibrio.md)) |
-| C | Tela de Regras e opção de ligar e desligar o relógio do turno (itens do backlog) | Mais uma tela no `QStackedWidget`; `Opcoes` ganha um atributo | concluída |
-| D | Pacote do jogo para rodar num Windows sem Qt | — | concluída: alvo `pacote` do CMake (README, seção 4.6) |
-| E | Arte das 20 cartas e dos 9 heróis e imagens do README | — | concluída: 29 imagens no jogo, capa e logo no README; faltam só as capturas de tela |
-| F | Revisão, regressão e congelamento do código | — | concluída: revisão de código sem problema crítico, 45 mil partidas simuladas sem violação e documentos finais ([relatório](relatorios/v1_1_etapaF_fechamento.md)) |
+| 0 | Preparação: push da v1.1, tag `v1.1`, kit Release e este roadmap | — | em andamento |
+| 1 | Ícone do jogo, executável sem a janela de console, versão 1.2 | — | concluída: `MITOMAGIA.exe` com ícone e versão 1.2.0, Release sem console ([relatório](relatorios/v1_2_etapa1_icone_versao.md)) |
+| 2 | Fundos: vista do Olimpo nos menus e mesa de mármore branco na partida | Classe abstrata `TelaComFundo`, com método virtual puro e herança em vários níveis | pendente |
+| 3 | Balões de dano, cura, bônus e Proteção sobre as cartas e os heróis | Classe de valor `EventoBatalha` com sobrecarga de construtores; a tela só conversa com a `Partida` | pendente |
+| 4 | Deck de 20 cartas e 20 cartas novas (catálogo de 40), com novo equilíbrio | Cartas novas só com dados: nenhuma classe nova (DP03 e DP08) | pendente |
+| 5 | Pacote portátil zipado: extrair e clicar em `MITOMAGIA.exe` | — | pendente |
+| 6 | UML completa e documentos atualizados para a v1.2 | — | pendente |
+| 7 | Regressão, pacote candidato e capturas de tela | — | pendente |
+| 8 | Varredura do repositório em rodadas, até não sobrar informação errada nem legado; tag `v1.2` | — | pendente |
+
+**Cronograma:**
+
+| Dia | O que acontece |
+| --- | --- |
+| Sáb 05/12 | Etapas 0 e 1; desenho das 20 cartas novas; imagens de fundo; Etapa 2 |
+| Dom 06/12 | Etapas 2 e 3; arte das cartas novas |
+| Seg 07/12 | Etapa 4 |
+| Ter 08/12 | Decisão sobre o deck de 20 até 12h; Etapas 5 e 6 |
+| Qua 09/12 | Etapas 7 e 8; tag `v1.2` |
+
+**Corte:** se o deck de 20 não estiver equilibrado até terça às 12h, a v1.2 sai com o deck de 10 da v1.1, e as cartas novas passam para a v1.3. Nenhuma outra etapa depende da Etapa 4.
 
 **Depende do autor:**
-- tirar as 7 capturas de tela ([lista](imagens/LEIAME.md)); eu as coloco no README e no Documento;
-- gerar de novo no Astah os diagramas 3, 4, 5 e 7 (o script já tem os dados);
+- autorizar o push e as tags;
+- gerar no Gemini as 2 imagens de fundo e as artes das cartas novas;
+- testar o pacote num Windows sem Qt;
+- gerar de novo os diagramas no Astah (Etapa 6);
+- tirar as capturas de tela ([lista](imagens/LEIAME.md)) na Etapa 7;
 - confirmar com o professor se o `static_cast` é aceito;
-- gerar o pacote de reserva de novo, se o código mudar, e ensaiar com o roteiro.
+- ensaiar com o roteiro.
 
 ## 2. Roteiro de versões
 
 O backlog da seção 12 do [Documento de Projeto](DOCUMENTO_DE_PROJETO.md) foi organizado em versões, da mais segura para a mais trabalhosa. A coluna "POO" diz o que cada item acrescenta para mostrar na disciplina.
 
-### v1.2 — Mais estratégia (depois da apresentação)
+### v1.3 — Mais estratégia (depois da apresentação)
 
 | Melhoria | Esforço | POO |
 | --- | --- | --- |
@@ -36,7 +55,6 @@ O backlog da seção 12 do [Documento de Projeto](DOCUMENTO_DE_PROJETO.md) foi o
 | **Gatilhos extras** (início e fim de turno) | Médio | Novos valores de `Gatilho`; a `Partida` dispara no começo e no fim do turno |
 | **Palavras-chave extras** (roubo de vida, veneno, furtividade) | Médio | Novos atributos e regras em `Criatura` |
 | **Efeitos extras** (destruir, invocar, regenerar escudo, buff por N turnos) | Médio | Novos `TipoEfeito` (DP08); o buff temporário exige desfazer o efeito (DP10) |
-| **Deck de 15 cartas** | Baixo | Só dados e uma constante |
 
 ### v2.0 — Conteúdo novo
 
@@ -57,4 +75,4 @@ O backlog da seção 12 do [Documento de Projeto](DOCUMENTO_DE_PROJETO.md) foi o
 | **Salvar partida em andamento** | Alto | Gravar e reconstruir todo o estado; o mais arriscado do backlog |
 | **Deck de 30 cartas** | Médio | Exige montagem de baralho e mais cartas |
 
-**Recomendação:** até 11/12, fazer só a v1.1, que melhora a apresentação sem risco. Se sobrar tempo depois, o item de maior valor para a nota é a **IA com níveis**: mostra herança e polimorfismo numa classe nova, sem mexer nas regras. A Carta Armadilha também serve, mas mexe no fluxo da partida.
+**Recomendação:** até 11/12, só a v1.2, que melhora a apresentação e a distribuição do jogo. Depois, o item de maior valor para a nota é a **IA com níveis**: mostra herança e polimorfismo numa classe nova, sem mexer nas regras. A Carta Armadilha também serve, mas mexe no fluxo da partida.

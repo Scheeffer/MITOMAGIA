@@ -7,6 +7,7 @@
 #include <QApplication>
 #include <QCoreApplication>
 #include <QDir>
+#include <QIcon>
 #include <QMessageBox>
 #include <QStringList>
 #include <QtGlobal>
@@ -16,6 +17,9 @@
 // ------------------- CONSTANTES --- //
 
 const char* const OPCAO_SEMENTE = "--semente";
+
+/* Icone da janela (via recursos.qrc): o Qt escolhe a imagem de 16 px do .ico para a barra de titulo e a de 32 px para a de tarefas */
+const char* const CAMINHO_ICONE = ":/icone/mitomagia.ico";
 
 // ------------------- LINHA DE COMANDO --- //
 
@@ -40,6 +44,7 @@ int lerSemente(const QStringList& argumentos)
 int main(int argc, char* argv[])
 {
     QApplication aplicacao(argc, argv);
+    aplicacao.setWindowIcon(QIcon(CAMINHO_ICONE));
 
     // dados/, historico.txt e opcoes.txt ficam junto do executavel
     QDir::setCurrent(QCoreApplication::applicationDirPath());

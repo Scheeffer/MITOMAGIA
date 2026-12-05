@@ -1,16 +1,16 @@
 MITOMAGIA - pacote para rodar sem o Qt
 ======================================
 
-Esta pasta tem tudo o que o jogo precisa: o mitomagia.exe, as bibliotecas do
+Esta pasta tem tudo o que o jogo precisa: o MITOMAGIA.exe, as bibliotecas do
 Qt e do compilador ao lado dele e a pasta "dados" (cartas e heróis).
 Não é preciso instalar nada.
 
 COMO JOGAR
-- Dê dois cliques em mitomagia.exe.
+- Dê dois cliques em MITOMAGIA.exe.
 
 COMO ABRIR A DEMONSTRAÇÃO DA APRESENTAÇÃO (semente 251)
 - Dê dois cliques em demo_semente_251.bat. Ele abre o jogo com --semente 251.
-- Ou, num terminal aberto nesta pasta:  mitomagia.exe --semente 251
+- Ou, num terminal aberto nesta pasta:  MITOMAGIA.exe --semente 251
 - Escolha o Zeus e não troque cartas no mulligan. A IA será o Jasão, você
   começa, e a sua mão terá Hoplita Estagiário, Mercador de Azeite e Raio Mal
   Calibrado.
@@ -23,7 +23,7 @@ ARQUIVOS
   vez de rodar de dentro de um .zip.
 
 SE O JOGO NÃO ABRIR
-- Confira se a pasta "dados" está ao lado do mitomagia.exe.
+- Confira se a pasta "dados" está ao lado do MITOMAGIA.exe.
 - Não tire nenhum arquivo .dll nem as subpastas (platforms, styles...).
 
 Projeto final de PRG203405 - Programação Orientada a Objetos (IFSC).

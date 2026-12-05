@@ -6,10 +6,23 @@ Regras comuns a todos os arquivos:
 
 - Linhas vazias e linhas que começam com `#` são ignoradas (servem para comentários).
 - Espaços no início e no fim de cada campo são descartados.
-- Uma linha inválida é **ignorada e avisada no console**, com o número da linha e o motivo. A leitura continua e o jogo nunca aborta por causa de uma linha ruim.
+- Uma linha inválida é **ignorada e avisada**, com o número da linha e o motivo (veja [onde os avisos aparecem](#onde-os-avisos-aparecem)). A leitura continua e o jogo nunca aborta por causa de uma linha ruim.
 - `-` significa "campo vazio".
 - Os nomes de valores fixos (tipo, classe, gatilho…) são escritos exatamente como as enumerações do código, sem acento: `Tita`, `Feitico`, `Protecao`.
 - O texto livre (nome da carta, frase, personagem) pode ter acentos, mas não pode conter `;`.
+
+### Onde os avisos aparecem
+
+O aviso é uma linha como `[aviso] dados/cartas.txt, linha 31 ignorada: custo invalido: abc`, escrita na saída de erro do programa.
+
+| Como o jogo foi aberto | Onde ler o aviso |
+| --- | --- |
+| Pelo Qt Creator, em Debug ou Release | No painel **Saída da aplicação** (Application Output) |
+| Build Debug, por um terminal | No próprio terminal: no Debug, o `MITOMAGIA.exe` é um programa de console |
+| Build Release ou pacote, com dois cliques | Em lugar nenhum: o Release não abre a janela de console. Para ver os avisos, abra o Prompt de Comando (`cmd`) na pasta do jogo e rode `MITOMAGIA.exe 2> avisos.txt`; os avisos ficam no `avisos.txt` |
+| `mitomagia_testes` | No console, junto com o resultado dos testes. Os testes leem arquivos com linhas erradas de propósito, então esses avisos são esperados |
+
+Ao editar um `.txt`, rode o jogo pelo Qt Creator e confira a Saída da aplicação.
 
 ## cartas.txt
 

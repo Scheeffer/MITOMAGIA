@@ -10,9 +10,9 @@ Todos seguem o mesmo modelo:
 5. desvios da UML e pendências;
 6. commit.
 
-Os relatórios da v1.1 saem com uma mensagem de commit sugerida, e o commit real entra nesta tabela depois.
+Desde a v1.1, os relatórios saem com uma mensagem de commit sugerida, e o commit real entra nesta tabela depois.
 
-Os nomes começam com a versão (`v1_0_`, `v1_1_`) para que a ordem alfabética dos arquivos seja a ordem em que as etapas aconteceram.
+Os nomes começam com a versão (`v1_0_`, `v1_1_`, `v1_2_`) para que a ordem alfabética dos arquivos seja a ordem em que as etapas aconteceram.
 
 ## v1 — primeira versão completa
 
@@ -42,4 +42,12 @@ Prompt: [02_finalizacao_reestruturacao_v1_1.md](../prompts/desenvolvimento/02_fi
 | [C — Tela de Regras e Opções completa](v1_1_etapaC_regras_e_opcoes.md) | 04/12/2026 | Tela "Como jogar" aberta pelo menu; opção de ligar e desligar o relógio do turno, gravada em `opcoes.txt`; 161 testes | `102ef96` |
 | [D — Pacote de reserva](v1_1_etapaD_pacote.md) | 04/12/2026 | Alvo `pacote` do CMake: o jogo, as DLLs do Qt (windeployqt do kit), `dados/`, LEIAME e atalho da semente 251; testado fora do Qt Creator | `bc3b75e` |
 | [E — Arte e imagens do repositório](v1_1_etapaE_arte.md) | 04/12/2026 | As 20 cartas e os 9 heróis em PNG (corte e redução pelo `preparar_arte.ps1`), créditos, RNF07 com a autorização do professor, capa e logo no README | `a5c12e8` |
-| [F — Fechamento e congelamento](v1_1_etapaF_fechamento.md) | 04/12/2026 | Revisão de código sem problema crítico, 161 testes, 45 mil partidas simuladas sem violação, pacote refeito e documentos finais; código congelado | (este commit) |
+| [F — Fechamento e congelamento](v1_1_etapaF_fechamento.md) | 04/12/2026 | Revisão de código sem problema crítico, 161 testes, 45 mil partidas simuladas sem violação, pacote refeito e documentos finais; código congelado | `be2c7a9` |
+
+## v1.2 — acabamento
+
+Prompt: [03_acabamento_v1_2.md](../prompts/desenvolvimento/03_acabamento_v1_2.md).
+
+| Etapa | Data | Resumo | Commit |
+| --- | --- | --- | --- |
+| [1 — Ícone, executável sem console e versão 1.2](v1_2_etapa1_icone_versao.md) | 05/12/2026 | `MITOMAGIA.exe` com ícone e versão 1.2.0 (recurso do Windows gerado do `project()`), ícone da janela, Release sem console e pacote com o nome novo; 161 testes em Debug e Release | (este commit) |

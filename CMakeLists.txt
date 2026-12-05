@@ -1,12 +1,16 @@
 # ------------------- MITOMAGIA - BUILD --- #
-# Tres alvos:
+# Tres alvos principais:
 #   mitomagia_modelo  biblioteca estatica com as regras (src/modelo) e a persistencia (src/persistencia)
-#   mitomagia         o jogo, com a interface em Qt Widgets
+#   mitomagia         o jogo (MITOMAGIA.exe), com a interface em Qt Widgets
 #   mitomagia_testes  testes do modelo no console, sem framework externo
+# Auxiliares: mitomagia_dados (copia dados/), mitomagia_recurso (icone e versao
+# do .exe, so no Windows) e pacote (pasta para rodar sem o Qt, fora do build normal).
 
 cmake_minimum_required(VERSION 3.16)
 
-project(MITOMAGIA VERSION 1.0 LANGUAGES CXX)
+# A versao do jogo tem uma unica fonte: esta linha. O recurso do Windows
+# (Propriedades -> Detalhes do MITOMAGIA.exe) e gerado a partir dela.
+project(MITOMAGIA VERSION 1.2 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -93,6 +97,35 @@ target_link_libraries(mitomagia PRIVATE mitomagia_modelo Qt6::Widgets)
 target_compile_options(mitomagia PRIVATE ${AVISOS_COMPILADOR})
 add_dependencies(mitomagia mitomagia_dados)
 
+# O alvo continua "mitomagia"; o arquivo gerado se chama MITOMAGIA.exe.
+set_target_properties(mitomagia PROPERTIES OUTPUT_NAME ${PROJECT_NAME})
+
+# ------------------- WINDOWS: ICONE, VERSAO E CONSOLE --- #
+if(WIN32)
+    # Recurso do Windows (.rc): o icone do arquivo .exe e os dados de versao.
+    # O modelo recursos/mitomagia.rc.in recebe o nome e a versao do project();
+    # o mitomagia.rc gerado fica na pasta de build e o windres do MinGW o compila.
+    # "VERSION 1.2" nao tem o terceiro numero; no Windows ele vira 0 (1.2.0).
+    if(PROJECT_VERSION_PATCH STREQUAL "")
+        set(VERSAO_CORRECAO 0)
+    else()
+        set(VERSAO_CORRECAO ${PROJECT_VERSION_PATCH})
+    endif()
+    set(CAMINHO_ICONE ${CMAKE_CURRENT_SOURCE_DIR}/recursos/icone/mitomagia.ico)
+    configure_file(recursos/mitomagia.rc.in ${CMAKE_CURRENT_BINARY_DIR}/mitomagia.rc @ONLY)
+    # Compilado num alvo proprio, sem as pastas de include do jogo: o windres
+    # repassa essas pastas ao pre-processador e quebra caminhos com espaco
+    # (como "Area de Trabalho"). O mitomagia recebe o objeto pronto.
+    add_library(mitomagia_recurso OBJECT ${CMAKE_CURRENT_BINARY_DIR}/mitomagia.rc)
+    target_link_libraries(mitomagia PRIVATE mitomagia_recurso)
+
+    # Debug: programa de console; fora do Qt Creator, os avisos de linha
+    # ignorada em dados/*.txt aparecem no terminal. Outras configuracoes
+    # (Release): programa de janela, sem o console preto. Pelo Qt Creator, os
+    # avisos aparecem na Saida da aplicacao nos dois casos (dados/FORMATO.md).
+    set_target_properties(mitomagia PROPERTIES WIN32_EXECUTABLE $<NOT:$<CONFIG:Debug>>)
+endif()
+
 # ------------------- TESTES DO MODELO --- #
 set(FONTES_TESTES
     testes/main.cpp
@@ -134,7 +167,7 @@ add_custom_target(pacote
     COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_CURRENT_SOURCE_DIR}/dados ${PASTA_PACOTE}/dados
     COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_CURRENT_SOURCE_DIR}/pacote ${PASTA_PACOTE}
     COMMAND $<TARGET_FILE:Qt6::windeployqt> --no-translations --no-system-d3d-compiler --no-opengl-sw
-            --compiler-runtime ${PASTA_PACOTE}/mitomagia.exe
+            --compiler-runtime ${PASTA_PACOTE}/$<TARGET_FILE_NAME:mitomagia>
     DEPENDS mitomagia
     COMMENT "Montando o pacote de reserva em ${PASTA_PACOTE}"
     VERBATIM
