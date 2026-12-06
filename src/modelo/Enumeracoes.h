@@ -85,6 +85,17 @@ enum class ResultadoPartida
     Derrota
 };
 
+/* O que mudou num heroi ou numa criatura durante uma acao; a tela mostra um balao por evento.
+   Um tipo novo (ex.: escudo ganho) e um valor a mais aqui e um caso a mais nos switch */
+enum class TipoEventoBatalha
+{
+    DanoVida,
+    DanoEscudo,
+    Cura,
+    Bonus,
+    ProtecaoPerdida
+};
+
 // ------------------- CONVERSAO PARA TEXTO (SOBRECARGA) --- //
 // Nome de cada valor como aparece nos arquivos .txt: igual ao identificador
 // do enum (ex.: ClasseHeroi::Tita -> "Tita").
@@ -97,6 +108,7 @@ std::string paraTexto(TipoEfeito valor);
 std::string paraTexto(Gatilho valor);
 std::string paraTexto(TipoAlvo valor);
 std::string paraTexto(ResultadoPartida valor);
+std::string paraTexto(TipoEventoBatalha valor);
 
 // ------------------- CONVERSAO DE TEXTO (SOBRECARGA) --- //
 // Le o valor a partir do texto do arquivo; false se o texto nao corresponde

@@ -2,12 +2,15 @@
 #define PARTIDA_H
 
 #include "Enumeracoes.h"
+#include "EventoBatalha.h"
 #include "GeradorAleatorio.h"
 #include "LogPartida.h"
 
 #include <string>
+#include <vector>
 
 class Alvo;
+class Atributos;
 class Catalogo;
 class Criatura;
 class Jogador;
@@ -17,6 +20,8 @@ class Jogador;
 // entrada das acoes: a interface (cliques) e a IA chamam os mesmos metodos
 // publicos, e cada um recusa (false) a acao que a regra nao permite.
 // Composicao: cria o JogadorHumano e o JogadorIA com new e os destroi no destrutor.
+// Guarda por valor (composicao) os eventos de batalha de cada acao, que a tela
+// consome para mostrar os baloes.
 
 class Partida
 {
@@ -67,6 +72,27 @@ public:
 
     /* Compra 1 carta para o jogador e registra no log (inicio do turno e efeitos) */
     void comprarCarta(Jogador& jogador);
+
+    /* Pede a quem esta na vez a proxima acao automatica (a IA); false se nao houver nenhuma */
+    bool executarAcaoAutomatica();
+
+    // ------------------- MUDANCAS DE VIDA, ESCUDO E BONUS --- //
+    // O unico caminho para mudar vida, escudo, bonus e Protecao durante a partida:
+    // cada metodo aplica a mudanca e registra o evento de batalha. Sao usados
+    // pelas acoes acima e pelos efeitos das cartas (Efeito::aplicar).
+
+    /* Dano no alvo; o autor soma o dano efetivo so se o alvo for do adversario. Devolve o dano efetivo */
+    int causarDano(Jogador& autor, const Alvo& alvo, int dano);
+
+    /* Cura limitada pela vida maxima; devolve a vida recuperada de fato */
+    int curar(const Alvo& alvo, int quantidade);
+
+    /* Buff permanente na criatura (DP10) */
+    void aplicarBuff(Criatura& criatura, const Atributos& bonus);
+
+    /* Eventos desde a ultima chamada, na ordem em que aconteceram; esvazia a lista.
+       A tela chama depois de cada acao. Acao recusada nao gera evento */
+    std::vector<EventoBatalha> consumirEventos();
 
     // ------------------- CONSULTA DAS ACOES (SEM ALTERAR NADA) --- //
     // As acoes acima usam estas consultas antes de agir; a interface as usa para
@@ -120,6 +146,7 @@ private:
     LogPartida log;
     GeradorAleatorio gerador;
     Catalogo& catalogo;
+    std::vector<EventoBatalha> eventos;
 
     // ------------------- AUXILIARES --- //
 
@@ -137,6 +164,13 @@ private:
 
     /* Termina a partida se algum heroi estiver sem vida (RN08) */
     void verificarFim();
+
+    /* Registra o que o golpe tirou do alvo, comparando com o estado lido antes:
+       Protecao perdida; ou escudo e depois vida (dois eventos, nessa ordem) */
+    void registrarDano(const Alvo& alvo, int vidaAntes, int escudoAntes, bool protegidoAntes);
+
+    /* true se o alvo e o heroi ou uma criatura na mesa do jogador */
+    bool pertenceA(const Alvo& alvo, const Jogador& jogador) const;
 };
 
 #endif // PARTIDA_H

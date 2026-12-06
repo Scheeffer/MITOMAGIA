@@ -29,7 +29,8 @@ public:
     // ------------------- CONSULTA --- //
 
     /* true se algum efeito do feitico exige escolher alvo */
-    bool precisaDeAlvo() const;
+    // Nome proprio: um precisaDeAlvo() aqui esconderia o Carta::precisaDeAlvo(Gatilho) da classe base
+    bool precisaDeAlvoAoJogar() const;
 };
 
 #endif // FEITICO_H

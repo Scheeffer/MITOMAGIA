@@ -9,7 +9,8 @@ class Heroi;
 // ------------------- ALVO --- //
 // Referencia leve ao alvo escolhido: uma criatura, um heroi ou nenhum.
 // Nao e dono de nada; so aponta para objetos que vivem no Jogador (DP07).
-// Chega como parametro e nunca e guardado.
+// Chega como parametro; o unico lugar que o guarda e o EventoBatalha, ate a
+// tela consumir os eventos (a carta continua existindo no descarte, DP01).
 
 class Alvo
 {
@@ -38,6 +39,15 @@ public:
     bool ehCriatura() const;
     bool ehHeroi() const;
     bool ehValido() const;
+
+    /* Vida atual do heroi ou da criatura apontada (0 sem alvo) */
+    int vidaAtual() const;
+
+    /* Escudo atual do heroi (criatura e "sem alvo" nao tem escudo: 0) */
+    int escudoAtual() const;
+
+    /* true se o alvo e uma criatura com a Protecao ainda ativa */
+    bool estaProtegido() const;
 
     /* Nome para o log: nome da criatura ou personagem do heroi */
     std::string descricao() const;

@@ -54,7 +54,7 @@ Carta* Feitico::clonar() const
 
 // ------------------- CONSULTA --- //
 
-bool Feitico::precisaDeAlvo() const
+bool Feitico::precisaDeAlvoAoJogar() const
 {
     return Carta::precisaDeAlvo(Gatilho::AoJogar);
 }

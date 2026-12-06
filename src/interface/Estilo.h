@@ -59,6 +59,9 @@ QString nomeDaClasse(ClasseHeroi classe);
 /* Estilo de jogo da classe (secao 6 do documento de projeto), para a selecao de heroi e as regras */
 QString identidadeDaClasse(ClasseHeroi classe);
 
+/* Cor do balao de cada evento de batalha (TelaPartida) e da legenda (TelaRegras) */
+QColor corDoEvento(TipoEventoBatalha tipo);
+
 // ------------------- ARTE (RECURSOS DO QT) --- //
 
 /* Caminho no .qrc da arte de uma carta (ex.: "cartas/N1.png" -> ":/arte/cartas/N1.png") */

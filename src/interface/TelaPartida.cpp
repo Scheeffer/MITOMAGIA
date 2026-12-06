@@ -1,10 +1,14 @@
 #include "TelaPartida.h"
 
+#include "BalaoDeFala.h"
+#include "BalaoDeValor.h"
 #include "Estilo.h"
+#include "RotuloClicavel.h"
 #include "WidgetCarta.h"
 
 #include "modelo/Carta.h"
 #include "modelo/Criatura.h"
+#include "modelo/EventoBatalha.h"
 #include "modelo/Heroi.h"
 #include "modelo/Jogador.h"
 #include "modelo/LogPartida.h"
@@ -24,6 +28,7 @@
 #include <QLabel>
 #include <QLayout>
 #include <QListWidget>
+#include <QList>
 #include <QListWidgetItem>
 #include <QMessageBox>
 #include <QMouseEvent>
@@ -67,6 +72,15 @@ const int SEGUNDOS_DE_ALERTA = 10;
 
 const int PASSO_PAUSA_IA = 100;
 
+/* Intervalo entre dois baloes no mesmo alvo (fila) */
+const int INTERVALO_FILA_MS = 150;
+/* O balao do heroi nasce sobre o retrato: borda + recuo do botao + meio retrato */
+const int CENTRO_DO_RETRATO_X = 40;
+
+/* Easter egg do relogio */
+const char* const PERSONAGEM_DO_TEMPO = "Cronos";
+const char* const FALA_DO_CRONOS = "Ninguém mexe no meu tempo";
+
 const char* const COR_MENSAGEM = "#ffd98a";
 const char* const COR_TEMPO_NORMAL = "#f3ead7";
 const char* const COR_TEMPO_ALERTA = "#ff5a36";
@@ -86,6 +100,20 @@ QFrame* painelCom(QLayout* conteudo)
     painel->setLayout(conteudo);
     painel->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum);
     return painel;
+}
+
+/* As cartas das duas mesas numa lista so (primeiro a IA, depois o jogador) */
+std::vector<WidgetCarta*> juntarMesas(const std::vector<WidgetCarta*>& mesaIA,
+                                      const std::vector<WidgetCarta*>& mesaJogador)
+{
+    std::vector<WidgetCarta*> todas;
+    for (int i = 0; i < static_cast<int>(mesaIA.size()); i++) {
+        todas.push_back(mesaIA[i]);
+    }
+    for (int i = 0; i < static_cast<int>(mesaJogador.size()); i++) {
+        todas.push_back(mesaJogador[i]);
+    }
+    return todas;
 }
 
 // ------------------- CONSTRUTOR --- //
@@ -108,7 +136,7 @@ TelaPartida::TelaPartida(Opcoes& opcoes, QWidget* parent)
       fileiraMesaIA(new QHBoxLayout),
       mesaIA(),
       rotuloTurno(new QLabel),
-      rotuloTempo(new QLabel),
+      rotuloTempo(new RotuloClicavel),
       rotuloMensagem(new QLabel),
       botaoEncerrar(new QPushButton("Encerrar turno")),
       fileiraMesaJogador(new QHBoxLayout),
@@ -121,7 +149,10 @@ TelaPartida::TelaPartida(Opcoes& opcoes, QWidget* parent)
       listaLog(new QListWidget),
       campoPausa(new QSpinBox),
       caixaRelogio(new QCheckBox("Relógio de 60 s por turno")),
-      rotuloSemente(new QLabel)
+      rotuloSemente(new QLabel),
+      falaDoCronos(new BalaoDeFala(FALA_DO_CRONOS, this)),
+      cartasAntes(),
+      posicoesAntes()
 {
     setFocusPolicy(Qt::ClickFocus);
 
@@ -147,6 +178,7 @@ TelaPartida::TelaPartida(Opcoes& opcoes, QWidget* parent)
     connect(botaoEncerrar, &QPushButton::clicked, this, &TelaPartida::encerrarTurnoClicado);
     connect(campoPausa, &QSpinBox::valueChanged, this, &TelaPartida::pausaIAAlterada);
     connect(caixaRelogio, &QCheckBox::toggled, this, &TelaPartida::relogioAlterado);
+    connect(rotuloTempo, &RotuloClicavel::clicado, this, &TelaPartida::relogioClicado);
 }
 
 // ------------------- CICLO DA PARTIDA --- //
@@ -186,6 +218,10 @@ void TelaPartida::desligar()
     timerTurno->stop();
     timerIA->stop();
     cancelarSelecao();
+    apagarBaloes();
+    falaDoCronos->calar();
+    cartasAntes.clear();
+    posicoesAntes.clear();
     esquecerCartas(maoIA);
     esquecerCartas(mesaIA);
     esquecerCartas(mesaJogador);
@@ -242,6 +278,7 @@ void TelaPartida::heroiAliadoClicado()
     if (!humanoPodeAgir()) {
         return;
     }
+    guardarPosicoes();
     if (modo == ModoSelecao::Carta || modo == ModoSelecao::Poder) {
         usarAlvo(Alvo(partida->getHumano().getHeroi()));
     }
@@ -252,6 +289,7 @@ void TelaPartida::heroiInimigoClicado()
     if (!humanoPodeAgir()) {
         return;
     }
+    guardarPosicoes();
     Heroi& heroi = partida->getIA().getHeroi();
     if (modo == ModoSelecao::Carta || modo == ModoSelecao::Poder) {
         usarAlvo(Alvo(heroi));
@@ -370,21 +408,37 @@ void TelaPartida::segundoPassou()
     mostrarMensagem(aviso);
 }
 
-/* Polimorfismo: a tela nao sabe que quem esta na vez e um JogadorIA, so pede a proxima acao */
+/* A tela so conversa com a Partida, que pede a acao a quem esta na vez (polimorfismo, sem dynamic_cast) */
 void TelaPartida::executarAcaoIA()
 {
     if (partida == nullptr || partida->terminou() || partida->ehVezDoHumano()) {
         return;
     }
-    bool agiu = partida->jogadorDaVez().executarProximaAcao(*partida);
+    guardarPosicoes();
+    bool agiu = partida->executarAcaoAutomatica();
     if (!agiu) {
         passarTurno();
         return;
     }
     atualizar();
+    mostrarEventos();
     if (!verificarFim()) {
         agendarIA();
     }
+}
+
+/* Clique normal do jogo nunca chega aqui: so o clique no relogio. O clique tambem segue para a
+   tela (RotuloClicavel), entao uma selecao em andamento e cancelada como antes */
+void TelaPartida::relogioClicado()
+{
+    if (partida == nullptr || partida->terminou() || !opcoes.getRelogioLigado()) {
+        return;
+    }
+    if (partida->getHumano().getHeroi().getPersonagem() != PERSONAGEM_DO_TEMPO || falaDoCronos->estaFalando()) {
+        return;
+    }
+    // A ponta do balao toca o alto do retrato do Cronos
+    falaDoCronos->falarEm(botaoHeroiJogador->mapTo(this, QPoint(CENTRO_DO_RETRATO_X, 0)));
 }
 
 // ------------------- CLIQUES NAS CARTAS --- //
@@ -395,6 +449,7 @@ void TelaPartida::cartaDaMaoClicada(int indice)
     if (!humanoPodeAgir()) {
         return;
     }
+    guardarPosicoes();
     if (modo == ModoSelecao::Carta && indice == indiceSelecionado) {
         cancelarSelecao();
         mostrarMensagem("");
@@ -426,6 +481,7 @@ void TelaPartida::criaturaAliadaClicada(int indice)
     if (!humanoPodeAgir()) {
         return;
     }
+    guardarPosicoes();
     Criatura* criatura = partida->getHumano().getMesa().criaturaEm(indice);
     if (criatura == nullptr) {
         return;
@@ -457,6 +513,7 @@ void TelaPartida::criaturaInimigaClicada(int indice)
     if (!humanoPodeAgir()) {
         return;
     }
+    guardarPosicoes();
     Criatura* criatura = partida->getIA().getMesa().criaturaEm(indice);
     if (criatura == nullptr) {
         return;
@@ -508,6 +565,9 @@ void TelaPartida::concluirAcao(bool aceita, const QString& recusa)
         mostrarMensagem(recusa);
     }
     atualizar();
+    if (aceita) {
+        mostrarEventos();
+    }
     verificarFim();
 }
 
@@ -975,4 +1035,85 @@ QString TelaPartida::estadoDaCriatura(const Criatura& criatura, bool doJogador) 
 QString TelaPartida::caminhoDoFundo() const
 {
     return CAMINHO_FUNDO_MESA;
+}
+
+// ------------------- BALOES --- //
+
+void TelaPartida::guardarPosicoes()
+{
+    cartasAntes.clear();
+    posicoesAntes.clear();
+    std::vector<WidgetCarta*> mesas = juntarMesas(mesaIA, mesaJogador);
+    for (int i = 0; i < static_cast<int>(mesas.size()); i++) {
+        if (mesas[i]->isVisible() && mesas[i]->getCarta() != nullptr) {
+            cartasAntes.push_back(mesas[i]->getCarta());
+            posicoesAntes.push_back(mesas[i]->mapTo(this, mesas[i]->rect().center()));
+        }
+    }
+}
+
+/* Os eventos vem na ordem em que aconteceram; o atraso so cresce quando o mesmo alvo se repete */
+void TelaPartida::mostrarEventos()
+{
+    std::vector<EventoBatalha> eventos = partida->consumirEventos();
+    if (eventos.empty()) {
+        return;
+    }
+    // atualizar() ja trocou as cartas das fileiras: refaz o layout agora para as posicoes valerem
+    fileiraMesaIA->activate();
+    fileiraMesaJogador->activate();
+
+    for (int i = 0; i < static_cast<int>(eventos.size()); i++) {
+        const Alvo& alvo = eventos[i].getAlvo();
+        QPoint posicao;
+        if (!posicaoDoAlvo(alvo, posicao)) {
+            continue;
+        }
+        int naFila = 0;
+        for (int j = 0; j < i; j++) {
+            const Alvo& anterior = eventos[j].getAlvo();
+            if (anterior.getCriatura() == alvo.getCriatura() && anterior.getHeroi() == alvo.getHeroi()) {
+                naFila++;
+            }
+        }
+        // Pai = esta tela: o balao fica por cima de tudo e e apagado junto com ela
+        new BalaoDeValor(QString::fromStdString(eventos[i].texto()), corDoEvento(eventos[i].getTipo()), posicao,
+                         naFila * INTERVALO_FILA_MS, this);
+    }
+}
+
+bool TelaPartida::posicaoDoAlvo(const Alvo& alvo, QPoint& posicao) const
+{
+    if (alvo.ehHeroi()) {
+        QPushButton* botao = (alvo.getHeroi() == &partida->getIA().getHeroi()) ? botaoHeroiIA : botaoHeroiJogador;
+        posicao = botao->mapTo(this, QPoint(CENTRO_DO_RETRATO_X, botao->height() / 2));
+        return true;
+    }
+    if (!alvo.ehCriatura()) {
+        return false;
+    }
+    const Carta* carta = alvo.getCriatura();
+    std::vector<WidgetCarta*> mesas = juntarMesas(mesaIA, mesaJogador);
+    for (int i = 0; i < static_cast<int>(mesas.size()); i++) {
+        if (mesas[i]->isVisible() && mesas[i]->getCarta() == carta) {
+            posicao = mesas[i]->mapTo(this, mesas[i]->rect().center());
+            return true;
+        }
+    }
+    // Saiu da mesa (morreu): usa onde ela estava antes da acao
+    for (int i = 0; i < static_cast<int>(cartasAntes.size()); i++) {
+        if (cartasAntes[i] == carta) {
+            posicao = posicoesAntes[i];
+            return true;
+        }
+    }
+    return false;
+}
+
+void TelaPartida::apagarBaloes()
+{
+    QList<BalaoDeValor*> baloes = findChildren<BalaoDeValor*>();
+    for (int i = 0; i < baloes.size(); i++) {
+        delete baloes[i];
+    }
 }

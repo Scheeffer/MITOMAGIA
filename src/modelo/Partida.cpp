@@ -23,7 +23,8 @@ Partida::Partida(Catalogo& catalogo, const std::string& personagem)
       resultado(ResultadoPartida::EmAndamento),
       log(),
       gerador(),
-      catalogo(catalogo)
+      catalogo(catalogo),
+      eventos()
 {
     criarJogadores(personagem);
 }
@@ -36,7 +37,8 @@ Partida::Partida(Catalogo& catalogo, const std::string& personagem, int semente)
       resultado(ResultadoPartida::EmAndamento),
       log(),
       gerador(semente),
-      catalogo(catalogo)
+      catalogo(catalogo),
+      eventos()
 {
     criarJogadores(personagem);
 }
@@ -153,9 +155,20 @@ bool Partida::atacar(int atacante, int defensor)
     Criatura* criaturaAtacante = jogador.getMesa().criaturaEm(atacante);
     Criatura* criaturaDefensora = adversario.getMesa().criaturaEm(defensor);
 
+    // Criatura::atacar aplica os dois danos por dentro (RN23): os eventos saem do
+    // estado lido antes, primeiro o do defensor, depois o do contra-ataque
+    Alvo alvoDefensor(*criaturaDefensora);
+    Alvo alvoAtacante(*criaturaAtacante);
+    int vidaDefensor = alvoDefensor.vidaAtual();
+    bool defensorProtegido = alvoDefensor.estaProtegido();
+    int vidaAtacante = alvoAtacante.vidaAtual();
+    bool atacanteProtegido = alvoAtacante.estaProtegido();
+
     // Cada lado soma o dano efetivo que causou: o atacante no ataque, o defensor no contra-ataque
     int danoSofrido = 0;
     int danoCausado = criaturaAtacante->atacar(*criaturaDefensora, danoSofrido);
+    registrarDano(alvoDefensor, vidaDefensor, 0, defensorProtegido);
+    registrarDano(alvoAtacante, vidaAtacante, 0, atacanteProtegido);
     jogador.registrarDanoCausado(danoCausado);
     adversario.registrarDanoCausado(danoSofrido);
     log.registrar(nomeComDono(*criaturaAtacante, jogador) + " ataca " + nomeComDono(*criaturaDefensora, adversario));
@@ -173,8 +186,12 @@ bool Partida::atacar(int atacante)
     Jogador& jogador = jogadorDaVez();
     Jogador& adversario = adversarioDe(jogador);
     Criatura* criaturaAtacante = jogador.getMesa().criaturaEm(atacante);
+    Alvo alvoHeroi(adversario.getHeroi());
+    int vidaAntes = alvoHeroi.vidaAtual();
+    int escudoAntes = alvoHeroi.escudoAtual();
 
     jogador.registrarDanoCausado(criaturaAtacante->atacar(adversario.getHeroi()));
+    registrarDano(alvoHeroi, vidaAntes, escudoAntes, false);
     log.registrar(nomeComDono(*criaturaAtacante, jogador) + " ataca " + adversario.getHeroi().getPersonagem()
                   + " (" + std::to_string(criaturaAtacante->getAtaque()) + " de dano)");
 
@@ -192,7 +209,7 @@ bool Partida::usarPoder(const Alvo& alvo)
 
     jogador.getTesouro().pagar(heroi.getCustoPoder());
     heroi.marcarPoderUsado();
-    jogador.registrarDanoCausado(alvo.receberDano(heroi.getDanoPoder()));
+    causarDano(jogador, alvo, heroi.getDanoPoder());
     log.registrar(heroi.getPersonagem() + " usa o poder em " + alvo.descricao() + " ("
                   + std::to_string(heroi.getDanoPoder()) + " de dano)");
 
@@ -225,6 +242,60 @@ void Partida::comprarCarta(Jogador& jogador)
     } else {
         log.registrar(jogador.getNome() + " não tem cartas para comprar");
     }
+}
+
+/* Polimorfismo: a Partida nao sabe que quem esta na vez e um JogadorIA e nao usa
+   dynamic_cast; so pede a proxima acao pela referencia de Jogador (o humano devolve false) */
+bool Partida::executarAcaoAutomatica()
+{
+    if (terminou()) {
+        return false;
+    }
+    return jogadorDaVez().executarProximaAcao(*this);
+}
+
+// ------------------- MUDANCAS DE VIDA, ESCUDO E BONUS --- //
+
+/* O estado e lido antes de aplicar: o evento diz o que mudou de fato.
+   A estatistica soma so o dano efetivo no heroi e nas criaturas do adversario */
+int Partida::causarDano(Jogador& autor, const Alvo& alvo, int dano)
+{
+    bool noAdversario = pertenceA(alvo, adversarioDe(autor));
+    int vidaAntes = alvo.vidaAtual();
+    int escudoAntes = alvo.escudoAtual();
+    bool protegidoAntes = alvo.estaProtegido();
+
+    int efetivo = alvo.receberDano(dano);
+    registrarDano(alvo, vidaAntes, escudoAntes, protegidoAntes);
+    if (noAdversario) {
+        autor.registrarDanoCausado(efetivo);
+    }
+    return efetivo;
+}
+
+/* Cura que nao recupera nada (vida cheia) nao gera evento */
+int Partida::curar(const Alvo& alvo, int quantidade)
+{
+    int vidaAntes = alvo.vidaAtual();
+    alvo.curar(quantidade);
+    int recuperado = alvo.vidaAtual() - vidaAntes;
+    if (recuperado > 0) {
+        eventos.push_back(EventoBatalha(alvo, TipoEventoBatalha::Cura, recuperado));
+    }
+    return recuperado;
+}
+
+void Partida::aplicarBuff(Criatura& criatura, const Atributos& bonus)
+{
+    criatura.aplicarBuff(bonus);
+    eventos.push_back(EventoBatalha(Alvo(criatura), bonus));
+}
+
+std::vector<EventoBatalha> Partida::consumirEventos()
+{
+    std::vector<EventoBatalha> consumidos = eventos;
+    eventos.clear();
+    return consumidos;
 }
 
 // ------------------- CONSULTA DAS ACOES (SEM ALTERAR NADA) --- //
@@ -432,6 +503,33 @@ bool Partida::resolverMortesDe(Jogador& jogador)
 std::string Partida::nomeComDono(const Criatura& criatura, const Jogador& dono) const
 {
     return criatura.getNome() + " (" + dono.getNome() + ")";
+}
+
+/* A Protecao absorve o golpe inteiro: so esse evento, sem "-0" */
+void Partida::registrarDano(const Alvo& alvo, int vidaAntes, int escudoAntes, bool protegidoAntes)
+{
+    if (protegidoAntes && !alvo.estaProtegido()) {
+        eventos.push_back(EventoBatalha(alvo, TipoEventoBatalha::ProtecaoPerdida, 0));
+    }
+    int escudoPerdido = escudoAntes - alvo.escudoAtual();
+    if (escudoPerdido > 0) {
+        eventos.push_back(EventoBatalha(alvo, TipoEventoBatalha::DanoEscudo, escudoPerdido));
+    }
+    int vidaPerdida = vidaAntes - alvo.vidaAtual();
+    if (vidaPerdida > 0) {
+        eventos.push_back(EventoBatalha(alvo, TipoEventoBatalha::DanoVida, vidaPerdida));
+    }
+}
+
+bool Partida::pertenceA(const Alvo& alvo, const Jogador& jogador) const
+{
+    if (alvo.ehHeroi()) {
+        return alvo.getHeroi() == &jogador.getHeroi();
+    }
+    if (alvo.ehCriatura()) {
+        return jogador.getMesa().contem(alvo.getCriatura());
+    }
+    return false;
 }
 
 /* Morte dos dois herois ao mesmo tempo: vence quem esta na vez */

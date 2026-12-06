@@ -25,6 +25,9 @@ void testarZonas(Verificador& verificador);
 /* Partida: turno, combate, efeitos, gatilhos e partidas simuladas contra a IA */
 void testarPartida(Verificador& verificador);
 
+/* Eventos de batalha (baloes): dano, escudo, cura, bonus, Protecao e a ordem deles */
+void testarEventos(Verificador& verificador);
+
 /* Persistencia: cartas.txt, herois.txt, historico e opcoes */
 void testarPersistencia(Verificador& verificador);
 

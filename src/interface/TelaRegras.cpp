@@ -2,6 +2,9 @@
 
 #include "Estilo.h"
 
+#include "modelo/Alvo.h"
+#include "modelo/Atributos.h"
+#include "modelo/EventoBatalha.h"
 #include "modelo/Heroi.h"
 #include "modelo/Tesouro.h"
 #include "persistencia/Catalogo.h"
@@ -63,6 +66,26 @@ const char* const TEXTO_PALAVRAS =
     "ou enquanto a criatura estiver na mesa.<br><br>"
     "Passe o mouse sobre uma carta para ler o efeito dela.";
 
+// ------------------- AUXILIARES DO ARQUIVO --- //
+
+/* Um exemplo de balao com a cor do jogo, seguido do que ele significa */
+QString exemploDeBalao(const EventoBatalha& evento, const QString& significado)
+{
+    return "<b style='color: " + corDoEvento(evento.getTipo()).name() + ";'>"
+           + QString::fromStdString(evento.texto()).toHtmlEscaped() + "</b> " + significado;
+}
+
+/* Legenda dos 5 baloes da partida; o texto de cada um vem do proprio EventoBatalha */
+QString legendaDosBaloes()
+{
+    return "<br><br><b>Balões:</b> "
+           + exemploDeBalao(EventoBatalha(Alvo(), TipoEventoBatalha::DanoVida, 3), "vida") + " · "
+           + exemploDeBalao(EventoBatalha(Alvo(), TipoEventoBatalha::DanoEscudo, 2), "escudo") + " · "
+           + exemploDeBalao(EventoBatalha(Alvo(), TipoEventoBatalha::Cura, 2), "cura") + " · "
+           + exemploDeBalao(EventoBatalha(Alvo(), Atributos(2, 0)), "bônus") + " · "
+           + exemploDeBalao(EventoBatalha(Alvo(), TipoEventoBatalha::ProtecaoPerdida, 0), "(golpe absorvido)");
+}
+
 // ------------------- CONSTRUTOR --- //
 
 TelaRegras::TelaRegras(const Catalogo& catalogo, QWidget* parent)
@@ -80,7 +103,7 @@ TelaRegras::TelaRegras(const Catalogo& catalogo, QWidget* parent)
     blocos.push_back(criarBloco("1. Objetivo", TEXTO_OBJETIVO));
     blocos.push_back(criarBloco("2. Dracmas, renda e estoque", TEXTO_DRACMAS));
     blocos.push_back(criarBloco("3. Turno e relógio", TEXTO_TURNO));
-    blocos.push_back(criarBloco("4. Mulligan e combate", TEXTO_COMBATE));
+    blocos.push_back(criarBloco("4. Mulligan e combate", QString(TEXTO_COMBATE) + legendaDosBaloes()));
     blocos.push_back(criarBloco("5. Palavras-chave e gatilhos", TEXTO_PALAVRAS));
     blocos.push_back(criarBloco("6. As três classes", textoDasClasses()));
 

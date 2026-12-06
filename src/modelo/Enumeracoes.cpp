@@ -91,6 +91,18 @@ std::string paraTexto(ResultadoPartida valor)
     return "";
 }
 
+std::string paraTexto(TipoEventoBatalha valor)
+{
+    switch (valor) {
+    case TipoEventoBatalha::DanoVida:        return "DanoVida";
+    case TipoEventoBatalha::DanoEscudo:      return "DanoEscudo";
+    case TipoEventoBatalha::Cura:            return "Cura";
+    case TipoEventoBatalha::Bonus:           return "Bonus";
+    case TipoEventoBatalha::ProtecaoPerdida: return "ProtecaoPerdida";
+    }
+    return "";
+}
+
 // ------------------- CONVERSAO DE TEXTO --- //
 // Compara com paraTexto() de cada valor: o texto de cada valor fica escrito
 // num lugar so, e ida e volta sempre concordam.

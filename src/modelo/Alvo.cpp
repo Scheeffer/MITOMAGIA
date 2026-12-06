@@ -62,6 +62,30 @@ bool Alvo::ehValido() const
     return ehCriatura() || ehHeroi();
 }
 
+int Alvo::vidaAtual() const
+{
+    if (criatura != nullptr) {
+        return criatura->getVida();
+    }
+    if (heroi != nullptr) {
+        return heroi->getVida();
+    }
+    return 0;
+}
+
+int Alvo::escudoAtual() const
+{
+    if (heroi != nullptr) {
+        return heroi->getEscudo();
+    }
+    return 0;
+}
+
+bool Alvo::estaProtegido() const
+{
+    return criatura != nullptr && criatura->estaProtegida();
+}
+
 std::string Alvo::descricao() const
 {
     if (criatura != nullptr) {

@@ -17,6 +17,13 @@ const char* const COR_DEUS = "#c99a2e";
 const char* const COR_SEMIDEUS = "#3f7fd0";
 const char* const COR_TITA = "#b06a3b";
 
+// Baloes de batalha: legiveis sobre a pilula escura e diferentes das cores das classes
+const char* const COR_EVENTO_DANO_VIDA = "#ff5a5a";
+const char* const COR_EVENTO_DANO_ESCUDO = "#6fd0ff";
+const char* const COR_EVENTO_CURA = "#5ee07a";
+const char* const COR_EVENTO_BONUS = "#c69cff";
+const char* const COR_EVENTO_PROTECAO = "#ffd166";
+
 const char* const COR_BORDA_HEROI = "#11151f";
 const char* const COR_BORDA_ALVO = "#ff5a36";
 const int ESPESSURA_BORDA_HEROI = 2;
@@ -157,6 +164,18 @@ QString identidadeDaClasse(ClasseHeroi classe)
     case ClasseHeroi::Tita:     return "Defesa e controle da renda do adversário";
     }
     return "";
+}
+
+QColor corDoEvento(TipoEventoBatalha tipo)
+{
+    switch (tipo) {
+    case TipoEventoBatalha::DanoVida:        return QColor(COR_EVENTO_DANO_VIDA);
+    case TipoEventoBatalha::DanoEscudo:      return QColor(COR_EVENTO_DANO_ESCUDO);
+    case TipoEventoBatalha::Cura:            return QColor(COR_EVENTO_CURA);
+    case TipoEventoBatalha::Bonus:           return QColor(COR_EVENTO_BONUS);
+    case TipoEventoBatalha::ProtecaoPerdida: return QColor(COR_EVENTO_PROTECAO);
+    }
+    return QColor(COR_EVENTO_DANO_VIDA);
 }
 
 // ------------------- ARTE (RECURSOS DO QT) --- //

@@ -68,9 +68,6 @@ private:
 
     /* Parte do texto que descreve o gatilho (ex.: "Ao entrar em campo: ") */
     std::string textoDoGatilho() const;
-
-    /* Vida atual do alvo (heroi ou criatura), para o log mostrar quanto a cura recuperou de fato */
-    int vidaDoAlvo(const Alvo& alvoEscolhido) const;
 };
 
 // ------------------- OPERADOR DE SAIDA --- //

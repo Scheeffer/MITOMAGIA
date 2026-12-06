@@ -44,6 +44,7 @@ set(FONTES_MODELO
     src/modelo/PilhaDeCartas.h         src/modelo/PilhaDeCartas.cpp
     src/modelo/Mesa.h                  src/modelo/Mesa.cpp
     src/modelo/LogPartida.h            src/modelo/LogPartida.cpp
+    src/modelo/EventoBatalha.h         src/modelo/EventoBatalha.cpp
     src/modelo/Jogador.h               src/modelo/Jogador.cpp
     src/modelo/JogadorHumano.h         src/modelo/JogadorHumano.cpp
     src/modelo/JogadorIA.h             src/modelo/JogadorIA.cpp
@@ -81,6 +82,10 @@ set(FONTES_INTERFACE
     src/interface/Estilo.h             src/interface/Estilo.cpp
     src/interface/WidgetCarta.h        src/interface/WidgetCarta.cpp
     src/interface/TelaComFundo.h       src/interface/TelaComFundo.cpp
+    src/interface/BalaoDeValor.h       src/interface/BalaoDeValor.cpp
+    src/interface/BalaoDeFala.h        src/interface/BalaoDeFala.cpp
+    src/interface/RotuloClicavel.h     src/interface/RotuloClicavel.cpp
+    src/interface/DialogoManual.h      src/interface/DialogoManual.cpp
     src/interface/TelaMenu.h           src/interface/TelaMenu.cpp
     src/interface/TelaSelecaoHeroi.h   src/interface/TelaSelecaoHeroi.cpp
     src/interface/TelaMulligan.h       src/interface/TelaMulligan.cpp
@@ -141,6 +146,7 @@ set(FONTES_TESTES
     testes/TestesCartas.cpp
     testes/TestesZonas.cpp
     testes/TestesPartida.cpp
+    testes/TestesEventos.cpp
     testes/TestesPersistencia.cpp
 )
 

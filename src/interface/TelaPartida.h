@@ -5,10 +5,13 @@
 
 #include "modelo/Alvo.h"
 
+#include <QPoint>
 #include <QString>
 
 #include <vector>
 
+class BalaoDeFala;
+class Carta;
 class Criatura;
 class Heroi;
 class Jogador;
@@ -24,6 +27,7 @@ class QPushButton;
 class QSpinBox;
 class QTabWidget;
 class QTimer;
+class RotuloClicavel;
 class WidgetCarta;
 
 // ------------------- MODO DE SELECAO --- //
@@ -40,6 +44,8 @@ enum class ModoSelecao { Nenhum, Carta, Ataque, Poder };
 // Timers: timerTurno conta os 60 s de cada turno (vale tambem para a IA, RN07;
 // pode ser desligado na aba Opcoes) e timerIA da a pausa antes de cada acao da
 // IA (uma por disparo, DP05).
+// Baloes: depois de cada acao aceita (do jogador ou da IA), a tela pede a
+// Partida os eventos de batalha e mostra um BalaoDeValor sobre cada alvo.
 
 class TelaPartida : public TelaComFundo
 {
@@ -90,6 +96,9 @@ private slots:
     /* Disparo do timerIA: a IA faz UMA acao (ou encerra o turno se nao houver o que fazer) */
     void executarAcaoIA();
 
+    /* Easter egg: clique no relogio com o Cronos como heroi (e o relogio ligado) faz o Cronos falar */
+    void relogioClicado();
+
 private:
     const int SEGUNDOS_POR_TURNO = 60;
     const int UM_SEGUNDO_MS = 1000;
@@ -117,7 +126,7 @@ private:
     std::vector<WidgetCarta*> mesaIA;
 
     QLabel* rotuloTurno;
-    QLabel* rotuloTempo;
+    RotuloClicavel* rotuloTempo;
     QLabel* rotuloMensagem;
     QPushButton* botaoEncerrar;
 
@@ -133,6 +142,13 @@ private:
     QSpinBox* campoPausa;
     QCheckBox* caixaRelogio;
     QLabel* rotuloSemente;
+
+    // Fala do Cronos (easter egg): um balao so, reaproveitado; enquanto aparece, outro nao sai
+    BalaoDeFala* falaDoCronos;
+
+    // Posicao de cada criatura na tela antes da acao: o balao de quem morreu sai ali
+    std::vector<const Carta*> cartasAntes;
+    std::vector<QPoint> posicoesAntes;
 
     // ------------------- MONTAGEM --- //
 
@@ -207,6 +223,20 @@ private:
     void mostrarMensagem(const QString& mensagem);
     QString textoDosRecursos(const Jogador& jogador, bool mostrarMao) const;
     QString estadoDaCriatura(const Criatura& criatura, bool doJogador) const;
+
+    // ------------------- BALOES --- //
+
+    /* Antes de cada acao: guarda onde esta cada criatura das duas mesas */
+    void guardarPosicoes();
+
+    /* Depois de cada acao aceita: um balao por evento, em fila (0,15 s) quando o alvo se repete */
+    void mostrarEventos();
+
+    /* Centro do alvo na tela; a criatura que saiu da mesa usa a posicao guardada. false se nao achar */
+    bool posicaoDoAlvo(const Alvo& alvo, QPoint& posicao) const;
+
+    /* Apaga os baloes que ainda estiverem na tela */
+    void apagarBaloes();
 };
 
 #endif // TELAPARTIDA_H

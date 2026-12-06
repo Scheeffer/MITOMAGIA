@@ -9,7 +9,8 @@ class QLabel;
 // ------------------- TELA RESULTADO --- //
 // Vitoria ou derrota com o resumo da partida (RF14): turnos, dano causado e
 // cartas jogadas. Guarda so um ponteiro para a Partida, que pertence a
-// JanelaPrincipal.
+// JanelaPrincipal. Easter eggs: uma frase especial abaixo do titulo quando se
+// vence sem perder vida ou se desiste antes de terminar o primeiro turno.
 
 class TelaResultado : public TelaComFundo
 {
@@ -35,6 +36,7 @@ protected:
 private:
     Partida* partida;
     QLabel* titulo;
+    QLabel* fraseEspecial;
     QLabel* confronto;
     QLabel* resumo;
 };

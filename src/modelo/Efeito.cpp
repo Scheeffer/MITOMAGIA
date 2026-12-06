@@ -60,16 +60,14 @@ void Efeito::aplicar(Partida& partida, Jogador& dono, const Alvo& alvoEscolhido,
     switch (tipo) {
     case TipoEfeito::Dano:
         if (destino.ehValido()) {
-            // A estatistica soma so o dano efetivo; o log mostra o dano da carta
-            dono.registrarDanoCausado(destino.receberDano(valor));
+            // A Partida aplica, registra o evento e soma o dano efetivo; o log mostra o dano da carta
+            partida.causarDano(dono, destino, valor);
             log.registrar("  " + destino.descricao() + " recebe " + std::to_string(valor) + " de dano");
         }
         break;
     case TipoEfeito::Cura:
         if (destino.ehValido()) {
-            int vidaAntes = vidaDoAlvo(destino);
-            destino.curar(valor);
-            int recuperado = vidaDoAlvo(destino) - vidaAntes;
+            int recuperado = partida.curar(destino, valor);
             log.registrar("  " + destino.descricao() + " recupera " + std::to_string(recuperado) + " de vida");
         }
         break;
@@ -88,7 +86,7 @@ void Efeito::aplicar(Partida& partida, Jogador& dono, const Alvo& alvoEscolhido,
     }
     case TipoEfeito::Buff:
         if (destino.ehCriatura()) {
-            destino.getCriatura()->aplicarBuff(bonus);
+            partida.aplicarBuff(*destino.getCriatura(), bonus);
             log.registrar("  " + destino.descricao() + " fica mais forte");
         }
         break;
@@ -189,17 +187,6 @@ TipoAlvo Efeito::getTipoAlvo() const
 int Efeito::getDuracao() const
 {
     return duracao;
-}
-
-int Efeito::vidaDoAlvo(const Alvo& alvoEscolhido) const
-{
-    if (alvoEscolhido.ehHeroi()) {
-        return alvoEscolhido.getHeroi()->getVida();
-    }
-    if (alvoEscolhido.ehCriatura()) {
-        return alvoEscolhido.getCriatura()->getVida();
-    }
-    return 0;
 }
 
 // ------------------- TEXTO DA CARTA --- //

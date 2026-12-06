@@ -1,6 +1,8 @@
 #include "TelaMenu.h"
 
+#include "DialogoManual.h"
 #include "Estilo.h"
+#include "RotuloClicavel.h"
 
 #include <QFrame>
 #include <QLabel>
@@ -32,7 +34,8 @@ TelaMenu::TelaMenu(QWidget* parent)
     titulo->setStyleSheet(QString("color: ") + COR_TITULO + "; "
                           + estiloDaFonte(PapelDaFonte::Titulo, TAMANHO_TITULO));
 
-    QLabel* subtitulo = new QLabel("Deuses, semideuses e titãs. E parece que ninguém leu o manual.");
+    // Parece um texto comum (sem cursor de mao); o clique abre O Manual
+    RotuloClicavel* subtitulo = new RotuloClicavel("Deuses, semideuses e titãs. E parece que ninguém leu o manual.");
     subtitulo->setAlignment(Qt::AlignCenter);
     subtitulo->setStyleSheet(estiloDaFonte(PapelDaFonte::Subtitulo, TAMANHO_SUBTITULO));
 
@@ -74,6 +77,15 @@ TelaMenu::TelaMenu(QWidget* parent)
     connect(botaoRegras, &QPushButton::clicked, this, &TelaMenu::regrasPedido);
     connect(botaoHistorico, &QPushButton::clicked, this, &TelaMenu::historicoPedido);
     connect(botaoSair, &QPushButton::clicked, this, &TelaMenu::sairPedido);
+    connect(subtitulo, &RotuloClicavel::clicado, this, &TelaMenu::abrirManual);
+}
+
+// ------------------- SLOTS --- //
+
+void TelaMenu::abrirManual()
+{
+    DialogoManual manual(this);
+    manual.exec();
 }
 
 // ------------------- FUNDO --- //

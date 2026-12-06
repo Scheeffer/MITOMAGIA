@@ -21,6 +21,12 @@ const int MARGEM_HORIZONTAL_PAINEL = 56;
 const int MARGEM_VERTICAL_PAINEL = 32;
 const char* const COR_VITORIA = "#ffd400";
 const char* const COR_DERROTA = "#e0524a";
+const int TAMANHO_FRASE_ESPECIAL = 20;
+const char* const COR_FRASE_ESPECIAL = "#f3d58a";
+const char* const FRASE_SEM_PERDER_VIDA = "Nem Aquiles foi tão invulnerável";
+const char* const FRASE_DESISTENCIA_RAPIDA = "Nem Ícaro caiu tão rápido";
+const int PRIMEIRO_TURNO = 1;
+const int SEGUNDO_TURNO = 2;
 
 // ------------------- AUXILIARES DO ARQUIVO --- //
 
@@ -30,16 +36,39 @@ QString descricaoDoHeroi(const Heroi& heroi)
     return QString::fromStdString(heroi.getPersonagem()) + " (" + nomeDaClasse(heroi.getClasse()) + ")";
 }
 
+/* Easter egg 2: venceu e o heroi terminou com a vida cheia (o escudo pode ter caido) */
+bool venceuSemPerderVida(const Partida& partida)
+{
+    const Heroi& heroi = partida.getHumano().getHeroi();
+    return partida.getResultado() == ResultadoPartida::Vitoria && heroi.getVida() == heroi.getVidaMaxima();
+}
+
+/* Easter egg 3: desistiu (perdeu com o heroi vivo) antes de terminar o primeiro turno dele. Isso vale no
+   turno 1 (o dele, ou o da IA, se ela comecou) e no turno 2 se o 2 for o dele (a IA comecou) */
+bool desistiuNoPrimeiroTurno(const Partida& partida)
+{
+    bool desistiu = partida.getResultado() == ResultadoPartida::Derrota
+                 && partida.getHumano().getHeroi().getVida() > 0;
+    bool primeiroTurnoDoHumano = partida.getTurno() == PRIMEIRO_TURNO
+                              || (partida.getTurno() == SEGUNDO_TURNO && partida.ehVezDoHumano());
+    return desistiu && primeiroTurnoDoHumano;
+}
+
 // ------------------- CONSTRUTOR --- //
 
 TelaResultado::TelaResultado(QWidget* parent)
     : TelaComFundo(parent),
       partida(nullptr),
       titulo(new QLabel),
+      fraseEspecial(new QLabel),
       confronto(new QLabel),
       resumo(new QLabel)
 {
     titulo->setAlignment(Qt::AlignCenter);
+    fraseEspecial->setAlignment(Qt::AlignCenter);
+    fraseEspecial->setStyleSheet(QString("color: ") + COR_FRASE_ESPECIAL + "; "
+                                 + estiloDaFonte(PapelDaFonte::Subtitulo, TAMANHO_FRASE_ESPECIAL));
+    fraseEspecial->hide();
     confronto->setAlignment(Qt::AlignCenter);
     confronto->setStyleSheet(estiloDaFonte(PapelDaFonte::TextoNegrito, TAMANHO_CONFRONTO));
     resumo->setAlignment(Qt::AlignCenter);
@@ -52,6 +81,7 @@ TelaResultado::TelaResultado(QWidget* parent)
     conteudo->setContentsMargins(MARGEM_HORIZONTAL_PAINEL, MARGEM_VERTICAL_PAINEL, MARGEM_HORIZONTAL_PAINEL,
                                  MARGEM_VERTICAL_PAINEL);
     conteudo->addWidget(titulo);
+    conteudo->addWidget(fraseEspecial);
     conteudo->addWidget(confronto);
     conteudo->addSpacing(ESPACO);
     conteudo->addWidget(resumo);
@@ -81,6 +111,14 @@ void TelaResultado::mostrar(Partida* novaPartida)
     titulo->setText(venceu ? "Vitória!" : "Derrota!");
     titulo->setStyleSheet(estiloDaFonte(PapelDaFonte::Titulo, TAMANHO_TITULO) + " color: "
                           + (venceu ? COR_VITORIA : COR_DERROTA) + ";");
+    if (venceuSemPerderVida(*partida)) {
+        fraseEspecial->setText(FRASE_SEM_PERDER_VIDA);
+    } else if (desistiuNoPrimeiroTurno(*partida)) {
+        fraseEspecial->setText(FRASE_DESISTENCIA_RAPIDA);
+    } else {
+        fraseEspecial->setText("");
+    }
+    fraseEspecial->setVisible(!fraseEspecial->text().isEmpty());
     confronto->setText(descricaoDoHeroi(humano.getHeroi()) + "  x  " + descricaoDoHeroi(ia.getHeroi()));
     resumo->setText("Turnos: " + QString::number(partida->getTurno())
                     + "\nDano causado: você " + QString::number(humano.getDanoCausado()) + " · IA "
