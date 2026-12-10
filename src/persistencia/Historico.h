@@ -23,6 +23,9 @@ public:
     /* Grava todos os registros, um por linha; false se o arquivo nao abrir */
     bool salvar(const std::string& caminho) const;
 
+    /* Testa se da para gravar, sem mudar o conteudo; cria o arquivo vazio se ele nao existir */
+    bool podeGravar(const std::string& caminho) const;
+
     /* Troca os registros pelos do arquivo; false se nao abrir (ex.: primeira execucao) */
     bool carregar(const std::string& caminho);
 

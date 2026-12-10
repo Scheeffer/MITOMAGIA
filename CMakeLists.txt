@@ -4,7 +4,7 @@
 #   mitomagia         o jogo (MITOMAGIA.exe), com a interface em Qt Widgets
 #   mitomagia_testes  testes do modelo no console, sem framework externo
 # Auxiliares: mitomagia_dados (copia dados/), mitomagia_recurso (icone e versao
-# do .exe, so no Windows) e pacote (pasta para rodar sem o Qt, fora do build normal).
+# do .exe, so no Windows) e pacote (pasta e zip para jogar sem o Qt, fora do build normal).
 
 cmake_minimum_required(VERSION 3.16)
 
@@ -160,23 +160,56 @@ add_dependencies(mitomagia_testes mitomagia_dados)
 enable_testing()
 add_test(NAME mitomagia_testes COMMAND mitomagia_testes WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
 
-# ------------------- PACOTE DE RESERVA (APRESENTACAO) --- #
+# ------------------- PACOTE PORTATIL (ZIP) --- #
 # Fora do build normal: "cmake --build <pasta de build> --target pacote" (no
-# Qt Creator: botao direito no alvo pacote -> Compilar). Monta a pasta
-# <pasta de build>/MITOMAGIA_pacote, que roda num Windows sem o Qt: o jogo, as
-# DLLs do Qt e do compilador (windeployqt do proprio kit), a pasta dados/ e os
-# arquivos de pacote/ (LEIAME.txt e o atalho da semente da demo). A pasta gerada
-# nao entra no git.
-set(PASTA_PACOTE ${CMAKE_CURRENT_BINARY_DIR}/MITOMAGIA_pacote)
-add_custom_target(pacote
-    COMMAND ${CMAKE_COMMAND} -E remove_directory ${PASTA_PACOTE}
-    COMMAND ${CMAKE_COMMAND} -E make_directory ${PASTA_PACOTE}
-    COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:mitomagia> ${PASTA_PACOTE}
-    COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_CURRENT_SOURCE_DIR}/dados ${PASTA_PACOTE}/dados
-    COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_CURRENT_SOURCE_DIR}/pacote ${PASTA_PACOTE}
-    COMMAND $<TARGET_FILE:Qt6::windeployqt> --no-translations --no-system-d3d-compiler --no-opengl-sw
-            --compiler-runtime ${PASTA_PACOTE}/$<TARGET_FILE_NAME:mitomagia>
-    DEPENDS mitomagia
-    COMMENT "Montando o pacote de reserva em ${PASTA_PACOTE}"
-    VERBATIM
+# Qt Creator, na configuracao Release: botao direito no alvo pacote -> Compilar).
+# Gera na pasta de build, com a versao do project():
+#   MITOMAGIA_v<versao>/              roda num Windows sem o Qt: o jogo, as DLLs do
+#                                     Qt e do compilador (windeployqt do proprio
+#                                     kit), dados/, licencas/ e os arquivos de
+#                                     pacote/ (LEIAME.txt e o atalho da demo)
+#   MITOMAGIA_v<versao>_windows.zip   a mesma pasta, para entregar ou baixar
+# Nenhum dos dois entra no git.
+set(NOME_PACOTE ${PROJECT_NAME}_v${PROJECT_VERSION})
+set(PASTA_PACOTE ${CMAKE_CURRENT_BINARY_DIR}/${NOME_PACOTE})
+set(ZIP_PACOTE ${CMAKE_CURRENT_BINARY_DIR}/${NOME_PACOTE}_windows.zip)
+
+# Partes do Qt que o windeployqt copiaria e o jogo nao usa: rede (com tls,
+# networkinformation e generic, que so existem para ela) e imagens SVG e GIF.
+# O jogo so abre PNG, JPG e ICO.
+set(PARTES_SEM_USO --no-network --no-svg
+    --skip-plugin-types tls,networkinformation,generic,iconengines
+    --exclude-plugins qsvg,qgif
 )
+
+if(CMAKE_BUILD_TYPE STREQUAL "Release")
+    add_custom_target(pacote
+        COMMAND ${CMAKE_COMMAND} -E remove_directory ${PASTA_PACOTE}
+        COMMAND ${CMAKE_COMMAND} -E rm -f ${ZIP_PACOTE}
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${PASTA_PACOTE}/licencas
+        COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:mitomagia> ${PASTA_PACOTE}
+        COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_CURRENT_SOURCE_DIR}/dados ${PASTA_PACOTE}/dados
+        COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_CURRENT_SOURCE_DIR}/pacote ${PASTA_PACOTE}
+        COMMAND ${CMAKE_COMMAND} -E copy
+                ${CMAKE_CURRENT_SOURCE_DIR}/recursos/fontes/OFL_Cinzel.txt
+                ${CMAKE_CURRENT_SOURCE_DIR}/recursos/fontes/OFL_Nunito.txt
+                ${PASTA_PACOTE}/licencas
+        COMMAND $<TARGET_FILE:Qt6::windeployqt> --release --no-translations --no-system-d3d-compiler
+                --no-system-dxc-compiler --no-opengl-sw ${PARTES_SEM_USO}
+                --compiler-runtime ${PASTA_PACOTE}/$<TARGET_FILE_NAME:mitomagia>
+        COMMAND ${CMAKE_COMMAND} -E tar cf ${ZIP_PACOTE} --format=zip ${NOME_PACOTE}
+        WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+        DEPENDS mitomagia
+        COMMENT "Montando ${PASTA_PACOTE} e o zip"
+        VERBATIM
+    )
+else()
+    # O Debug abre um console e precisa das DLLs de depuracao: nao serve para entregar.
+    add_custom_target(pacote
+        COMMAND ${CMAKE_COMMAND} -E echo "[pacote] So existe na configuracao Release; esta e a '${CMAKE_BUILD_TYPE}'."
+        COMMAND ${CMAKE_COMMAND} -E echo "[pacote] No Qt Creator: troque para Release, rode o CMake e compile o alvo pacote."
+        COMMAND ${CMAKE_COMMAND} -E false
+        COMMENT "Conferindo a configuracao do pacote"
+        VERBATIM
+    )
+endif()

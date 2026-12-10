@@ -28,6 +28,7 @@ const char* const TESTE_HEROIS = "teste_herois.txt";
 const char* const TESTE_HISTORICO = "teste_historico.txt";
 const char* const TESTE_OPCOES = "teste_opcoes.txt";
 const char* const ARQUIVO_INEXISTENTE = "nao_existe.txt";
+const char* const ARQUIVO_EM_PASTA_INEXISTENTE = "pasta_que_nao_existe/arquivo.txt";
 
 const int CARTAS_DO_CATALOGO = 40;
 const int HEROIS_DA_V1 = 9;
@@ -276,6 +277,15 @@ void testarHistorico(Verificador& verificador)
     verificador.verificar(!vazio.carregar(ARQUIVO_INEXISTENTE) && vazio.quantidade() == 0,
                           "historico inexistente (primeira execucao): carregar() devolve false e fica vazio");
 
+    // Pasta sem permissao de gravacao: a interface pergunta antes e avisa uma vez
+    Historico depoisDoTeste;
+    bool podeGravar = lido.podeGravar(TESTE_HISTORICO);
+    depoisDoTeste.carregar(TESTE_HISTORICO);
+    verificador.verificar(podeGravar && depoisDoTeste.quantidade() == 4,
+                          "podeGravar() responde sim e nao apaga as partidas gravadas");
+    verificador.verificar(!lido.podeGravar(ARQUIVO_EM_PASTA_INEXISTENTE) && !lido.salvar(ARQUIVO_EM_PASTA_INEXISTENTE),
+                          "sem poder gravar: podeGravar() e salvar() do historico devolvem false");
+
     std::remove(TESTE_HISTORICO);
 }
 
@@ -306,6 +316,8 @@ void testarOpcoes(Verificador& verificador)
     Opcoes semArquivo;
     verificador.verificar(!semArquivo.carregar(ARQUIVO_INEXISTENTE) && semArquivo.getPausaIA() == 1000,
                           "sem opcoes.txt ficam os valores padrao");
+    verificador.verificar(!semArquivo.salvar(ARQUIVO_EM_PASTA_INEXISTENTE),
+                          "sem poder gravar: salvar() das opcoes devolve false");
 
     // Relogio do turno (Tela de Opcoes completa, v1.1)
     Opcoes relogio;

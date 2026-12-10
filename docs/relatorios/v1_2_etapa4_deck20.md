@@ -5,7 +5,7 @@
 | Data | 10/12/2026 |
 | Prompt | [03_acabamento_v1_2.md](../prompts/desenvolvimento/03_acabamento_v1_2.md), Etapa 4, com os ajustes do autor de 10/12 (prazo novo e ordem do trabalho) |
 | Branch | `v1_2_deck20`, criado a partir do `57ea3c6`. O `main` não foi tocado |
-| Situação | Aprovada pelo autor em 10/12/2026 e commitada no branch. Falta decidir se o branch entra no `main` |
+| Situação | Aprovada pelo autor em 10/12/2026 e commitada (`e714d97`). No mesmo dia, por decisão do autor, o branch entrou no `main` |
 
 ## 1. Objetivo
 

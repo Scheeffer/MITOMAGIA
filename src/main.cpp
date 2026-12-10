@@ -102,5 +102,6 @@ int main(int argc, char* argv[])
         return EXIT_FAILURE;
     }
     janela.show();
+    janela.conferirGravacao();
     return aplicacao.exec();
 }

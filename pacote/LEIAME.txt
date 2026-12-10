@@ -1,31 +1,51 @@
-MITOMAGIA - pacote para rodar sem o Qt
-======================================
+MITOMAGIA
+=========
 
-Esta pasta tem tudo o que o jogo precisa: o MITOMAGIA.exe, as bibliotecas do
-Qt e do compilador ao lado dele e a pasta "dados" (cartas e heróis).
-Não é preciso instalar nada.
+Jogo de cartas por turnos com os deuses, semideuses e titãs da mitologia
+grega. Você contra o computador. Não é preciso instalar nada.
 
 COMO JOGAR
-- Dê dois cliques em MITOMAGIA.exe.
+1. Extraia o arquivo .zip: botão direito nele -> Extrair Tudo.
+   Não abra o jogo de dentro do .zip: ele não funciona sem extrair.
+2. Abra a pasta extraída e dê dois cliques em MITOMAGIA.exe.
+   O Windows pode esconder o ".exe": é o arquivo com o ícone do jogo.
+3. Escolha Jogar e depois o seu herói. As regras estão no menu, em Regras.
 
-COMO ABRIR A DEMONSTRAÇÃO DA APRESENTAÇÃO (semente 14174)
-- Dê dois cliques em demo_semente_14174.bat. Ele abre o jogo com
-  --semente 14174.
-- Ou, num terminal aberto nesta pasta:  MITOMAGIA.exe --semente 14174
-- Escolha o Zeus e não troque cartas no mulligan. A IA será o Hércules, você
-  começa, e a sua mão terá Néctar Vencido, Sacerdote Dizimista e Hoplita
-  Estagiário.
+SE APARECER "O WINDOWS PROTEGEU O COMPUTADOR"
+Clique em "Mais informações" e depois em "Executar assim mesmo".
+O aviso aparece porque o jogo é um trabalho de faculdade e não tem a
+assinatura digital paga que os programas comerciais têm.
 
-ARQUIVOS
-- dados\cartas.txt e dados\herois.txt: as cartas e os heróis. Dá para editar
-  com o Bloco de Notas, sem recompilar.
-- historico.txt e opcoes.txt: o jogo cria nesta pasta. Por isso a pasta
-  precisa permitir gravação: copie-a para o computador ou para um pendrive em
-  vez de rodar de dentro de um .zip.
+ONDE FICAM O HISTÓRICO E AS OPÇÕES
+O jogo grava dois arquivos na própria pasta, ao lado do MITOMAGIA.exe:
+- historico.txt: as suas partidas. Para zerar, feche o jogo e apague-o.
+- opcoes.txt: a velocidade do computador e o relógio do turno.
+Você pode mudar a pasta de lugar ou levá-la num pendrive: as partidas vão
+junto.
+
+SE O JOGO AVISAR QUE NÃO CONSEGUE GRAVAR
+A pasta está num lugar protegido, como "Arquivos de Programas". Feche o jogo
+e mova a pasta para Documentos ou para a Área de Trabalho.
 
 SE O JOGO NÃO ABRIR
-- Confira se a pasta "dados" está ao lado do MITOMAGIA.exe.
-- Não tire nenhum arquivo .dll nem as subpastas (platforms, styles...).
+- Confira se você extraiu o .zip inteiro (passo 1).
+- Não tire nenhum arquivo .dll nem as pastas "dados", "platforms",
+  "imageformats" e "styles" de perto do MITOMAGIA.exe.
 
-Projeto final de PRG203405 - Programação Orientada a Objetos (IFSC).
-Código e documentação: https://github.com/Scheeffer/MITOMAGIA
+PARA A APRESENTAÇÃO
+- Dê dois cliques em demo_semente_14174.bat. Ele abre o jogo sempre com os
+  mesmos sorteios (o mesmo que MITOMAGIA.exe --semente 14174).
+- Escolha o Zeus e não troque cartas no começo. O computador será o
+  Hércules, você começa, e a sua mão terá Néctar Vencido, Sacerdote Dizimista
+  e Hoplita Estagiário.
+
+PARA QUEM QUISER MEXER NAS CARTAS
+Os números das cartas e dos heróis estão em dados\cartas.txt e
+dados\herois.txt. Dá para editar com o Bloco de Notas, com o jogo fechado.
+O arquivo dados\FORMATO.md explica cada coluna.
+
+CRÉDITOS E LICENÇAS
+- Projeto final de PRG203405 - Programação Orientada a Objetos (IFSC).
+- Código e documentação: https://github.com/Scheeffer/MITOMAGIA
+- Feito com o Qt 6, usado sob a licença LGPL v3: https://www.qt.io/licensing
+- Fontes Cinzel e Nunito, sob a SIL Open Font License (pasta "licencas").

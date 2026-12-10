@@ -45,6 +45,9 @@ public:
     /* false se cartas.txt ou herois.txt nao puderam ser lidos (o jogo nao abre) */
     bool dadosCarregados() const;
 
+    /* Ao abrir o jogo: avisa se a pasta nao permite gravar, antes de qualquer partida se perder */
+    void conferirGravacao();
+
 private slots:
     void mostrarMenu();
     void mostrarSelecaoHeroi();
@@ -75,6 +78,7 @@ private:
     Partida* partida;
     int semente;
     bool carregou;
+    bool avisouSemGravacao;
 
     QStackedWidget* telas;
     TelaMenu* telaMenu;
@@ -87,6 +91,9 @@ private:
 
     void criarTelas();
     void registrarNoHistorico();
+
+    /* Explica que o historico e as opcoes nao serao salvos; aparece uma vez por execucao */
+    void avisarSemGravacao();
 
     /* Desliga as telas da partida e faz delete dela */
     void liberarPartida();

@@ -28,6 +28,13 @@ bool Historico::salvar(const std::string& caminho) const
     return true;
 }
 
+/* std::ios::app abre para acrescentar no fim: o que ja esta gravado nao se perde */
+bool Historico::podeGravar(const std::string& caminho) const
+{
+    std::ofstream arquivo(caminho, std::ios::app);
+    return arquivo.is_open();
+}
+
 bool Historico::carregar(const std::string& caminho)
 {
     std::vector<std::string> linhas;

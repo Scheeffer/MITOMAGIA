@@ -16,8 +16,8 @@ Este arquivo diz onde o projeto está e o que vem depois. O histórico de cada e
 | 1 | Ícone do jogo, executável sem a janela de console, versão 1.2 | — | concluída: `MITOMAGIA.exe` com ícone e versão 1.2.0, Release sem console ([relatório](relatorios/v1_2_etapa1_icone_versao.md)) |
 | 2 | Fundos: vista do Olimpo nos menus e mesa de mármore branco na partida | Classe abstrata `TelaComFundo`, com método virtual puro e herança em vários níveis | concluída: 7 telas com fundo e painéis escuros, fontes Cinzel e Nunito, moldura nos retratos ([relatório](relatorios/v1_2_etapa2_fundos.md)) |
 | 3 | Balões de dano, cura, bônus e Proteção sobre as cartas e os heróis | Classe de valor `EventoBatalha` com sobrecarga de construtores; a tela só conversa com a `Partida` | concluída: 5 tipos de balão, a `Partida` como único caminho das mudanças, 3 achados corrigidos e 4 easter eggs ([relatório](relatorios/v1_2_etapa3_baloes.md)) |
-| 4 | Deck de 20 cartas e 20 cartas novas (catálogo de 40), com novo equilíbrio | Cartas novas só com dados: nenhuma classe nova (DP03 e DP08) | pronta no branch `v1_2_deck20`, com o equilíbrio na meta e a semente nova da demo (14174); aguardando o autor decidir se entra no `main` ([relatório](relatorios/v1_2_etapa4_deck20.md)) |
-| 5 | Pacote portátil zipado: extrair e clicar em `MITOMAGIA.exe` | — | pendente |
+| 4 | Deck de 20 cartas e 20 cartas novas (catálogo de 40), com novo equilíbrio | Cartas novas só com dados: nenhuma classe nova (DP03 e DP08) | concluída: equilíbrio na meta e semente nova da demo, a 14174 ([relatório](relatorios/v1_2_etapa4_deck20.md)) |
+| 5 | Pacote portátil zipado: extrair e clicar em `MITOMAGIA.exe` | — | concluída: zip de 24,5 MB pelo alvo `pacote`, testado com o `PATH` limpo; falta o autor testar num PC sem o Qt ([relatório](relatorios/v1_2_etapa5_pacote_zip.md)) |
 | 6 | UML completa e documentos atualizados para a v1.2 | — | pendente |
 | 7 | Regressão, pacote candidato e capturas de tela | — | pendente |
 | 8 | Varredura do repositório em rodadas, até não sobrar informação errada nem legado; tag `v1.2` | — | pendente |

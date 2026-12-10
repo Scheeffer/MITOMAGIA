@@ -15,9 +15,9 @@
 #include "persistencia/RegistroPartida.h"
 
 #include <QDateTime>
+#include <QDir>
 #include <QMessageBox>
 #include <QStackedWidget>
-#include <QtGlobal>
 
 #include <string>
 
@@ -42,6 +42,7 @@ JanelaPrincipal::JanelaPrincipal(int semente, QWidget* parent)
       partida(nullptr),
       semente(semente),
       carregou(false),
+      avisouSemGravacao(false),
       telas(new QStackedWidget(this)),
       telaMenu(nullptr),
       telaSelecaoHeroi(nullptr),
@@ -72,6 +73,14 @@ JanelaPrincipal::~JanelaPrincipal()
 bool JanelaPrincipal::dadosCarregados() const
 {
     return carregou;
+}
+
+/* O historico.txt serve de teste para a pasta toda: o opcoes.txt fica ao lado dele */
+void JanelaPrincipal::conferirGravacao()
+{
+    if (!historico.podeGravar(ARQUIVO_HISTORICO)) {
+        avisarSemGravacao();
+    }
 }
 
 // ------------------- NAVEGACAO --- //
@@ -144,7 +153,7 @@ void JanelaPrincipal::voltarAoMenu()
 void JanelaPrincipal::salvarOpcoes()
 {
     if (!opcoes.salvar(ARQUIVO_OPCOES)) {
-        qWarning("Nao foi possivel gravar %s", ARQUIVO_OPCOES);
+        avisarSemGravacao();
     }
 }
 
@@ -193,8 +202,24 @@ void JanelaPrincipal::registrarNoHistorico()
                              heroiIA.getPersonagem(), partida->getResultado(), partida->getTurno());
     historico.registrar(registro);
     if (!historico.salvar(ARQUIVO_HISTORICO)) {
-        QMessageBox::warning(this, TITULO_JANELA, "Não foi possível gravar historico.txt.");
+        avisarSemGravacao();
     }
+}
+
+/* Ex.: pasta extraida em "Arquivos de Programas" ou pendrive protegido. A marca muda
+   antes do dialogo: enquanto ele esta aberto, outra falha nao abre um segundo */
+void JanelaPrincipal::avisarSemGravacao()
+{
+    if (avisouSemGravacao) {
+        return;
+    }
+    avisouSemGravacao = true;
+    QString pasta = QDir::toNativeSeparators(QDir::currentPath());
+    QMessageBox::warning(this, TITULO_JANELA,
+                         "O jogo não consegue gravar nesta pasta:\n" + pasta
+                             + "\n\nVocê pode jogar, mas o histórico de partidas e as opções não serão salvos."
+                               "\n\nPara salvar, feche o jogo e mova a pasta dele para um lugar seu, "
+                               "como Documentos ou a Área de Trabalho.");
 }
 
 /* As telas esquecem o ponteiro antes do delete: nenhuma fica apontando para memoria liberada */
