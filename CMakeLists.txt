@@ -147,6 +147,7 @@ set(FONTES_TESTES
     testes/TestesZonas.cpp
     testes/TestesPartida.cpp
     testes/TestesEventos.cpp
+    testes/TestesCartasNovas.cpp
     testes/TestesPersistencia.cpp
 )
 
@@ -164,7 +165,7 @@ add_test(NAME mitomagia_testes COMMAND mitomagia_testes WORKING_DIRECTORY ${CMAK
 # Qt Creator: botao direito no alvo pacote -> Compilar). Monta a pasta
 # <pasta de build>/MITOMAGIA_pacote, que roda num Windows sem o Qt: o jogo, as
 # DLLs do Qt e do compilador (windeployqt do proprio kit), a pasta dados/ e os
-# arquivos de pacote/ (LEIAME.txt e o atalho da semente 251). A pasta gerada
+# arquivos de pacote/ (LEIAME.txt e o atalho da semente da demo). A pasta gerada
 # nao entra no git.
 set(PASTA_PACOTE ${CMAKE_CURRENT_BINARY_DIR}/MITOMAGIA_pacote)
 add_custom_target(pacote

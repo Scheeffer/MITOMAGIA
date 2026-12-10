@@ -19,7 +19,8 @@
 
 const int SEMENTE_PARTIDA = 2026;
 const int DRACMAS_DE_TESTE = 10;
-const int CARTAS_POR_DECK = 10;
+const int CARTAS_POR_DECK = 20;
+const int MAO_INICIAL = 3;
 const int QUANTIDADE_PARTIDAS_SIMULADAS = 30;
 const int LIMITE_TURNOS = 200;
 const int LIMITE_ACOES_POR_TURNO = 50;
@@ -63,9 +64,11 @@ void testarPreparacao(Verificador& verificador, Catalogo& catalogo)
     Jogador& ia = partida.getIA();
 
     verificador.verificar(humano.quantidadeCartas() == CARTAS_POR_DECK && ia.quantidadeCartas() == CARTAS_POR_DECK,
-                          "cada deck tem 10 cartas (5 neutras + 5 da classe)");
-    verificador.verificar(humano.getMao().quantidade() == 3 && humano.getDeck().quantidade() == 7
-                              && ia.getMao().quantidade() == 3 && ia.getDeck().quantidade() == 7,
+                          "cada deck tem 20 cartas (10 neutras + 10 da classe)");
+    verificador.verificar(humano.getMao().quantidade() == MAO_INICIAL
+                              && humano.getDeck().quantidade() == CARTAS_POR_DECK - MAO_INICIAL
+                              && ia.getMao().quantidade() == MAO_INICIAL
+                              && ia.getDeck().quantidade() == CARTAS_POR_DECK - MAO_INICIAL,
                           "cada lado comeca com 3 cartas na mao");
 
     Jogador& primeiro = partida.jogadorDaVez();

@@ -29,9 +29,9 @@ const char* const TESTE_HISTORICO = "teste_historico.txt";
 const char* const TESTE_OPCOES = "teste_opcoes.txt";
 const char* const ARQUIVO_INEXISTENTE = "nao_existe.txt";
 
-const int CARTAS_DA_V1 = 20;
+const int CARTAS_DO_CATALOGO = 40;
 const int HEROIS_DA_V1 = 9;
-const int CARTAS_POR_CLASSE_NO_DECK = 5;
+const int CARTAS_POR_CLASSE_NO_DECK = 10;
 const int PARTIDAS_COM_ARQUIVOS = 10;
 const int LIMITE_TURNOS_ARQUIVOS = 200;
 const int LIMITE_ACOES_ARQUIVOS = 50;
@@ -107,7 +107,7 @@ void testarCatalogoDosArquivos(Verificador& verificador)
     Catalogo lido;
     bool abriu = lido.carregar(ARQUIVO_CARTAS, ARQUIVO_HEROIS);
     verificador.verificar(abriu, "carregar() abre dados/cartas.txt e dados/herois.txt");
-    verificador.verificar(lido.quantidadeModelos() == CARTAS_DA_V1, "carrega as 20 cartas");
+    verificador.verificar(lido.quantidadeModelos() == CARTAS_DO_CATALOGO, "carrega as 40 cartas");
     verificador.verificar(lido.quantidadeHerois() == HEROIS_DA_V1, "carrega os 9 personagens");
 
     // Os valores do arquivo devem ser identicos aos do documento de projeto (DadosDeTeste)
@@ -123,7 +123,7 @@ void testarCatalogoDosArquivos(Verificador& verificador)
             verificador.verificar(false, "carta diferente do documento: " + carta->getId());
         }
     }
-    verificador.verificar(cartasIguais == CARTAS_DA_V1, "as 20 cartas do arquivo batem com a secao 6");
+    verificador.verificar(cartasIguais == CARTAS_DO_CATALOGO, "as 40 cartas do arquivo batem com a secao 6");
 
     int heroisIguais = 0;
     for (int i = 0; i < esperado.quantidadeHerois() && i < lido.quantidadeHerois(); i++) {
@@ -133,7 +133,7 @@ void testarCatalogoDosArquivos(Verificador& verificador)
     }
     verificador.verificar(heroisIguais == HEROIS_DA_V1, "os 9 personagens batem com a secao 5.3");
 
-    // Deck = 5 neutras + 5 da classe, para cada classe
+    // Deck = 10 neutras + 10 da classe, para cada classe
     std::vector<ClasseHeroi> classes;
     classes.push_back(ClasseHeroi::Deus);
     classes.push_back(ClasseHeroi::Semideus);
@@ -160,7 +160,7 @@ void testarCatalogoDosArquivos(Verificador& verificador)
             decksCorretos = false;
         }
     }
-    verificador.verificar(decksCorretos, "montarDeck: 5 neutras + 5 da classe, para as 3 classes");
+    verificador.verificar(decksCorretos, "montarDeck: 10 neutras + 10 da classe, para as 3 classes");
 
     // Partidas completas com as cartas lidas do arquivo
     bool iaVenceu = true;

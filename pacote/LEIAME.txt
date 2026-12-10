@@ -8,12 +8,13 @@ Não é preciso instalar nada.
 COMO JOGAR
 - Dê dois cliques em MITOMAGIA.exe.
 
-COMO ABRIR A DEMONSTRAÇÃO DA APRESENTAÇÃO (semente 251)
-- Dê dois cliques em demo_semente_251.bat. Ele abre o jogo com --semente 251.
-- Ou, num terminal aberto nesta pasta:  MITOMAGIA.exe --semente 251
-- Escolha o Zeus e não troque cartas no mulligan. A IA será o Jasão, você
-  começa, e a sua mão terá Hoplita Estagiário, Mercador de Azeite e Raio Mal
-  Calibrado.
+COMO ABRIR A DEMONSTRAÇÃO DA APRESENTAÇÃO (semente 14174)
+- Dê dois cliques em demo_semente_14174.bat. Ele abre o jogo com
+  --semente 14174.
+- Ou, num terminal aberto nesta pasta:  MITOMAGIA.exe --semente 14174
+- Escolha o Zeus e não troque cartas no mulligan. A IA será o Hércules, você
+  começa, e a sua mão terá Néctar Vencido, Sacerdote Dizimista e Hoplita
+  Estagiário.
 
 ARQUIVOS
 - dados\cartas.txt e dados\herois.txt: as cartas e os heróis. Dá para editar

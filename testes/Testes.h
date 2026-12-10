@@ -28,6 +28,9 @@ void testarPartida(Verificador& verificador);
 /* Eventos de batalha (baloes): dano, escudo, cura, bonus, Protecao e a ordem deles */
 void testarEventos(Verificador& verificador);
 
+/* Deck de 20 e as 20 cartas da v1.2: copias, textos e efeitos */
+void testarCartasNovas(Verificador& verificador);
+
 /* Persistencia: cartas.txt, herois.txt, historico e opcoes */
 void testarPersistencia(Verificador& verificador);
 

@@ -1,4 +1,4 @@
-# MITOMAGIA - catalogo de cartas da v1 (formato descrito em FORMATO.md)
+# MITOMAGIA - catalogo de cartas da v1.2 (formato descrito em FORMATO.md)
 # id;nome;tipo;categoria;classe;custo;ataque;vida;palavrasChave;efeitos;frase
 
 # ------------------- NEUTRAS --- #
@@ -7,6 +7,11 @@ N2;Mercador de Azeite;Criatura;Lacaio;Neutra;2;1;3;-;AoEntrarEmCampo:GanharDracm
 N3;Centauro Atrasado;Criatura;Monstro;Neutra;4;4;3;Investida;-;chega correndo, como sempre
 N4;Oráculo com Spoiler;Feitico;-;Neutra;2;-;-;-;AoJogar:ComprarCarta:2:Nenhum;
 N5;Imposto do Olimpo;Feitico;-;Neutra;3;-;-;-;AoJogar:RoubarDracmas:3:HeroiInimigo;
+N6;Sátiro Flautista Desafinado;Criatura;Lacaio;Neutra;1;1;1;-;AoEntrarEmCampo:Dano:1:Escolhido;ninguém pediu bis
+N7;Flecha no Calcanhar;Feitico;-;Neutra;1;-;-;-;AoJogar:Dano:2:CriaturaEscolhida;
+N8;Harpia Trombadinha;Criatura;Monstro;Neutra;3;3;3;-;AoEntrarEmCampo:RoubarDracmas:1:HeroiInimigo;
+N9;Grifo do Correio Olímpico;Criatura;Monstro;Neutra;4;3;3;-;AoEntrarEmCampo:ComprarCarta:1:Nenhum;entrega no prazo dos deuses
+N10;Minotauro Perdido;Criatura;Monstro;Neutra;5;6;4;-;-;procura a saída do labirinto desde sempre
 
 # ------------------- DEUS --- #
 D1;Raio Mal Calibrado;Feitico;-;Deus;3;-;-;-;AoJogar:Dano:4:Escolhido;
@@ -14,6 +19,11 @@ D2;Néctar Vencido;Feitico;-;Deus;2;-;-;-;AoJogar:Cura:5:Escolhido;
 D3;Sacerdote Dizimista;Criatura;Lacaio;Deus;3;2;3;-;EnquantoNaMesa:AumentarRenda:1:Nenhum;
 D4;Ciclope Ferreiro;Criatura;Monstro;Deus;5;4;6;-;AoEntrarEmCampo:Buff:2/0:CriaturaAliada;
 D5;Cérbero Carente;Criatura;Monstro;Deus;6;5;5;Provocar;AoMorrer:Dano:2:HeroiInimigo;
+D6;Ganimedes, o Copeiro;Criatura;Lacaio;Deus;2;1;3;-;AoEntrarEmCampo:Cura:2:Escolhido;serve néctar até a quem não pediu
+D7;Coruja de Atena, Fiscal de Prova;Criatura;Lacaio;Deus;3;2;4;-;AoEntrarEmCampo:ComprarCarta:1:Nenhum;
+D8;Águia Fofoqueira do Olimpo;Criatura;Monstro;Deus;4;5;3;-;AoEntrarEmCampo:Dano:2:HeroiInimigo;conta tudo para o chefe
+D9;Ira Divina Parcelada;Feitico;-;Deus;4;-;-;-;AoJogar:Dano:3:Escolhido|AoJogar:Dano:2:HeroiInimigo;
+D10;Fênix com Seguro de Vida;Criatura;Monstro;Deus;6;5;6;-;AoMorrer:Cura:6:ProprioHeroi;
 
 # ------------------- SEMIDEUS --- #
 S1;Argonauta Remador;Criatura;Lacaio;Semideus;1;2;1;Investida;-;
@@ -21,6 +31,11 @@ S2;Treino com Quíron;Feitico;-;Semideus;1;-;-;-;AoJogar:Buff:1/1:CriaturaAliada
 S3;Pégaso sem Freio;Criatura;Monstro;Semideus;3;3;2;Investida,Protecao;-;
 S4;Velo de Ouro Falsificado;Feitico;-;Semideus;4;-;-;-;AoJogar:GanharDracmas:2:Nenhum|AoJogar:AumentarRenda:1:Nenhum:3;
 S5;Hidra Indecisa;Criatura;Monstro;Semideus;5;3;6;-;AoMorrer:ComprarCarta:1:Nenhum;cresceu outra cabeça
+S6;Ícaro, Piloto Estagiário;Criatura;Lacaio;Semideus;2;3;1;Investida;-;a cera é da mais barata
+S7;Sandálias Aladas de Segunda Mão;Feitico;-;Semideus;2;-;-;-;AoJogar:Buff:1/0:CriaturaAliada|AoJogar:ComprarCarta:1:Nenhum;
+S8;Atalanta, Treinadora de Corrida;Criatura;Lacaio;Semideus;3;2;1;Investida;AoEntrarEmCampo:Buff:1/1:CriaturaAliada;
+S9;Teseu e o Novelo Embolado;Criatura;Lacaio;Semideus;4;2;3;Protecao;AoEntrarEmCampo:ComprarCarta:1:Nenhum;
+S10;Cavalo de Troia (Presente!);Criatura;Monstro;Semideus;6;3;5;-;AoMorrer:Dano:3:HeroiInimigo;tem gente aí dentro
 
 # ------------------- TITA --- #
 T1;Carregador de Céu Júnior;Criatura;Lacaio;Tita;2;1;3;Provocar;-;
@@ -28,3 +43,8 @@ T2;Ninfa de Oceano;Criatura;Lacaio;Tita;2;2;2;-;AoEntrarEmCampo:Cura:3:ProprioHe
 T3;Fogo de Prometeu (Sem Nota);Feitico;-;Tita;3;-;-;-;AoJogar:Dano:3:CriaturaEscolhida|AoJogar:ComprarCarta:1:Nenhum;
 T4;Hora do Lanche de Cronos;Feitico;-;Tita;4;-;-;-;AoJogar:Dano:2:Escolhido|AoJogar:ReduzirRenda:1:HeroiInimigo:2;
 T5;Talos, o Portão de Bronze;Criatura;Monstro;Tita;6;4;6;Provocar;-;
+T6;Gigante de Pedra Sonolento;Criatura;Monstro;Tita;4;2;6;Provocar;-;dorme em serviço, mas dorme na frente
+T7;Amnésia de Mnemósine;Feitico;-;Tita;3;-;-;-;AoJogar:ReduzirRenda:1:HeroiInimigo:2|AoJogar:ComprarCarta:1:Nenhum;
+T8;Atlas, o Carregador Sênior;Criatura;Monstro;Tita;5;3;6;Provocar;-;foi ele quem treinou o Júnior
+T9;Cobrador de Pedágio do Tártaro;Criatura;Lacaio;Tita;3;2;3;-;EnquantoNaMesa:ReduzirRenda:1:HeroiInimigo;
+T10;Colo de Gaia;Feitico;-;Tita;3;-;-;-;AoJogar:Buff:0/3:CriaturaAliada|AoJogar:Cura:3:ProprioHeroi;

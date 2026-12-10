@@ -26,7 +26,7 @@ Feitico* feiticoDoCatalogo(const std::string& id, const std::string& nome, Class
     return new Feitico(id, nome, custo, classe, arteDaCarta(id));
 }
 
-// ------------------- CATALOGO DA V1 --- //
+// ------------------- CATALOGO DA V1.2 (40 CARTAS) --- //
 
 void preencherCatalogo(Catalogo& catalogo)
 {
@@ -57,6 +57,32 @@ void preencherCatalogo(Catalogo& catalogo)
     imposto->adicionarEfeito(Efeito(TipoEfeito::RoubarDracmas, 3, Gatilho::AoJogar, TipoAlvo::HeroiInimigo));
     catalogo.adicionarModelo(imposto);
 
+    Criatura* satiro = criaturaDoCatalogo("N6", "Sátiro Flautista Desafinado", ClasseCarta::Neutra, LACAIO,
+                                          1, 1, 1, false, false, false);
+    satiro->adicionarEfeito(Efeito(TipoEfeito::Dano, 1, Gatilho::AoEntrarEmCampo, TipoAlvo::Escolhido));
+    satiro->setFrase("ninguém pediu bis");
+    catalogo.adicionarModelo(satiro);
+
+    Feitico* flecha = feiticoDoCatalogo("N7", "Flecha no Calcanhar", ClasseCarta::Neutra, 1);
+    flecha->adicionarEfeito(Efeito(TipoEfeito::Dano, 2, Gatilho::AoJogar, TipoAlvo::CriaturaEscolhida));
+    catalogo.adicionarModelo(flecha);
+
+    Criatura* harpia = criaturaDoCatalogo("N8", "Harpia Trombadinha", ClasseCarta::Neutra, MONSTRO,
+                                          3, 3, 3, false, false, false);
+    harpia->adicionarEfeito(Efeito(TipoEfeito::RoubarDracmas, 1, Gatilho::AoEntrarEmCampo, TipoAlvo::HeroiInimigo));
+    catalogo.adicionarModelo(harpia);
+
+    Criatura* grifo = criaturaDoCatalogo("N9", "Grifo do Correio Olímpico", ClasseCarta::Neutra, MONSTRO,
+                                         4, 3, 3, false, false, false);
+    grifo->adicionarEfeito(Efeito(TipoEfeito::ComprarCarta, 1, Gatilho::AoEntrarEmCampo, TipoAlvo::Nenhum));
+    grifo->setFrase("entrega no prazo dos deuses");
+    catalogo.adicionarModelo(grifo);
+
+    Criatura* minotauro = criaturaDoCatalogo("N10", "Minotauro Perdido", ClasseCarta::Neutra, MONSTRO,
+                                             5, 6, 4, false, false, false);
+    minotauro->setFrase("procura a saída do labirinto desde sempre");
+    catalogo.adicionarModelo(minotauro);
+
     // Deus
     Feitico* raio = feiticoDoCatalogo("D1", "Raio Mal Calibrado", ClasseCarta::Deus, 3);
     raio->adicionarEfeito(Efeito(TipoEfeito::Dano, 4, Gatilho::AoJogar, TipoAlvo::Escolhido));
@@ -81,6 +107,33 @@ void preencherCatalogo(Catalogo& catalogo)
     cerbero->adicionarEfeito(Efeito(TipoEfeito::Dano, 2, Gatilho::AoMorrer, TipoAlvo::HeroiInimigo));
     catalogo.adicionarModelo(cerbero);
 
+    Criatura* ganimedes = criaturaDoCatalogo("D6", "Ganimedes, o Copeiro", ClasseCarta::Deus, LACAIO,
+                                             2, 1, 3, false, false, false);
+    ganimedes->adicionarEfeito(Efeito(TipoEfeito::Cura, 2, Gatilho::AoEntrarEmCampo, TipoAlvo::Escolhido));
+    ganimedes->setFrase("serve néctar até a quem não pediu");
+    catalogo.adicionarModelo(ganimedes);
+
+    Criatura* coruja = criaturaDoCatalogo("D7", "Coruja de Atena, Fiscal de Prova", ClasseCarta::Deus, LACAIO,
+                                          3, 2, 4, false, false, false);
+    coruja->adicionarEfeito(Efeito(TipoEfeito::ComprarCarta, 1, Gatilho::AoEntrarEmCampo, TipoAlvo::Nenhum));
+    catalogo.adicionarModelo(coruja);
+
+    Criatura* aguia = criaturaDoCatalogo("D8", "Águia Fofoqueira do Olimpo", ClasseCarta::Deus, MONSTRO,
+                                         4, 5, 3, false, false, false);
+    aguia->adicionarEfeito(Efeito(TipoEfeito::Dano, 2, Gatilho::AoEntrarEmCampo, TipoAlvo::HeroiInimigo));
+    aguia->setFrase("conta tudo para o chefe");
+    catalogo.adicionarModelo(aguia);
+
+    Feitico* ira = feiticoDoCatalogo("D9", "Ira Divina Parcelada", ClasseCarta::Deus, 4);
+    ira->adicionarEfeito(Efeito(TipoEfeito::Dano, 3, Gatilho::AoJogar, TipoAlvo::Escolhido));
+    ira->adicionarEfeito(Efeito(TipoEfeito::Dano, 2, Gatilho::AoJogar, TipoAlvo::HeroiInimigo));
+    catalogo.adicionarModelo(ira);
+
+    Criatura* fenix = criaturaDoCatalogo("D10", "Fênix com Seguro de Vida", ClasseCarta::Deus, MONSTRO,
+                                         6, 5, 6, false, false, false);
+    fenix->adicionarEfeito(Efeito(TipoEfeito::Cura, 6, Gatilho::AoMorrer, TipoAlvo::ProprioHeroi));
+    catalogo.adicionarModelo(fenix);
+
     // Semideus
     catalogo.adicionarModelo(criaturaDoCatalogo("S1", "Argonauta Remador", ClasseCarta::Semideus, LACAIO,
                                                 1, 2, 1, false, true, false));
@@ -103,6 +156,32 @@ void preencherCatalogo(Catalogo& catalogo)
     hidra->setFrase("cresceu outra cabeça");
     catalogo.adicionarModelo(hidra);
 
+    Criatura* icaro = criaturaDoCatalogo("S6", "Ícaro, Piloto Estagiário", ClasseCarta::Semideus, LACAIO,
+                                         2, 3, 1, false, true, false);
+    icaro->setFrase("a cera é da mais barata");
+    catalogo.adicionarModelo(icaro);
+
+    Feitico* sandalias = feiticoDoCatalogo("S7", "Sandálias Aladas de Segunda Mão", ClasseCarta::Semideus, 2);
+    sandalias->adicionarEfeito(Efeito(Atributos(1, 0), Gatilho::AoJogar, TipoAlvo::CriaturaAliada));
+    sandalias->adicionarEfeito(Efeito(TipoEfeito::ComprarCarta, 1, Gatilho::AoJogar, TipoAlvo::Nenhum));
+    catalogo.adicionarModelo(sandalias);
+
+    Criatura* atalanta = criaturaDoCatalogo("S8", "Atalanta, Treinadora de Corrida", ClasseCarta::Semideus, LACAIO,
+                                            3, 2, 1, false, true, false);
+    atalanta->adicionarEfeito(Efeito(Atributos(1, 1), Gatilho::AoEntrarEmCampo, TipoAlvo::CriaturaAliada));
+    catalogo.adicionarModelo(atalanta);
+
+    Criatura* teseu = criaturaDoCatalogo("S9", "Teseu e o Novelo Embolado", ClasseCarta::Semideus, LACAIO,
+                                         4, 2, 3, false, false, true);
+    teseu->adicionarEfeito(Efeito(TipoEfeito::ComprarCarta, 1, Gatilho::AoEntrarEmCampo, TipoAlvo::Nenhum));
+    catalogo.adicionarModelo(teseu);
+
+    Criatura* cavalo = criaturaDoCatalogo("S10", "Cavalo de Troia (Presente!)", ClasseCarta::Semideus, MONSTRO,
+                                          6, 3, 5, false, false, false);
+    cavalo->adicionarEfeito(Efeito(TipoEfeito::Dano, 3, Gatilho::AoMorrer, TipoAlvo::HeroiInimigo));
+    cavalo->setFrase("tem gente aí dentro");
+    catalogo.adicionarModelo(cavalo);
+
     // Tita
     catalogo.adicionarModelo(criaturaDoCatalogo("T1", "Carregador de Céu Júnior", ClasseCarta::Tita, LACAIO,
                                                 2, 1, 3, true, false, false));
@@ -124,6 +203,31 @@ void preencherCatalogo(Catalogo& catalogo)
 
     catalogo.adicionarModelo(criaturaDoCatalogo("T5", "Talos, o Portão de Bronze", ClasseCarta::Tita, MONSTRO,
                                                 6, 4, 6, true, false, false));
+
+    Criatura* gigante = criaturaDoCatalogo("T6", "Gigante de Pedra Sonolento", ClasseCarta::Tita, MONSTRO,
+                                           4, 2, 6, true, false, false);
+    gigante->setFrase("dorme em serviço, mas dorme na frente");
+    catalogo.adicionarModelo(gigante);
+
+    Feitico* amnesia = feiticoDoCatalogo("T7", "Amnésia de Mnemósine", ClasseCarta::Tita, 3);
+    amnesia->adicionarEfeito(Efeito(TipoEfeito::ReduzirRenda, 1, Gatilho::AoJogar, TipoAlvo::HeroiInimigo, 2));
+    amnesia->adicionarEfeito(Efeito(TipoEfeito::ComprarCarta, 1, Gatilho::AoJogar, TipoAlvo::Nenhum));
+    catalogo.adicionarModelo(amnesia);
+
+    Criatura* atlas = criaturaDoCatalogo("T8", "Atlas, o Carregador Sênior", ClasseCarta::Tita, MONSTRO,
+                                         5, 3, 6, true, false, false);
+    atlas->setFrase("foi ele quem treinou o Júnior");
+    catalogo.adicionarModelo(atlas);
+
+    Criatura* cobrador = criaturaDoCatalogo("T9", "Cobrador de Pedágio do Tártaro", ClasseCarta::Tita, LACAIO,
+                                            3, 2, 3, false, false, false);
+    cobrador->adicionarEfeito(Efeito(TipoEfeito::ReduzirRenda, 1, Gatilho::EnquantoNaMesa, TipoAlvo::HeroiInimigo));
+    catalogo.adicionarModelo(cobrador);
+
+    Feitico* colo = feiticoDoCatalogo("T10", "Colo de Gaia", ClasseCarta::Tita, 3);
+    colo->adicionarEfeito(Efeito(Atributos(0, 3), Gatilho::AoJogar, TipoAlvo::CriaturaAliada));
+    colo->adicionarEfeito(Efeito(TipoEfeito::Cura, 3, Gatilho::AoJogar, TipoAlvo::ProprioHeroi));
+    catalogo.adicionarModelo(colo);
 
     // Herois (secao 5.3): vida, escudo, dano do poder, custo do poder
     catalogo.adicionarHeroi(Heroi("Zeus", ClasseHeroi::Deus, 30, 10, 5, 5));

@@ -43,7 +43,7 @@ public:
 
     // ------------------- USO NA PARTIDA --- //
 
-    /* Entrega ao jogador copias de 5 cartas neutras + 5 da classe do heroi (RN02) */
+    /* Entrega ao jogador copias das cartas do deck: 10 neutras + 10 da classe do heroi (RN02) */
     void montarDeck(Jogador& jogador, ClasseHeroi classe) const;
 
     /* Heroi pelo nome do personagem; se nao existir, o primeiro do catalogo */
@@ -64,8 +64,10 @@ private:
     Catalogo(const Catalogo& outro);
     Catalogo& operator=(const Catalogo& outro);
 
-    const int CARTAS_NEUTRAS_POR_DECK = 5;
-    const int CARTAS_DA_CLASSE_POR_DECK = 5;
+    // Limites do deck (RN02): metade neutra, metade da classe
+    const int TAMANHO_DECK = 20;
+    const int CARTAS_NEUTRAS_POR_DECK = 10;
+    const int CARTAS_DA_CLASSE_POR_DECK = TAMANHO_DECK - CARTAS_NEUTRAS_POR_DECK;
 
     std::vector<Carta*> modelos;
     std::vector<Heroi> herois;

@@ -12,7 +12,7 @@ class Jogador;
 // Ate a Etapa 2, as cartas e os herois sao criados direto no codigo.
 // Os valores sao os da secao 6 (cartas) e 5.3 (herois) do documento de projeto.
 
-/* Preenche o catalogo com as 20 cartas e os 9 personagens */
+/* Preenche o catalogo com as 40 cartas e os 9 personagens */
 void preencherCatalogo(Catalogo& catalogo);
 
 /* Copia (new) de um modelo do catalogo pelo id; nullptr se nao existir */

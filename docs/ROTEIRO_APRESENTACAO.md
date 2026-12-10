@@ -6,10 +6,10 @@ Apresentação em 11/12/2026. O professor vai ver o jogo funcionando, ler o cód
 
 - [ ] Qt Creator aberto com o projeto, compilado sem avisos.
 - [ ] `mitomagia_testes` rodado: 161 verificações, 0 falhas.
-- [ ] Nos argumentos de execução do `mitomagia`, `--semente 251` (**Projects → Run → Command line arguments**; em português, **Projetos → Executar → Argumentos da linha de comando**).
+- [ ] Nos argumentos de execução do `mitomagia`, `--semente 14174` (**Projects → Run → Command line arguments**; em português, **Projetos → Executar → Argumentos da linha de comando**).
 - [ ] `historico.txt` com algumas partidas, para a tela de Histórico não abrir vazia.
 - [ ] Projetor: a janela abre em 1366×768; confira se o texto das cartas está legível.
-- [ ] Plano B: se o computador da sala não tiver Qt, leve num pendrive a pasta gerada pelo alvo `pacote` do CMake (README, seção 4.6) e abra o `demo_semente_251.bat`. Gere o pacote de novo depois da última mudança no código.
+- [ ] Plano B: se o computador da sala não tiver Qt, leve num pendrive a pasta gerada pelo alvo `pacote` do CMake (README, seção 4.6) e abra o `demo_semente_14174.bat`. Gere o pacote de novo depois da última mudança no código.
 - [ ] Se a banca costuma interromper com perguntas, desligue o relógio na aba Opções ("Relógio de 60 s por turno"): nenhum turno terá limite de tempo.
 
 ## 1. Abertura (1 min)
@@ -20,31 +20,37 @@ Apresentação em 11/12/2026. O professor vai ver o jogo funcionando, ler o cód
 
 ## 2. Demonstração (6 a 8 min)
 
-Com `--semente 251` e o herói **Zeus**, a partida começa sempre igual:
+Com `--semente 14174` e o herói **Zeus**, a partida começa sempre igual:
 
 | | Valor |
 | --- | --- |
-| Herói da IA | Jasão (Semideus) |
+| Herói da IA | Hércules (Semideus) |
 | Quem começa | Você |
-| Sua mão inicial | Hoplita Estagiário, Mercador de Azeite, Raio Mal Calibrado |
-| Suas próximas compras | Sacerdote Dizimista, Ciclope Ferreiro, Néctar Vencido |
+| Sua mão inicial | Néctar Vencido, Sacerdote Dizimista, Hoplita Estagiário |
+| Suas próximas compras | Flecha no Calcanhar, Sátiro Flautista Desafinado, Cérbero Carente, Ira Divina Parcelada, Águia Fofoqueira do Olimpo, Grifo do Correio Olímpico |
 
 Não troque cartas no mulligan: a troca muda as compras seguintes. Se você fizer jogadas diferentes das abaixo, as ações da IA também mudam.
+
+Os turnos são os que aparecem na tela e contam os dois lados: os ímpares são seus, os pares são da IA.
 
 | Passo | O que fazer | O que dizer |
 | --- | --- | --- |
 | 1 | Menu → Jogar → Zeus | 9 personagens, 3 por classe; as classes diferem só em números, lidos de `herois.txt` (DP03) |
-| 2 | Mulligan → Confirmar sem marcar | A IA também faz mulligan sozinha (troca as cartas de custo ≥ 5) |
-| 3 | Turno 1: jogar o **Hoplita** (1 Dracma) | Criatura com **Provocar**. Passe o mouse para mostrar o texto da carta |
-| 4 | Encerrar turno | A IA joga **uma ação por vez**, com pausa de um QTimer (DP05). Na aba Opções, mudar a pausa muda o ritmo na hora |
-| 5 | Seu turno 2: jogar o **Mercador** | Gatilho **Ao entrar em campo**: ganha 2 Dracmas |
-| 6 | Seu turno 3: clicar no **Raio** | Os alvos válidos ficam com borda vermelha. A tela pergunta ao modelo (`podeJogarCarta`) em vez de repetir a regra (DP11). Clicar no herói ou numa criatura inimiga |
-| 7 | Jogar o **Sacerdote** quando der | **Enquanto na mesa**: +1 de renda; some quando a criatura morre |
-| 8 | Atacar com uma criatura | Clicar na sua criatura (borda verde) e depois no alvo. Se a IA tiver Provocar, mostrar a recusa |
-| 9 | **Ciclope** com uma criatura sua na mesa | Efeito de entrada com alvo: exige escolher a criatura aliada (Buff +2 de ataque) |
-| 10 | Poder do herói, quando tiver 5 Dracmas | 1 vez por turno; ignora Provocar |
-| 11 | Aba Opções → Desistir (ou jogar até o fim) | Tela de resultado com turnos, dano causado e cartas jogadas |
-| 12 | Menu → Histórico | A partida foi gravada em `historico.txt`; estatísticas por herói e por classe |
+| 2 | Mulligan → Confirmar sem marcar | Deck de 20: 10 cartas neutras e 10 da classe, copiadas do catálogo de 40. A IA também faz mulligan sozinha (troca as cartas de custo ≥ 5) |
+| 3 | Turno 1: jogar o **Hoplita** e encerrar | Criatura com **Provocar**. Passe o mouse para mostrar o texto da carta |
+| 4 | Turno 2 (IA): só assistir | A IA joga **uma ação por vez**, com pausa de um QTimer (DP05). O Pégaso tem **Investida**, mas é obrigado a atacar o Hoplita por causa do Provocar. Saem dois balões: "−Proteção" nele e "−2" no Hoplita |
+| 5 | Turno 3: clicar na **Flecha** e no Pégaso | **Feitiço com alvo.** Os alvos válidos ficam com borda vermelha: a tela pergunta ao modelo (`podeJogarCarta`) em vez de repetir a regra (DP11). O Pégaso já perdeu a Proteção e morre |
+| 6 | Ainda no turno 3: jogar o **Sátiro** no Hércules e encerrar | Gatilho **Ao entrar em campo**. O balão azul mostra que o dano saiu do escudo |
+| 7 | Turno 5: jogar o **Sacerdote** | **Enquanto na mesa**: +1 de renda; some quando a criatura morre |
+| 8 | Ainda no turno 5: atacar o Hércules com o **Sátiro** e encerrar | Clicar na sua criatura (borda verde) e depois no alvo. No turno 6, a IA joga as Sandálias no Ícaro: balão de bônus |
+| 9 | Turno 7: usar o **poder** no Ícaro | 1 vez por turno, 5 Dracmas. A IA tem um Hoplita com Provocar na mesa, e o poder o ignora |
+| 10 | Ainda no turno 7: clicar no **Sátiro** e tentar atacar o **Hércules**. Depois, atacar o Hoplita com o Sátiro e com o **Sacerdote**, e encerrar | O jogo recusa o primeiro ataque e mostra o motivo na barra do turno: "ataque primeiro uma criatura com Provocar". O Sátiro morre no ataque; o Hoplita, no segundo |
+| 11 | Turno 9: jogar o **Cérbero**, atacar o Hércules com o **Sacerdote** e encerrar | O Cérbero tem dois comportamentos só com dados, sem classe nova (DP03 e DP08) |
+| 12 | Turno 11: **Ira Divina** no Teseu, **Néctar** no Sacerdote, e atacar o Hércules com os dois | Um feitiço com **dois efeitos** (3 no alvo e 2 no herói). O Néctar mostra o balão de cura. Se encerrar o turno, o Cérbero morre no turno 12 e mostra o **Ao morrer**: 2 de dano no Hércules |
+| 13 | Aba Opções → Desistir (ou jogar até o fim) | Tela de resultado com turnos, dano causado e cartas jogadas |
+| 14 | Menu → Histórico | A partida foi gravada em `historico.txt`; estatísticas por herói e por classe |
+
+**Se o tempo apertar:** pare depois do passo 10 e vá direto ao 13. Até ali já apareceram Provocar, feitiço, gatilho de entrada, renda, ataque, poder e 4 dos 5 balões; falta só o de cura.
 
 Durante a demo, aponte o **log** à esquerda e o **relógio de 60 s** do turno.
 

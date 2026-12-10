@@ -43,18 +43,25 @@ $LARGURA_MAXIMA_FUNDO = 1920
 $LIMITE_KB_FUNDO = 500
 $QUALIDADES_JPEG = @(90, 85, 80, 75, 70, 65, 60)
 $EXTENSOES = @(".png", ".jpg", ".jpeg")
+# Originais que o Gemini entregou com moldura preta e margem clara: quanto tirar de
+# cada lado antes do corte, em fracao da largura (a moldura da T4 e da T5 vai ate 3,2%)
+$MARGENS = @{ "T4" = 0.035; "T5" = 0.035 }
 
 # ------------------- CORTE NO CENTRO E REDUCAO --- #
 
-function Converter-Imagem([string]$origem, [string]$destino, [int]$largura, [int]$altura) {
+function Converter-Imagem([string]$origem, [string]$destino, [int]$largura, [int]$altura, [double]$margem = 0.0) {
     $imagem = [System.Drawing.Image]::FromFile($origem)
     $razao = $largura / $altura
-    if ($imagem.Width / $imagem.Height -gt $razao) {
-        $corteAltura = $imagem.Height
-        $corteLargura = [int][math]::Round($imagem.Height * $razao)
+    # As medidas saem da propria imagem: o original pode ter qualquer tamanho
+    $borda = [int][math]::Round($imagem.Width * $margem)
+    $larguraUtil = $imagem.Width - 2 * $borda
+    $alturaUtil = $imagem.Height - 2 * $borda
+    if ($larguraUtil / $alturaUtil -gt $razao) {
+        $corteAltura = $alturaUtil
+        $corteLargura = [int][math]::Round($alturaUtil * $razao)
     } else {
-        $corteLargura = $imagem.Width
-        $corteAltura = [int][math]::Round($imagem.Width / $razao)
+        $corteLargura = $larguraUtil
+        $corteAltura = [int][math]::Round($larguraUtil / $razao)
     }
     $x = [int][math]::Floor(($imagem.Width - $corteLargura) / 2)
     $y = [int][math]::Floor(($imagem.Height - $corteAltura) / 2)
@@ -133,10 +140,13 @@ function Achar-Original([string]$pasta, [string]$nome) {
     return $null
 }
 
-# ------------------- LISTAS (IGUAIS AO GUIA DA ARTE) --- #
+# ------------------- LISTAS (LIDAS DE dados/) --- #
 
 $fundos = "olimpo","mesa"
-$cartas = "N1","N2","N3","N4","N5","D1","D2","D3","D4","D5","S1","S2","S3","S4","S5","T1","T2","T3","T4","T5"
+# As ids e os personagens saem dos arquivos de dados: carta nova no cartas.txt entra aqui sozinha
+$cartas = Get-Content (Join-Path $raiz "dados/cartas.txt") -Encoding UTF8 |
+          Where-Object { $_ -match "^[^#;]+;" } |
+          ForEach-Object { $_.Split(";")[0].Trim() }
 $herois = Get-Content (Join-Path $raiz "dados/herois.txt") -Encoding UTF8 |
           Where-Object { $_ -like "PERSONAGEM;*" } |
           ForEach-Object { $_.Split(";")[1] }
@@ -146,7 +156,8 @@ foreach ($id in $cartas) {
     if ($Somente.Count -gt 0 -and $Somente -notcontains $id) { continue }
     $original = Achar-Original (Join-Path $Originais "cartas") $id
     if ($null -eq $original) { $faltando += "cartas/$id"; continue }
-    Converter-Imagem $original (Join-Path $Destino "cartas/$id.png") $LARGURA_CARTA $ALTURA_CARTA
+    $margem = if ($MARGENS.ContainsKey($id)) { $MARGENS[$id] } else { 0.0 }
+    Converter-Imagem $original (Join-Path $Destino "cartas/$id.png") $LARGURA_CARTA $ALTURA_CARTA $margem
 }
 foreach ($nome in $herois) {
     if ($Somente.Count -gt 0 -and $Somente -notcontains $nome) { continue }

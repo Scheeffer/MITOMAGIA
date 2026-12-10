@@ -20,6 +20,7 @@ int main()
     testarZonas(verificador);
     testarPartida(verificador);
     testarEventos(verificador);
+    testarCartasNovas(verificador);
     testarPersistencia(verificador);
 
     verificador.imprimirResumo();
