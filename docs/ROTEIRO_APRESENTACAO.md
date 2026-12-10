@@ -5,11 +5,11 @@ Apresentação em 11/12/2026. O professor vai ver o jogo funcionando, ler o cód
 ## Antes de começar
 
 - [ ] Qt Creator aberto com o projeto, compilado sem avisos.
-- [ ] `mitomagia_testes` rodado: 161 verificações, 0 falhas.
+- [ ] `mitomagia_testes` rodado: 218 verificações, 0 falhas.
 - [ ] Nos argumentos de execução do `mitomagia`, `--semente 14174` (**Projects → Run → Command line arguments**; em português, **Projetos → Executar → Argumentos da linha de comando**).
 - [ ] `historico.txt` com algumas partidas, para a tela de Histórico não abrir vazia.
 - [ ] Projetor: a janela abre em 1366×768; confira se o texto das cartas está legível.
-- [ ] Plano B: se o computador da sala não tiver Qt, leve num pendrive a pasta gerada pelo alvo `pacote` do CMake (README, seção 4.6) e abra o `demo_semente_14174.bat`. Gere o pacote de novo depois da última mudança no código.
+- [ ] Plano B: se o computador da sala não tiver Qt, leve num pendrive o `MITOMAGIA_v1.2_windows.zip`, gerado pelo alvo `pacote` do CMake (README, seção 4.7). Na sala, extraia e abra o `demo_semente_14174.bat`. Gere o zip de novo depois da última mudança no código.
 - [ ] Se a banca costuma interromper com perguntas, desligue o relógio na aba Opções ("Relógio de 60 s por turno"): nenhum turno terá limite de tempo.
 
 ## 1. Abertura (1 min)
@@ -62,24 +62,26 @@ Abra os arquivos nesta ordem no Qt Creator:
 
 | Conceito | Onde mostrar | O que dizer |
 | --- | --- | --- |
-| Classe abstrata e polimorfismo | [Carta.h:34](../src/modelo/Carta.h#L34), [Criatura.cpp:33](../src/modelo/Criatura.cpp#L33), [Feitico.cpp:18](../src/modelo/Feitico.cpp#L18), [Partida.cpp:126](../src/modelo/Partida.cpp#L126) | `jogar()` é virtual pura. A Partida chama `carta->jogar()` sem saber se é Criatura ou Feitiço |
-| Polimorfismo do jogador | [Jogador.h:50](../src/modelo/Jogador.h#L50), [JogadorIA.cpp:17](../src/modelo/JogadorIA.cpp#L17), [TelaPartida.cpp:349](../src/interface/TelaPartida.cpp#L349) | A tela pede `executarProximaAcao()` a quem está na vez, sem saber que é a IA e sem `dynamic_cast` |
-| Ownership (DP01) | [Catalogo.cpp:103](../src/persistencia/Catalogo.cpp#L103), [Jogador.cpp:22](../src/modelo/Jogador.cpp#L22), [Partida.cpp:45](../src/modelo/Partida.cpp#L45), [JanelaPrincipal.cpp:201](../src/interface/JanelaPrincipal.cpp#L201) | O catálogo entrega cópias (`clonar()`); o Jogador apaga as suas cartas; a Partida apaga os jogadores; a janela apaga a Partida |
+| Classe abstrata e polimorfismo | [Carta.h:34](../src/modelo/Carta.h#L34), [Criatura.cpp:33](../src/modelo/Criatura.cpp#L33), [Feitico.cpp:18](../src/modelo/Feitico.cpp#L18), [Partida.cpp:141](../src/modelo/Partida.cpp#L141) | `jogar()` é virtual pura. A Partida chama `carta->jogar()` sem saber se é Criatura ou Feitiço |
+| Polimorfismo do jogador | [Jogador.h:50](../src/modelo/Jogador.h#L50), [JogadorIA.cpp:17](../src/modelo/JogadorIA.cpp#L17), [Partida.cpp:254](../src/modelo/Partida.cpp#L254), [TelaPartida.cpp:418](../src/interface/TelaPartida.cpp#L418) | A tela só chama `partida->executarAcaoAutomatica()`. A Partida pede `executarProximaAcao()` a quem está na vez, sem saber que é a IA e sem `dynamic_cast` |
+| Classe abstrata na interface e herança em três níveis | [TelaComFundo.h:39](../src/interface/TelaComFundo.h#L39), [TelaComFundo.cpp:74](../src/interface/TelaComFundo.cpp#L74), [TelaMenu.cpp:93](../src/interface/TelaMenu.cpp#L93) | `caminhoDoFundo()` é virtual pura: a mãe desenha o fundo e cada tela só diz qual é a imagem. `TelaMenu` → `TelaComFundo` → `QWidget` (DP12) |
+| Ownership (DP01) | [Catalogo.cpp:103](../src/persistencia/Catalogo.cpp#L103), [Jogador.cpp:22](../src/modelo/Jogador.cpp#L22), [Partida.cpp:47](../src/modelo/Partida.cpp#L47), [JanelaPrincipal.cpp:226](../src/interface/JanelaPrincipal.cpp#L226) | O catálogo entrega cópias (`clonar()`); o Jogador apaga as suas cartas; a Partida apaga os jogadores; a janela apaga a Partida |
 | Destrutor virtual | [Carta.h:29](../src/modelo/Carta.h#L29), [Jogador.h:31](../src/modelo/Jogador.h#L31) | `delete` por ponteiro da base chama o destrutor da filha |
 | Objeto não copiável | [Jogador.h:85](../src/modelo/Jogador.h#L85) | Construtor de cópia privado e sem corpo: uma cópia faria `delete` duplicado |
 | Sobrecarga | [Criatura.cpp:126](../src/modelo/Criatura.cpp#L126) e [:135](../src/modelo/Criatura.cpp#L135), [Alvo.cpp:8](../src/modelo/Alvo.cpp#L8), [Atributos.cpp:14](../src/modelo/Atributos.cpp#L14), [Carta.h:70](../src/modelo/Carta.h#L70), [Carta.cpp:113](../src/modelo/Carta.cpp#L113) | `atacar(Criatura&, int&)` e `atacar(Heroi&)`; três construtores de Alvo; `+` soma buff, `==` compara id, `<<` escreve a carta |
+| Classe de valor e sobrecarga de construtores | [EventoBatalha.h:33](../src/modelo/EventoBatalha.h#L33) e [:36](../src/modelo/EventoBatalha.h#L36), [Partida.cpp:261](../src/modelo/Partida.cpp#L261), [Partida.cpp:294](../src/modelo/Partida.cpp#L294) | Um construtor para números (dano, cura) e outro para bônus. `causarDano` aplica o dano e registra o evento; a tela busca a lista com `consumirEventos()` e mostra os balões (DP13) |
 | Algoritmo à mão | [PilhaDeCartas.cpp:56](../src/modelo/PilhaDeCartas.cpp#L56) | Fisher-Yates sem `<algorithm>` |
 | Persistência sem exceções | [Campos.cpp:60](../src/persistencia/Campos.cpp#L60) | `lerInteiro` confere o texto antes do `std::stoi`; arquivos conferidos com `is_open()` |
-| Qt sem lambdas | [TelaPartida.cpp:118](../src/interface/TelaPartida.cpp#L118) | `connect` com slot nomeado |
+| Qt sem lambdas | [TelaPartida.cpp:174](../src/interface/TelaPartida.cpp#L174) | `connect` com slot nomeado |
 
-A seção 8 de [MODELAGEM_UML.md](MODELAGEM_UML.md) liga cada conceito de POO a uma classe. Os diagramas estão em [uml/diagramas](uml/diagramas/).
+A seção 8 de [MODELAGEM_UML.md](MODELAGEM_UML.md) liga cada conceito de POO a uma classe. Os 10 diagramas estão em [uml/diagramas](uml/diagramas/): para uma visão rápida, abra o 2 (mapa do modelo), o 4 (quem é dono das cartas) e o 5 (as cartas).
 
 ## 4. Testes (1 min)
 
-Rode o `mitomagia_testes`: 161 verificações, 0 falhas. Destaque:
+Rode o `mitomagia_testes`: 218 verificações, 0 falhas. Destaque:
 - **Regras isoladas da interface:** as regras são testadas no console, sem abrir janela.
 - **Simulação contra a IA:** 30 partidas terminam sem travar, e no fim nenhuma carta sumiu nem foi duplicada.
-- **Fora dos testes:** uma simulação de 45 mil partidas (Etapa F da v1.1) conferiu as regras a cada ação, sem nenhuma violação.
+- **Fora dos testes:** uma simulação de 45 mil partidas, refeita com o deck de 20 (Etapa 4 da v1.2), conferiu as regras a cada ação, sem nenhuma violação.
 
 ## Perguntas prováveis
 
@@ -90,21 +92,24 @@ Rode o `mitomagia_testes`: 161 verificações, 0 falhas. Destaque:
 | Por que as classes de herói não são subclasses? | Só os números mudam, e eles vêm de `herois.txt` (DP03) |
 | Por que existe a classe Alvo? | O alvo pode ser criatura ou herói. Uma base comum exigiria herança múltipla, porque Criatura já herda de Carta (DP07) |
 | Para que serve `clonar()`? | O catálogo guarda `Carta*` e não sabe o tipo concreto. `clonar()` é a cópia polimórfica: cada tipo copia a si mesmo |
-| Por que os efeitos não são uma hierarquia de classes? | Os efeitos da v1 diferem só em tipo, valor e alvo. Como valor, eles cabem numa linha do `cartas.txt` (DP08) |
+| Por que os efeitos não são uma hierarquia de classes? | Os efeitos diferem só em tipo, valor e alvo. Como valor, eles cabem numa linha do `cartas.txt` (DP08). A prova: as 20 cartas da v1.2 entraram sem nenhuma classe nova e sem nenhum `if` por carta |
+| Por que a `TelaComFundo` é abstrata? | Não existe "uma tela qualquer": cada uma tem de dizer o seu fundo. O desenho fica num lugar só, sem repetir código em 7 telas (DP12) |
+| Por que a tela não calcula os números dos balões? | Comparar o antes e o depois seria regra do jogo na tela (o que é escudo, Proteção, cura). A Partida registra cada mudança num `EventoBatalha`, e a tela só mostra (DP13) |
 | Como a interface não tem regras? | A tela pergunta ao modelo (`podeJogarCarta`, `podeAtacar`, `podeUsarPoder`) para destacar jogadas, e a ação confere de novo (DP11) |
 | Por que a IA faz uma ação por chamada? | Para a interface dar uma pausa entre as jogadas com QTimer, sem travar a janela (DP05) |
 | Por que o GeradorAleatorio? | Concentra toda a aleatoriedade, isola o único uso do Qt no modelo e permite a semente fixa da demo (DP06) |
-| E se o arquivo de cartas tiver erro? | A linha é ignorada e avisada no console; o jogo segue com as outras. Nada de exceção |
-| Onde há `new` e onde há `delete`? | Cartas: `clonar()` → `Jogador::~Jogador`. Modelos: leitura do catálogo → `Catalogo::~Catalogo`. Jogadores: `Partida` → `~Partida`. Partida: `JanelaPrincipal` → `liberarPartida`. Widgets: posse por parent do Qt |
+| E se o arquivo de cartas tiver erro? | A linha é ignorada e o jogo segue com as outras. O aviso sai no console ou, pelo Qt Creator, na Saída da aplicação. Nada de exceção |
+| E se a pasta não permitir gravar? | `salvar()` devolve `false`, sem exceção. O jogo confere ao abrir e avisa uma vez, com a solução: a persistência responde e a janela avisa |
+| Onde há `new` e onde há `delete`? | Cartas: `clonar()` → `Jogador::~Jogador`. Modelos: leitura do catálogo → `Catalogo::~Catalogo`. Jogadores: `Partida` → `~Partida`. Partida: `JanelaPrincipal` → `liberarPartida`. Widgets: posse por parent do Qt; o `BalaoDeValor` apaga a si mesmo no fim da animação (`deleteLater()`) |
 | O que é o `static_cast<int>`? | Conversão explícita do `size()` do vetor (sem sinal) para `int`, para comparar com índices sem aviso do compilador |
 | Como o "dano causado" do resultado é contado? | Só o dano efetivo. `receberDano()` devolve quanto o alvo perdeu de fato (encapsulamento): o dano anulado pela Proteção e o que passa da vida não contam. No combate, `atacar(Criatura&, int& danoSofrido)` devolve o dano causado e informa o do contra-ataque por referência |
 | Por que a Tela de Regras lê o catálogo? | O texto das regras é fixo, mas os números das classes vêm de `herois.txt`, como na seleção de herói. As classes são dados (DP03): se o equilíbrio mudar, a tela acompanha |
 | Onde fica a regra do relógio desligado? | O relógio de 60 s sempre foi um QTimer da interface (DP05). A opção só decide se ele corre; ela fica no `Opcoes` (persistência), e um `opcoes.txt` antigo, sem a chave, mantém o relógio ligado |
-| Como as classes foram equilibradas? | Só com dados (DP03): uma simulação com a mesma IA nos dois lados mostrou a Titã vencendo 93% e 98%. A vida da Titã caiu para 35, o Carregador ficou 1/3 e o Talos perdeu a Proteção. Agora cada classe vence entre 46% e 54% |
+| Como as classes foram equilibradas? | Só com dados (DP03): uma simulação com a mesma IA nos dois lados mostrou a Titã vencendo 93% e 98%. A vida da Titã caiu para 35, o Carregador ficou 1/3 e o Talos perdeu a Proteção. Com o deck de 20, refiz as medições e ajustei 10 números das cartas novas. Nos dois casos, cada classe vence entre 46% e 54% contra as outras |
 
 ## Pontos fracos para assumir
 
 - A IA segue regras fixas, de propósito; os níveis de dificuldade estão no backlog.
 - A interface foi testada à mão; os testes automáticos cobrem o modelo e a persistência.
-- `turno` soma os turnos dos dois lados (regra interpretada, registrada na seção 7.1 da UML).
+- `turno` soma os turnos dos dois lados (regra interpretada, registrada na seção 5.9 do [Documento de Projeto](DOCUMENTO_DE_PROJETO.md#59-regras-interpretadas)).
 - A arte foi gerada por IA (Google Gemini), com o uso autorizado pelo professor. Os prompts e a origem de cada imagem estão no repositório.

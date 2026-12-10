@@ -8,7 +8,11 @@ Origem de cada imagem do jogo e da documentação (RNF07). Ao trocar uma imagem,
 
 As fontes do jogo (Cinzel e Nunito, licença SIL OFL 1.1) têm os créditos próprios em [recursos/fontes/LEIAME.md](../fontes/LEIAME.md).
 
-Toda a arte da v1.1 foi gerada no **Google Gemini (modelo Nano Banana 2)** a partir dos prompts de [docs/prompts/imagem/arte_do_jogo_gemini.md](../../docs/prompts/imagem/arte_do_jogo_gemini.md). O professor autorizou o uso de imagens geradas por IA (registrado em 04/12/2026). Os originais grandes ficam fora do git, em `arte_originais/`; o jogo usa as versões cortadas e reduzidas pelo [preparar_arte.ps1](preparar_arte.ps1).
+Toda a arte foi gerada no **Google Gemini (modelo Nano Banana 2)**, a partir de dois arquivos de prompts:
+- **v1.1** (cartas de número 1 a 5, heróis, capa e logo): [arte_do_jogo_gemini.md](../../docs/prompts/imagem/arte_do_jogo_gemini.md);
+- **v1.2** (cartas de número 6 a 10 e fundos): [arte_v1_2_gemini.md](../../docs/prompts/imagem/arte_v1_2_gemini.md). As 20 cartas foram geradas no site do Gemini pelo Claude, usando o navegador, com esses prompts.
+
+A data de cada imagem está na tabela dela. O professor autorizou o uso de imagens geradas por IA (registrado em 04/12/2026). Os originais grandes ficam fora do git, em `arte_originais/`; o jogo usa as versões cortadas e reduzidas pelo [preparar_arte.ps1](preparar_arte.ps1).
 
 ## Cartas
 

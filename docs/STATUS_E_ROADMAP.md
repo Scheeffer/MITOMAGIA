@@ -6,7 +6,7 @@ Este arquivo diz onde o projeto está e o que vem depois. O histórico de cada e
 
 - **v1 completa.** As 4 etapas do desenvolvimento foram aprovadas. O jogo roda partidas inteiras contra a IA, lê as cartas e os heróis de arquivos `.txt` e grava o histórico. Os 7 critérios de aceite estão atendidos; a arte das cartas e dos heróis entrou na v1.1 ([checklist](CHECKLIST_V1.md)).
 - **v1.1 concluída** em 04/12/2026, pelo prompt [02_finalizacao_reestruturacao_v1_1.md](prompts/desenvolvimento/02_finalizacao_reestruturacao_v1_1.md): reestruturação do repositório, os 7 achados, o equilíbrio das classes, a Tela de Regras, o pacote para Windows e a arte. Os detalhes estão nos [relatórios](relatorios/LEIAME.md).
-- **v1.2 "Acabamento" em andamento**, pelo prompt [03_acabamento_v1_2.md](prompts/desenvolvimento/03_acabamento_v1_2.md). Prazo: **quarta, 09/12/2026**. A quinta fica livre para o ensaio com o [roteiro](ROTEIRO_APRESENTACAO.md), e a apresentação é na sexta, 11/12/2026.
+- **v1.2 "Acabamento" publicada** em 10/12/2026, com a tag `v1.2` e o `.zip` na [Release do GitHub](https://github.com/Scheeffer/MITOMAGIA/releases/tag/v1.2). Ela seguiu o prompt [03_acabamento_v1_2.md](prompts/desenvolvimento/03_acabamento_v1_2.md): código (Etapas 1 a 5) e documentos (Etapa 6). Faltam a regressão final, as capturas e a varredura (Etapas 7 e 8). A apresentação é na sexta, 11/12/2026, com o [roteiro](ROTEIRO_APRESENTACAO.md).
 
 ### 1.1 Etapas da v1.2
 
@@ -18,27 +18,21 @@ Este arquivo diz onde o projeto está e o que vem depois. O histórico de cada e
 | 3 | Balões de dano, cura, bônus e Proteção sobre as cartas e os heróis | Classe de valor `EventoBatalha` com sobrecarga de construtores; a tela só conversa com a `Partida` | concluída: 5 tipos de balão, a `Partida` como único caminho das mudanças, 3 achados corrigidos e 4 easter eggs ([relatório](relatorios/v1_2_etapa3_baloes.md)) |
 | 4 | Deck de 20 cartas e 20 cartas novas (catálogo de 40), com novo equilíbrio | Cartas novas só com dados: nenhuma classe nova (DP03 e DP08) | concluída: equilíbrio na meta e semente nova da demo, a 14174 ([relatório](relatorios/v1_2_etapa4_deck20.md)) |
 | 5 | Pacote portátil zipado: extrair e clicar em `MITOMAGIA.exe` | — | concluída: zip de 24,5 MB pelo alvo `pacote`, testado com o `PATH` limpo; falta o autor testar num PC sem o Qt ([relatório](relatorios/v1_2_etapa5_pacote_zip.md)) |
-| 6 | UML completa e documentos atualizados para a v1.2 | — | pendente |
+| 6 | UML completa e documentos atualizados para a v1.2 | Uma ficha por classe, com o conceito de POO que ela mostra | concluída: 36 classes e 648 membros conferidos com o código, 10 diagramas menores, gerados no Astah ([relatório](relatorios/v1_2_etapa6_uml_documentos.md)) |
 | 7 | Regressão, pacote candidato e capturas de tela | — | pendente |
-| 8 | Varredura do repositório em rodadas, até não sobrar informação errada nem legado; tag `v1.2` | — | pendente |
+| 8 | Varredura do repositório em rodadas, até não sobrar informação errada nem legado | — | pendente |
 
-**Cronograma:**
+**Cronograma** (o planejado e o que aconteceu):
 
-| Dia | O que acontece |
-| --- | --- |
-| Sáb 05/12 | Etapas 0 e 1; desenho das 20 cartas novas; imagens de fundo; Etapa 2 |
-| Dom 06/12 | Etapas 2 e 3; arte das cartas novas |
-| Seg 07/12 | Etapa 4 |
-| Ter 08/12 | Decisão sobre o deck de 20 até 12h; Etapas 5 e 6 |
-| Qua 09/12 | Etapas 7 e 8; tag `v1.2` |
-
-**Corte:** se o deck de 20 não estiver equilibrado até terça às 12h, a v1.2 sai com o deck de 10 da v1.1, e as cartas novas passam para a v1.3. Nenhuma outra etapa depende da Etapa 4.
+| Etapas | Planejado | Feito |
+| --- | --- | --- |
+| 0 a 3 | 05 e 06/12 | 05/12 |
+| 4 (deck de 20) | 07/12, com corte em 08/12 às 12h | 10/12; o autor mudou o corte para 11/12 às 18h |
+| 5 e 6 | 08/12 | 10/12 |
+| 7 e 8 | 09/12 | pendentes |
 
 **Depende do autor:**
-- autorizar o push e as tags;
-- gerar no Gemini as 2 imagens de fundo e as artes das cartas novas;
-- testar o pacote num Windows sem Qt;
-- gerar de novo os diagramas no Astah (Etapa 6);
+- testar o `.zip` num Windows sem o Qt (Etapa 5);
 - tirar as capturas de tela ([lista](imagens/LEIAME.md)) na Etapa 7;
 - confirmar com o professor se o `static_cast` é aceito;
 - ensaiar com o roteiro.

@@ -76,8 +76,9 @@ A modelagem original é de 28/11/2026. Cada linha abaixo é um desvio feito dura
 | 3 | (novas) `BalaoDeValor`, `BalaoDeFala`, `RotuloClicavel`, `DialogoManual` | Classes da interface que herdam de `QLabel`, `QWidget`, `QLabel` e `QDialog` | Balões de batalha e os easter eggs (Manual, relógio do Cronos) |
 | 3 | `TelaMenu`, `TelaResultado`, `TelaPartida` | Slot `abrirManual()`; `-fraseEspecial: QLabel*`; `rotuloTempo` virou `RotuloClicavel*`, `-falaDoCronos: BalaoDeFala*`, `-cartasAntes`, `-posicoesAntes`, slot `relogioClicado()`, `guardarPosicoes()`, `mostrarEventos()`, `posicaoDoAlvo()`, `apagarBaloes()` | Balões sobre as cartas e easter eggs |
 | 3 | `Estilo` | `corDoEvento(tipo: TipoEventoBatalha): QColor` | Cor dos balões e da legenda |
-| 4 | `Catalogo` | **A preencher na Etapa 6:** constantes do deck de 20 (`CARTAS_NEUTRAS_POR_DECK`, `CARTAS_DA_CLASSE_POR_DECK` e `TAMANHO_DECK`, se o branch entrar) | Deck de 20 cartas |
-| 5 | — | **A preencher na Etapa 6**, se a Etapa 5 mudar alguma classe (aviso de pasta sem permissão de gravação) | — |
+| 4 | `Catalogo` | `-TAMANHO_DECK: int = 20` (nova); `-CARTAS_NEUTRAS_POR_DECK` passou de 5 para 10 e `-CARTAS_DA_CLASSE_POR_DECK`, de 5 para `TAMANHO_DECK - CARTAS_NEUTRAS_POR_DECK` | Deck de 20 cartas (RN02). As 20 cartas novas são só dados: nenhuma classe nova (DP03 e DP08) |
+| 5 | `Historico` | `+podeGravar(caminho: const string&): bool` (const) | Saber se a pasta permite gravar antes da primeira partida. A persistência só responde; quem avisa é a janela |
+| 5 | `JanelaPrincipal` | `+conferirGravacao(): void`, chamada pelo `main.cpp`; `-avisarSemGravacao(): void`; `-avisouSemGravacao: bool` | Um aviso por execução, com a solução. Antes, as opções falhavam em silêncio e o histórico só avisava no fim de cada partida |
 
 ## Correções na reestruturação da v1.2
 
@@ -90,6 +91,8 @@ Ao reestruturar este documento (v1.2, Etapa 6), a modelagem foi conferida contra
 | Faltava `Catalogo` ◆ `Heroi` | Incluída (`0..*`) | O `Catalogo` guarda `vector<Heroi>` |
 | Faltava `Efeito` ◆ `Atributos` | Incluída (`bonus`) | O `Efeito` guarda o bônus por valor |
 | `TelaPartida` ⇢ `Jogador` («executarProximaAcao») | Removida; `Jogador` ⇢ `Partida` e a seção 3.2 explicam a chamada | Desde a Etapa 3 a tela chama `Partida::executarAcaoAutomatica()` |
+| Faltava `TelaPartida` — `Carta` (`cartasAntes`) | Incluída (associação, `0..*`) | A tela guarda ponteiros para as cartas, sem posse, para posicionar os balões |
+| Os três `operator<<` não apareciam na lista de funções livres | Incluídos na seção 5.3 | São funções fora das classes |
 | As telas herdavam de `QWidget` | Herdam de `TelaComFundo` | Etapa 2 |
 | Getters simples omitidos do dicionário | Todas as fichas listam todos os membros públicos; os diagramas continuam sem os getters simples | Conferência completa contra o código |
 | 7 diagramas, alguns com muitas classes | 10 diagramas menores, cada um com um assunto | Leitura por quem está começando em POO |
@@ -97,17 +100,4 @@ Ao reestruturar este documento (v1.2, Etapa 6), a modelagem foi conferida contra
 
 ## Regras interpretadas na implementação
 
-Onde o [Documento de Projeto](../DOCUMENTO_DE_PROJETO.md) não fixa o detalhe, o código seguiu estas interpretações (desde a v1):
-
-- A renda começa em 0, então o primeiro turno já dá renda 1.
-- "Por N turnos" vale nos próximos N inícios de turno do jogador afetado.
-- O bônus de 1 ou 2 Dracmas de quem joga em segundo vai para o estoque em `iniciar()`.
-- O poder do herói ignora Provocar, como no Hearthstone.
-- Um efeito de entrada sem alvo válido em jogo não dispara, mas a criatura entra mesmo assim. Se existe alvo válido, é preciso escolhê-lo.
-- Se os dois heróis morrem na mesma ação, vence quem está na vez.
-- `turno` soma os turnos dos dois lados.
-- O mulligan só vale antes do primeiro turno. A carta nova é comprada antes de a antiga voltar ao deck.
-- O relógio de 60 s recomeça a cada turno e, ao zerar, encerra o turno de quem está na vez, humano ou IA. Enquanto a pergunta "Desistir?" está aberta, os dois timers ficam parados.
-- Com o relógio desligado na aba Opções, nenhum turno tem limite de tempo: o do humano acaba no botão, e a IA encerra o seu quando não tem mais o que fazer. Religado no meio de um turno, o relógio começa de novo em 60 s.
-- Com `--semente N`, todas as partidas daquela execução usam a semente N.
-- Uma carta com efeito de entrada que tem alvo válido em jogo exige o segundo clique. Sem alvo válido, ela é jogada direto.
+Onde o Documento de Projeto não fixava o detalhe, o código seguiu uma interpretação. Como são regras do jogo, e não de classes, a lista fica na [seção 5.9 do Documento de Projeto](../DOCUMENTO_DE_PROJETO.md#59-regras-interpretadas).

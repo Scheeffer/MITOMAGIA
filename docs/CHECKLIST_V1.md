@@ -1,5 +1,7 @@
 # MITOMAGIA — Checklist de aceite da v1
 
+> **Este arquivo é o registro da v1 (e da v1.1).** Os números dele, como as 20 cartas, o deck de 10 e as 161 verificações, são daquela época. O estado atual está no [STATUS_E_ROADMAP.md](STATUS_E_ROADMAP.md), e o que mudou em cada etapa da v1.2, nos [relatórios](relatorios/LEIAME.md).
+
 Conferida em 28/11/2026, no fim da v1, e atualizada em 29/11/2026 e em 04/12/2026, no fim da v1.1. Traz os critérios da seção 10 do [Documento de Projeto](DOCUMENTO_DE_PROJETO.md) e a definição de pronto do `CLAUDE.md`, com a evidência de cada item e como conferir.
 
 Legenda: ✅ atendido · ⚠️ atendido em parte · ❌ pendente.

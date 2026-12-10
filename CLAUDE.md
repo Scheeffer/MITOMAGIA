@@ -12,11 +12,12 @@ Apresentação: **11/12/2026**.
 
 | Arquivo | O que define |
 | --- | --- |
-| `docs/DOCUMENTO_DE_PROJETO.md` | Requisitos (RF01–RF17, RNF01–RNF09), regras de negócio (RN01–RN34), catálogo das 20 cartas, interface, persistência, critérios de aceite |
-| `docs/MODELAGEM_UML.md` | Camadas, dicionário de classes (atributos e métodos), enumerações, relacionamentos e multiplicidades, decisões de projeto (DP01–DP11), rastreabilidade dos conceitos de POO |
-| `docs/uml/MITOMAGIA.asta` e `docs/uml/diagramas/*.png` | Os 7 diagramas UML no Astah (gerados de `MODELAGEM_UML.md` por `docs/uml/gerar_uml_astah.js`) |
+| `docs/DOCUMENTO_DE_PROJETO.md` | Requisitos (RF01–RF17, RNF01–RNF09), regras de negócio (RN01–RN34), catálogo das 40 cartas, interface, persistência, critérios de aceite |
+| `docs/MODELAGEM_UML.md` | Camadas, uma ficha por classe (atributos e métodos), enumerações, relacionamentos e multiplicidades, decisões de projeto (DP01–DP13), rastreabilidade dos conceitos de POO |
+| `docs/uml/HISTORICO_DA_MODELAGEM.md` | O que mudou na modelagem em cada etapa, e por quê |
+| `docs/uml/MITOMAGIA.asta` e `docs/uml/diagramas/*.png` | Os 10 diagramas UML no Astah (gerados de `MODELAGEM_UML.md` por `docs/uml/gerar_uml_astah.js`) |
 
-**A UML é o artefato autoritativo.** O código segue a modelagem, não o contrário. Se durante a implementação um método, atributo ou relação precisar mudar, **implemente a mudança mínima, registre-a no relatório da etapa e atualize `docs/MODELAGEM_UML.md`** — nunca desvie em silêncio.
+**A UML é o artefato autoritativo.** O código segue a modelagem, não o contrário. Se durante a implementação um método, atributo ou relação precisar mudar, **implemente a mudança mínima, registre-a no relatório da etapa e atualize `docs/MODELAGEM_UML.md`, o `docs/uml/HISTORICO_DA_MODELAGEM.md` e os dados do `docs/uml/gerar_uml_astah.js`** — nunca desvie em silêncio.
 
 Onde a documentação não define uma regra, vale a regra do Hearthstone.
 
@@ -64,7 +65,9 @@ Embaralhamento: implemente **Fisher-Yates à mão** em `PilhaDeCartas::embaralha
 - **Ownership (DP01):** cada `Jogador` é o único dono de suas cartas (cria e faz `delete` no destrutor). `PilhaDeCartas` (deck, mão, descarte) e `Mesa` só guardam ponteiros. Mover carta entre zonas nunca cria nem destrói objetos.
 - O `Catalogo` é dono dos modelos lidos de `cartas.txt`; o deck recebe **cópias via `clonar()`**.
 - A `Partida` cria `JogadorHumano` e `JogadorIA` com `new` e os destrói no próprio destrutor.
-- `JogadorIA::executarProximaAcao()` executa **uma ação por chamada** (a interface chama com `QTimer` para dar a pausa entre jogadas).
+- `JogadorIA::executarProximaAcao()` executa **uma ação por chamada**. A interface chama `Partida::executarAcaoAutomatica()` com um `QTimer`, para dar a pausa entre jogadas (DP05).
+- **Eventos (DP13):** a `Partida` aplica dano, cura e bônus (`causarDano`, `curar`, `aplicarBuff`) e registra um `EventoBatalha` a cada mudança. A tela busca a lista com `consumirEventos()` e mostra um `BalaoDeValor` para cada um.
+- **Telas (DP12):** toda tela herda de `TelaComFundo` (abstrata) e diz o seu fundo em `caminhoDoFundo()`.
 
 ## Estrutura de pastas
 
@@ -73,18 +76,21 @@ CMakeLists.txt        alvos: mitomagia_modelo (biblioteca: modelo + persistênci
                              mitomagia (jogo Qt) e mitomagia_testes (console)
 src/modelo/           uma classe por par .h/.cpp, nomes iguais aos da UML
 src/persistencia/     Catalogo, Historico, RegistroPartida, Opcoes
-src/interface/        JanelaPrincipal, telas e WidgetCarta
+src/interface/        JanelaPrincipal, TelaComFundo e as 7 telas, WidgetCarta, balões e Estilo
 src/main.cpp
 dados/                cartas.txt, herois.txt e FORMATO.md (copiados para junto do executável no build)
-recursos/             recursos.qrc e arte/ (cartas/<id>.png, herois/<personagem>.png, LEIAME.md, CREDITOS.md)
-pacote/               LEIAME.txt e demo_semente_251.bat, copiados pelo alvo "pacote" do CMake
+recursos/             recursos.qrc, mitomagia.rc.in (versão e ícone do .exe) e as pastas:
+  arte/               cartas/<id>.png, herois/<personagem>.png, fundos/*.jpg, LEIAME.md e CREDITOS.md
+  fontes/             Cinzel e Nunito (.ttf), com as licenças OFL
+  icone/              mitomagia.ico (janela e .exe) e mitomagia.png
+pacote/               LEIAME.txt e demo_semente_14174.bat, copiados pelo alvo "pacote" do CMake (só no Release; gera a pasta e o .zip)
 arte_originais/       originais grandes da arte (fora do git); recursos/arte/preparar_arte.ps1 gera os PNG
 testes/               testes do modelo, sem framework externo
 docs/                 documentação (atualize ao desviar da UML)
   relatorios/         um relatório por etapa do desenvolvimento + LEIAME.md (índice)
   prompts/            desenvolvimento/ e imagem/ + LEIAME.md (índice)
   imagens/            imagens do README e dos documentos (não entram no executável)
-  uml/                MITOMAGIA.asta, gerar_uml_astah.js e diagramas/*.png
+  uml/                MITOMAGIA.asta, gerar_uml_astah.js, HISTORICO_DA_MODELAGEM.md e diagramas/*.png
 ```
 
 Arquivos gerados em tempo de execução (`historico.txt`, `opcoes.txt`) ficam junto do executável e não entram no git.
@@ -98,7 +104,7 @@ Arquivos gerados em tempo de execução (`historico.txt`, `opcoes.txt`) ficam ju
   - seções do arquivo com `// ------------------- NOME DA SEÇÃO --- //`
   - comentário de método em uma linha com `/* ... */`
 - Getters `const`; parâmetros de objetos por referência `const` quando não forem alterados.
-- Sem números mágicos: limites do jogo (renda 6, estoque 10, mão 10, mesa 7, deck 10, tempo 60 s) como constantes nomeadas.
+- Sem números mágicos: limites do jogo (renda 6, estoque 10, mão 10, mesa 7, deck 20, tempo 60 s) como constantes nomeadas.
 - Erros de arquivo tratados com `is_open()` e retorno `bool`, nunca com exceções.
 
 ## Forma de trabalhar
