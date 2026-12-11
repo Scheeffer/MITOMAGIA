@@ -8,7 +8,7 @@ Apresentação em 11/12/2026. O professor vai ver o jogo funcionando, ler o cód
 - [ ] `mitomagia_testes` rodado: 218 verificações, 0 falhas.
 - [ ] Nos argumentos de execução do `mitomagia`, `--semente 14174` (**Projects → Run → Command line arguments**; em português, **Projetos → Executar → Argumentos da linha de comando**).
 - [ ] `historico.txt` com algumas partidas, para a tela de Histórico não abrir vazia.
-- [ ] Projetor: a janela abre em 1366×768; confira se o texto das cartas está legível.
+- [ ] Projetor: a janela abre em 1366×768 e aceita encolher até 1128×664. Maximize-a e confira se o texto das cartas está legível.
 - [ ] Plano B: se o computador da sala não tiver Qt, leve num pendrive o `MITOMAGIA_v1.2_windows.zip`, gerado pelo alvo `pacote` do CMake (README, seção 4.7). Na sala, extraia e abra o `demo_semente_14174.bat`. Gere o zip de novo depois da última mudança no código.
 - [ ] Se a banca costuma interromper com perguntas, desligue o relógio na aba Opções ("Relógio de 60 s por turno"): nenhum turno terá limite de tempo.
 

@@ -22,6 +22,8 @@ Jogo de cartas por turnos, ambientado na mitologia grega e com tom cômico, em q
 
 Você escolhe um herói da mitologia grega e enfrenta a IA (o computador). Cada lado tem um deck de **20 cartas**: 10 neutras e 10 da classe do herói. Vence quem zerar a vida do herói adversário.
 
+![Menu do jogo, com a vista do Monte Olimpo ao fundo](docs/imagens/tela_1_menu.jpg)
+
 Há 9 heróis, divididos em 3 classes. Os heróis da mesma classe só mudam o nome e a arte.
 
 | | Classe | Vida | Escudo | Poder (dano / custo) | Heróis | Estilo |
@@ -42,6 +44,10 @@ Três das 40 cartas: Hoplita Estagiário (criatura lacaio), Raio Mal Calibrado (
 <img src="recursos/arte/cartas/N1.png" alt="Hoplita Estagiário" width="260"> <img src="recursos/arte/cartas/D1.png" alt="Raio Mal Calibrado" width="260"> <img src="recursos/arte/cartas/T5.png" alt="Talos, o Portão de Bronze" width="260">
 
 ### Controles
+
+Na partida, as suas cartas ficam embaixo e as da IA, em cima. Aqui, a Flecha no Calcanhar foi escolhida (borda amarela), e o jogo mostra o alvo possível (borda vermelha):
+
+![Partida: escolhendo o alvo de um feitiço](docs/imagens/tela_4_partida.jpg)
 
 | Ação | Como fazer |
 | --- | --- |
@@ -215,6 +221,10 @@ Para cada classe, a [Modelagem UML](docs/MODELAGEM_UML.md) tem uma ficha com os 
 - **balões de batalha**, que mostram o dano, a cura, o bônus e a Proteção perdida em cima da carta ou do herói;
 - **ícone do jogo** e um **`.zip`** que roda num Windows sem o Qt;
 - **quatro segredos escondidos** ([pistas](#segredos)).
+
+![Balões de batalha: o Pégaso perdeu a Proteção e o Hoplita perdeu 2 de vida](docs/imagens/tela_5_baloes.jpg)
+
+As outras telas estão na [seção 7 do Documento de Projeto](docs/DOCUMENTO_DE_PROJETO.md#7-interface-do-usuário).
 
 **Na v1.1:** equilíbrio das três classes, Tela de Regras, relógio opcional e a arte das cartas e dos heróis. O que foi feito em cada etapa está nos [relatórios](docs/relatorios/LEIAME.md).
 

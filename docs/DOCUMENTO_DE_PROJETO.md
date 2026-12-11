@@ -311,6 +311,18 @@ Fluxo de telas:
 6. Histórico e estatísticas — acessado pelo menu.
 7. Regras ("Como jogar") — acessada pelo menu; resume as regras deste documento.
 
+### 7.1 Galeria
+
+Capturas da v1.2, com a partida da demonstração (`--semente 14174`).
+
+| | |
+| --- | --- |
+| ![Menu](imagens/tela_1_menu.jpg) Menu inicial | ![Seleção de herói](imagens/tela_2_selecao_heroi.jpg) Seleção de herói |
+| ![Mulligan](imagens/tela_3_mulligan.jpg) Mulligan | ![Partida, escolhendo o alvo](imagens/tela_4_partida.jpg) Partida: escolhendo o alvo de um feitiço |
+| ![Partida, com balões](imagens/tela_5_baloes.jpg) Partida: balões de batalha | ![Partida, com criaturas dos dois lados](imagens/tela_6_mesa_cheia.jpg) Partida: criaturas dos dois lados |
+| ![Resultado](imagens/tela_7_resultado.jpg) Resultado | ![Histórico e estatísticas](imagens/tela_8_historico.jpg) Histórico e estatísticas |
+| ![Regras](imagens/tela_9_regras.jpg) Regras, com a legenda dos balões | |
+
 ## 8. Persistência de dados
 
 | Arquivo | Conteúdo | Operação |

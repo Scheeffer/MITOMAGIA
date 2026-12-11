@@ -710,8 +710,10 @@ function dobra(linha, ps, pontos, tipoRel) {
   linha.setPoints(Java.to(lista, 'java.awt.geom.Point2D[]'));
 }
 
-/* cfg: { linhas, ordemX, grupos, gx, gy, nota, compactas, dobras }
-   compactas: caixas que mostram so o nome; dobras: 'A-B' -> pontos por onde a linha passa */
+/* cfg: { linhas, ordemX, grupos, gx, gy, nota, compactas, dobras, posicoes, notaEm }
+   compactas: caixas que mostram so o nome; dobras: 'A-B' -> pontos por onde a linha passa;
+   posicoes: caixa -> [x, y] escolhido a mao no Astah, no lugar da posicao calculada;
+   notaEm: [x, y] da nota (sem isso, ela fica embaixo do diagrama) */
 function criaDiagrama(titulo, cfg) {
   var d = de.createClassDiagram(projeto, titulo);
   var ps = {};
@@ -733,6 +735,7 @@ function criaDiagrama(titulo, cfg) {
     }
   }
   var yFim = organiza(ps, cfg.linhas, cfg.ordemX, cfg.gx, cfg.gy, 40, 40);
+  for (var nome in (cfg.posicoes || {})) ps[nome].setLocation(ponto(cfg.posicoes[nome][0], cfg.posicoes[nome][1]));
   for (var k = 0; k < RELACOES.length; k++) {
     var rel = RELACOES[k];
     if (cfg.grupos.indexOf(rel.grupo) < 0 || !ps[rel.a] || !ps[rel.b]) continue;
@@ -742,7 +745,8 @@ function criaDiagrama(titulo, cfg) {
       if (pontos) dobra(linha, ps, pontos, rel.tipo);
     });
   }
-  if (cfg.nota) tenta('nota ' + titulo, function () { de.createNote(cfg.nota, ponto(40, yFim - cfg.gy + 60)); });
+  var notaEm = cfg.notaEm || [40, yFim - cfg.gy + 60];
+  if (cfg.nota) tenta('nota ' + titulo, function () { de.createNote(cfg.nota, ponto(notaEm[0], notaEm[1])); });
   return d;
 }
 
@@ -806,7 +810,7 @@ try {
                         { nomes: ['JogadorIA', 'Mesa', 'ModificadorRenda'], ancora: ['JogadorIA', 'Jogador', 0.0, 0.5, -150] } ] },
               { nomes: ['Efeito', 'Carta'], ancora: ['Carta', 'Jogador'] },
               { nomes: ['Atributos', 'Criatura', 'Feitico'], ancora: ['Criatura', 'Carta'] } ],
-    ordemX: [2, 1, 0, 3, 4, 5], grupos: ['M'], gx: 120, gy: 130, compactas: 'todas',
+    ordemX: [2, 1, 0, 3, 4, 5], grupos: ['M'], gx: 120, gy: 130, compactas: 'todas', notaEm: [1016, 126],
     dobras: { 'PilhaDeCartas-GeradorAleatorio': [['PilhaDeCartas', 0.6, 0], ['Catalogo', 0, 0, -100, -55], ['GeradorAleatorio', 0, 0.6]],
               'Jogador-Partida': [['Jogador', 0.9, 0], ['Jogador', 1, 0, 110, -65], ['Partida', 0.95, 1]],
               'EventoBatalha-Atributos': [['EventoBatalha', 0.3, 1], ['Alvo', 0, 1, -25, 200], ['Atributos', 0, 0.4]] },
@@ -820,8 +824,10 @@ try {
               { nomes: ['EventoBatalha', 'Jogador', 'LogPartida'] },
               { nomes: ['JogadorHumano', 'JogadorIA'], ancora: ['JogadorHumano', 'Jogador', 1.0, 0.5, -45] } ],
     ordemX: [1, 0, 2], grupos: ['M'], gx: 90, gy: 160, compactas: ['Catalogo', 'EventoBatalha'],
-    dobras: { 'Jogador-Partida': [['Jogador', 0.92, 0], ['Jogador', 0.92, 0, 0, -160]] },
-    nota: LEGENDA_CPP });
+    posicoes: { Partida: [40, 223], Catalogo: [864, 273], GeradorAleatorio: [825, 438], EventoBatalha: [810, 674],
+                LogPartida: [676, 1040], Jogador: [138, 1107], JogadorIA: [696, 1243], JogadorHumano: [138, 1629] },
+    dobras: { 'Jogador-Partida': [['Jogador', 0.92, 0], ['Partida', 0.742, 1]] },
+    nota: LEGENDA_CPP, notaEm: [158, 40] });
 
   criaDiagrama('4. O lado de um jogador', {
     linhas: [ { nomes: ['Heroi', 'Jogador', 'Tesouro'] },
@@ -868,7 +874,7 @@ try {
               { nomes: ['TelaMenu', 'TelaRegras', 'TelaSelecaoHeroi', 'TelaHistorico', 'TelaPartida', 'TelaResultado', 'TelaMulligan'] },
               { nomes: ['Historico', 'Catalogo', 'JanelaPrincipal', 'Partida'], ancora: ['JanelaPrincipal', 'TelaHistorico'] },
               { nomes: ['QMainWindow', 'Opcoes'], ancora: ['QMainWindow', 'JanelaPrincipal'] } ],
-    ordemX: [2, 1, 0, 3, 4], grupos: ['I'], gx: 70, gy: 160,
+    ordemX: [2, 1, 0, 3, 4], grupos: ['I'], gx: 70, gy: 160, notaEm: [458, 313],
     compactas: ['QWidget', 'QMainWindow', 'Catalogo', 'Partida', 'Historico', 'Opcoes', 'TelaPartida'],
     dobras: { 'TelaMenu-TelaComFundo': [['TelaMenu', 0.5, 0], ['TelaComFundo', 0, 0.6]],
               'TelaMulligan-TelaComFundo': [['TelaMulligan', 0.5, 0], ['TelaComFundo', 1, 0.6]],

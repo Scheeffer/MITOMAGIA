@@ -948,7 +948,7 @@ O modelo do Astah é gerado pelo script [`uml/gerar_uml_astah.js`](uml/gerar_uml
 1. Abra o Astah UML com um **projeto novo e vazio**.
 2. Em *Tools > Script Editor* (ECMAScript), rode `load('<pasta do repositório>/docs/uml/gerar_uml_astah.js');`.
 3. Confira a mensagem `OK` e a lista de avisos no fim.
-4. Salve como `docs/uml/MITOMAGIA.asta`. As caixas e as linhas já saem arrumadas: a posição de cada uma está no fim do script, em `criaDiagrama` (`linhas`, `ancora` e `dobras`).
+4. Salve como `docs/uml/MITOMAGIA.asta`. As caixas e as linhas já saem arrumadas: a posição de cada uma está no fim do script, em `criaDiagrama` (`linhas`, `ancora`, `posicoes`, `notaEm` e `dobras`). Se você arrumar algo à mão no Astah, leve a posição para lá, ou a próxima geração desfaz a mudança.
 5. Exporte os diagramas em PNG, com o Astah fechado ou aberto, pela linha de comando:
 
    ```powershell
