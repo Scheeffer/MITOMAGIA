@@ -9,7 +9,8 @@ class Criatura;
 class Jogador;
 
 // ------------------- DADOS DE TESTE --- //
-// Ate a Etapa 2, as cartas e os herois sao criados direto no codigo.
+// Cartas e herois criados direto no codigo, sem ler arquivos: os testes das
+// regras nao dependem da persistencia. TestesPersistencia os compara com os .txt.
 // Os valores sao os da secao 6 (cartas) e 5.3 (herois) do documento de projeto.
 
 /* Preenche o catalogo com as 40 cartas e os 9 personagens */

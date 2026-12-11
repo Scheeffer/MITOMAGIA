@@ -81,7 +81,7 @@ A seção 8 de [MODELAGEM_UML.md](MODELAGEM_UML.md) liga cada conceito de POO a 
 Rode o `mitomagia_testes`: 218 verificações, 0 falhas. Destaque:
 - **Regras isoladas da interface:** as regras são testadas no console, sem abrir janela.
 - **Simulação contra a IA:** 30 partidas terminam sem travar, e no fim nenhuma carta sumiu nem foi duplicada.
-- **Fora dos testes:** uma simulação de 45 mil partidas, refeita com o deck de 20 (Etapa 4 da v1.2), conferiu as regras a cada ação, sem nenhuma violação.
+- **Fora dos testes:** uma simulação de 45 mil partidas, refeita com o deck de 20 (Etapas 4 e 7 da v1.2), conferiu as regras a cada ação, sem nenhuma violação.
 
 ## Perguntas prováveis
 
@@ -112,4 +112,5 @@ Rode o `mitomagia_testes`: 218 verificações, 0 falhas. Destaque:
 - A IA segue regras fixas, de propósito; os níveis de dificuldade estão no backlog.
 - A interface foi testada à mão; os testes automáticos cobrem o modelo e a persistência.
 - `turno` soma os turnos dos dois lados (regra interpretada, registrada na seção 5.9 do [Documento de Projeto](DOCUMENTO_DE_PROJETO.md#59-regras-interpretadas)).
+- Seis consultas públicas não são chamadas por ninguém, nem pelos testes: `Criatura::getCategoria()`, `getBase()` e `temProtecao()`, `Efeito::getDuracao()`, `PilhaDeCartas::getLimite()` e `Feitico::precisaDeAlvoAoJogar()`. Elas completam a interface das classes, mas poderiam sair.
 - A arte foi gerada por IA (Google Gemini), com o uso autorizado pelo professor. Os prompts e a origem de cada imagem estão no repositório.

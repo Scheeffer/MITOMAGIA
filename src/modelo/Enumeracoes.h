@@ -4,7 +4,7 @@
 #include <string>
 
 // ------------------- ENUMERACOES DO MODELO --- //
-// Conjuntos fechados de valores usados pelas regras (secao 4 da MODELAGEM_UML.md).
+// Conjuntos fechados de valores usados pelas regras (secao 5 da MODELAGEM_UML.md).
 // enum class evita numeros e textos magicos e nao converte sozinho para int.
 
 // ------------------- HEROIS E CARTAS --- //

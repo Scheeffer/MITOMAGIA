@@ -80,7 +80,7 @@ int JogadorIA::escolherCarta(Partida& partida, Alvo& alvoEscolhido)
     return melhor;
 }
 
-/* Na v1 cada carta tem no maximo um efeito com alvo escolhido */
+/* Cada carta do catalogo tem no maximo um efeito com alvo escolhido */
 Alvo JogadorIA::escolherAlvo(Partida& partida, const Carta& carta)
 {
     const std::vector<Efeito>& efeitos = carta.getEfeitos();

@@ -14,7 +14,7 @@ O jogo usa duas famílias de fonte livres, na combinação "Olimpo clássico" es
 
 Os direitos autorais, como aparecem nas licenças: "Copyright 2020 The Cinzel Project Authors" e "Copyright 2014 The Nunito Project Authors".
 
-A licença OFL permite usar, embutir e redistribuir as fontes num programa, inclusive vendido, desde que a licença acompanhe cada cópia. Por isso os arquivos `OFL_*.txt` ficam nesta pasta e devem ir junto do jogo distribuído (pacote zipado da Etapa 5).
+A licença OFL permite usar, embutir e redistribuir as fontes num programa, inclusive vendido, desde que a licença acompanhe cada cópia. Por isso os arquivos `OFL_*.txt` ficam nesta pasta, e o alvo `pacote` do CMake os copia para a pasta `licencas/` do `.zip`.
 
 ## Onde cada fonte aparece
 

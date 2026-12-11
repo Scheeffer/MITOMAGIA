@@ -58,7 +58,7 @@ Gatilho:Tipo:valor:Alvo[:duracao]
 | Tipo | `Dano`, `Cura`, `ComprarCarta`, `GanharDracmas`, `Buff`, `AumentarRenda`, `RoubarDracmas`, `ReduzirRenda` |
 | valor | inteiro ≥ 0. No `Buff` é `ataque/vida`, por exemplo `2/0` ou `1/1` |
 | Alvo | `Escolhido` (criatura ou herói), `CriaturaEscolhida`, `CriaturaAliada`, `ProprioHeroi`, `HeroiInimigo`, `Nenhum` |
-| duracao | opcional. Número de turnos dos efeitos de renda ("por N turnos"). Sem ela, o efeito é imediato |
+| duracao | opcional. Número de turnos dos efeitos de renda ("por N turnos"). Sem ela, um efeito de renda vale só na próxima renda; nos outros tipos, ela não é usada |
 
 Regras conferidas na leitura:
 

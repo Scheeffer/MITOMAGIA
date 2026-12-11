@@ -340,21 +340,21 @@ Formato: texto, uma linha por registro, campos separados por ponto e vírgula. E
 | --- | --- | --- |
 | Interface | Exibir o estado, capturar cliques, timers de turno e da IA | Qt Widgets |
 | Modelo | Regras do jogo, turnos, combate, efeitos e IA | C++ puro |
-| Persistência | Ler cartas, heróis e opções; gravar o histórico | ifstream/ofstream + stringstream |
+| Persistência | Ler cartas e heróis; ler e gravar o histórico e as opções | ifstream/ofstream + stringstream |
 
-A interface depende do modelo, nunca o contrário. Diagrama de classes, dicionário de classes, relacionamentos, decisões de projeto e rastreabilidade dos conceitos de POO: [MODELAGEM_UML.md](MODELAGEM_UML.md).
+A interface depende do modelo, nunca o contrário. Diagramas, uma ficha por classe, relacionamentos, decisões de projeto e onde ver cada conceito de POO: [MODELAGEM_UML.md](MODELAGEM_UML.md).
 
 ## 10. Critérios de aceite da v1
 
 A conferência de cada critério, com a evidência, está no [CHECKLIST_V1.md](CHECKLIST_V1.md). As versões seguintes mantêm todos eles; a v1.2 só mudou o número de cartas.
 
-- [ ] Partida completa funcional, com timer e desistência (RF04–RF11, RN01–RN09)
-- [ ] 3 classes de herói e 9 personagens (RF02, RN14–RN17)
-- [ ] Todas as cartas da seção 6 com arte, entre Criaturas e Feitiços: 20 na v1, 40 desde a v1.2
-- [ ] Palavras-chave, gatilhos e efeitos da seção 5.5
-- [ ] IA simples jogando com pausa (RF12, RN32–RN34)
-- [ ] Telas da v1 (RF01, RF13, RF14, seção 7)
-- [ ] Persistência em arquivos de texto (RF15–RF17, seção 8)
+- [x] Partida completa funcional, com timer e desistência (RF04–RF11, RN01–RN09)
+- [x] 3 classes de herói e 9 personagens (RF02, RN14–RN17)
+- [x] Todas as cartas da seção 6 com arte, entre Criaturas e Feitiços: 20 na v1, 40 desde a v1.2
+- [x] Palavras-chave, gatilhos e efeitos da seção 5.5
+- [x] IA simples jogando com pausa (RF12, RN32–RN34)
+- [x] Telas da v1 (RF01, RF13, RF14, seção 7)
+- [x] Persistência em arquivos de texto (RF15–RF17, seção 8)
 
 ## 11. Itens em aberto
 

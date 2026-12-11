@@ -185,7 +185,7 @@ O código é dividido em três camadas. A interface depende do modelo, nunca o c
 | Camada | Pasta | O que faz |
 | --- | --- | --- |
 | Modelo | `src/modelo/` | Regras, turnos, combate, efeitos e IA |
-| Persistência | `src/persistencia/` | Ler cartas, heróis e opções e gravar o histórico |
+| Persistência | `src/persistencia/` | Ler as cartas e os heróis; ler e gravar o histórico e as opções |
 | Interface | `src/interface/` | Telas, cliques e relógios |
 
 ![Diagrama das camadas: interface, modelo e persistência](docs/uml/diagramas/01_camadas.png)

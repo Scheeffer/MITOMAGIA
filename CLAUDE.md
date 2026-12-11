@@ -38,7 +38,7 @@ O repositório tem um `.mcp.json` que registra o servidor MCP do Qt Creator:
 - **Compile, rode o jogo e rode os testes pelo servidor `qtcreator`**, usando o kit já configurado no Qt Creator. Não tente adivinhar caminhos do Qt ou do compilador.
 - Use também as ferramentas de C++ do servidor: diagnósticos do arquivo, busca de símbolos, referências, hierarquia de tipos e renomear símbolo no projeto todo.
 - Para o autor acompanhar, abra no editor do Qt Creator o arquivo que está sendo discutido.
-- Enquanto não existir `CMakeLists.txt`, não há projeto para o Qt Creator abrir. Assim que criá-lo, **peça ao autor para abrir o projeto no Qt Creator** (Arquivo → Abrir Arquivo ou Projeto → `CMakeLists.txt`, kit Qt 6.12.1 MinGW 64-bit) e, a partir daí, use o servidor.
+- Se o Qt Creator estiver aberto sem projeto, abra o `CMakeLists.txt` pelo servidor ou **peça ao autor para abrir** (Arquivo → Abrir Arquivo ou Projeto → `CMakeLists.txt`, kit Qt 6.12.1 MinGW 64-bit).
 - Se o servidor não responder: avise o autor (normalmente o Qt Creator está fechado, com mais de uma instância aberta ou com outra porta). Não habilite as ferramentas de interface (clicar em widgets, ler a tela) do servidor.
 
 ## Restrições de linguagem (obrigatórias — RNF03/RNF04)
@@ -51,7 +51,7 @@ O código deve usar **apenas o que foi visto no semestre**.
 
 Na camada de interface, o uso de Qt é livre (QObject, sinais/slots, QTimer, layouts, QStackedWidget etc.), mas sem lambdas em `connect` — use slots nomeados.
 
-Embaralhamento: implemente **Fisher-Yates à mão** em `PilhaDeCartas::embaralhar()`, usando o `GeradorAleatorio`.
+Embaralhamento: **Fisher-Yates à mão**, em `PilhaDeCartas::embaralhar()`, usando o `GeradorAleatorio`. Não troque por `std::shuffle`.
 
 ## Arquitetura (resumo — detalhes em `docs/MODELAGEM_UML.md`)
 
@@ -75,7 +75,7 @@ Embaralhamento: implemente **Fisher-Yates à mão** em `PilhaDeCartas::embaralha
 CMakeLists.txt        alvos: mitomagia_modelo (biblioteca: modelo + persistência),
                              mitomagia (jogo Qt) e mitomagia_testes (console)
 src/modelo/           uma classe por par .h/.cpp, nomes iguais aos da UML
-src/persistencia/     Catalogo, Historico, RegistroPartida, Opcoes
+src/persistencia/     Catalogo, Historico, RegistroPartida, Opcoes e Campos (funções livres de leitura)
 src/interface/        JanelaPrincipal, TelaComFundo e as 7 telas, WidgetCarta, balões e Estilo
 src/main.cpp
 dados/                cartas.txt, herois.txt e FORMATO.md (copiados para junto do executável no build)
@@ -84,7 +84,7 @@ recursos/             recursos.qrc, mitomagia.rc.in (versão e ícone do .exe) e
   fontes/             Cinzel e Nunito (.ttf), com as licenças OFL
   icone/              mitomagia.ico (janela e .exe) e mitomagia.png
 pacote/               LEIAME.txt e demo_semente_14174.bat, copiados pelo alvo "pacote" do CMake (só no Release; gera a pasta e o .zip)
-arte_originais/       originais grandes da arte (fora do git); recursos/arte/preparar_arte.ps1 gera os PNG
+arte_originais/       originais grandes da arte (fora do git); recursos/arte/preparar_arte.ps1 gera as versões do jogo (PNG e, nos fundos, JPG)
 testes/               testes do modelo, sem framework externo
 docs/                 documentação (atualize ao desviar da UML)
   relatorios/         um relatório por etapa do desenvolvimento + LEIAME.md (índice)
@@ -112,7 +112,7 @@ Arquivos gerados em tempo de execução (`historico.txt`, `opcoes.txt`) ficam ju
 - O desenvolvimento é feito **em etapas**. **Ao fim de cada etapa, pare**, compile, rode os testes e entregue um relatório curto: o que foi feito, como testar, desvios da UML e pendências. Só siga para a próxima etapa quando o autor aprovar.
 - **Não faça commit nem push** sem pedido explícito.
 - Não crie funcionalidades do backlog (seção 12 do Documento de Projeto) sem pedido.
-- Não baixe imagens da internet. Enquanto não houver arte, desenhe um placeholder (cor da classe + nome da carta) e deixe o caminho previsto em `recursos/arte/`.
+- Não baixe imagens da internet. Uma carta ou um herói sem arte aparece como placeholder (cor da classe + nome), com o caminho previsto em `recursos/arte/`.
 - Se uma regra estiver ambígua ou faltar informação, pergunte em vez de inventar.
 
 ## Skills úteis (se disponíveis nesta instalação)
@@ -125,7 +125,7 @@ Arquivos gerados em tempo de execução (`historico.txt`, `opcoes.txt`) ficam ju
 | `engineering:code-review` | Revisar o código ao fim de cada etapa, antes do relatório |
 | `engineering:documentation` | Atualizar README e documentação |
 
-## Definição de pronto (v1)
+## Definição de pronto
 
 Todos os critérios de aceite da seção 10 do `docs/DOCUMENTO_DE_PROJETO.md`, mais:
 

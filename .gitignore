@@ -40,7 +40,6 @@ opcoes.txt
 
 # ------------------- Astah --- #
 *.bak
-docs/uml/_to_delete/
 
 # ------------------- IDEs e sistema --- #
 .vscode/
