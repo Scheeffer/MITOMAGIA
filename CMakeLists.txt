@@ -160,56 +160,141 @@ add_dependencies(mitomagia_testes mitomagia_dados)
 enable_testing()
 add_test(NAME mitomagia_testes COMMAND mitomagia_testes WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
 
-# ------------------- PACOTE PORTATIL (ZIP) --- #
+# ------------------- PACOTE E INSTALACAO --- #
 # Fora do build normal: "cmake --build <pasta de build> --target pacote" (no
 # Qt Creator, na configuracao Release: botao direito no alvo pacote -> Compilar).
-# Gera na pasta de build, com a versao do project():
-#   MITOMAGIA_v<versao>/              roda num Windows sem o Qt: o jogo, as DLLs do
-#                                     Qt e do compilador (windeployqt do proprio
-#                                     kit), dados/, licencas/ e os arquivos de
-#                                     pacote/ (LEIAME.txt e o atalho da demo)
-#   MITOMAGIA_v<versao>_windows.zip   a mesma pasta, para entregar ou baixar
-# Nenhum dos dois entra no git.
+#
+# Windows: gera MITOMAGIA_v<versao>/ e MITOMAGIA_v<versao>_windows.zip com as
+#   DLLs do Qt e do compilador (windeployqt), dados/, licencas/ e pacote/.
+# Linux: gera MITOMAGIA_v<versao>/ e MITOMAGIA_v<versao>_linux.tar.gz (com
+#   dados/, licencas/, icone e scripts de pacote_linux/) e, em sistemas com
+#   dpkg-deb e dpkg-shlibdeps (pacote dpkg-dev, no Ubuntu, Mint, Zorin e
+#   Debian), o pacote mitomagia_<versao>_<arch>.deb.
+# Nenhum arquivo gerado entra no git.
 set(NOME_PACOTE ${PROJECT_NAME}_v${PROJECT_VERSION})
 set(PASTA_PACOTE ${CMAKE_CURRENT_BINARY_DIR}/${NOME_PACOTE})
-set(ZIP_PACOTE ${CMAKE_CURRENT_BINARY_DIR}/${NOME_PACOTE}_windows.zip)
 
-# Partes do Qt que o windeployqt copiaria e o jogo nao usa: rede (com tls,
-# networkinformation e generic, que so existem para ela) e imagens SVG e GIF.
-# O jogo so abre PNG, JPG e ICO.
-set(PARTES_SEM_USO --no-network --no-svg
-    --skip-plugin-types tls,networkinformation,generic,iconengines
-    --exclude-plugins qsvg,qgif
-)
+if(WIN32)
+    set(ZIP_PACOTE ${CMAKE_CURRENT_BINARY_DIR}/${NOME_PACOTE}_windows.zip)
 
-if(CMAKE_BUILD_TYPE STREQUAL "Release")
-    add_custom_target(pacote
-        COMMAND ${CMAKE_COMMAND} -E remove_directory ${PASTA_PACOTE}
-        COMMAND ${CMAKE_COMMAND} -E rm -f ${ZIP_PACOTE}
-        COMMAND ${CMAKE_COMMAND} -E make_directory ${PASTA_PACOTE}/licencas
-        COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:mitomagia> ${PASTA_PACOTE}
-        COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_CURRENT_SOURCE_DIR}/dados ${PASTA_PACOTE}/dados
-        COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_CURRENT_SOURCE_DIR}/pacote ${PASTA_PACOTE}
-        COMMAND ${CMAKE_COMMAND} -E copy
-                ${CMAKE_CURRENT_SOURCE_DIR}/recursos/fontes/OFL_Cinzel.txt
-                ${CMAKE_CURRENT_SOURCE_DIR}/recursos/fontes/OFL_Nunito.txt
-                ${PASTA_PACOTE}/licencas
-        COMMAND $<TARGET_FILE:Qt6::windeployqt> --release --no-translations --no-system-d3d-compiler
-                --no-system-dxc-compiler --no-opengl-sw ${PARTES_SEM_USO}
-                --compiler-runtime ${PASTA_PACOTE}/$<TARGET_FILE_NAME:mitomagia>
-        COMMAND ${CMAKE_COMMAND} -E tar cf ${ZIP_PACOTE} --format=zip ${NOME_PACOTE}
-        WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
-        DEPENDS mitomagia
-        COMMENT "Montando ${PASTA_PACOTE} e o zip"
-        VERBATIM
+    # Partes do Qt que o windeployqt copiaria e o jogo nao usa: rede (com tls,
+    # networkinformation e generic, que so existem para ela) e imagens SVG e GIF.
+    # O jogo so abre PNG, JPG e ICO.
+    set(PARTES_SEM_USO --no-network --no-svg
+        --skip-plugin-types tls,networkinformation,generic,iconengines
+        --exclude-plugins qsvg,qgif
     )
-else()
-    # O Debug abre um console e precisa das DLLs de depuracao: nao serve para entregar.
-    add_custom_target(pacote
-        COMMAND ${CMAKE_COMMAND} -E echo "[pacote] So existe na configuracao Release; esta e a '${CMAKE_BUILD_TYPE}'."
-        COMMAND ${CMAKE_COMMAND} -E echo "[pacote] No Qt Creator: troque para Release, rode o CMake e compile o alvo pacote."
-        COMMAND ${CMAKE_COMMAND} -E false
-        COMMENT "Conferindo a configuracao do pacote"
-        VERBATIM
-    )
+
+    if(CMAKE_BUILD_TYPE STREQUAL "Release")
+        add_custom_target(pacote
+            COMMAND ${CMAKE_COMMAND} -E remove_directory ${PASTA_PACOTE}
+            COMMAND ${CMAKE_COMMAND} -E rm -f ${ZIP_PACOTE}
+            COMMAND ${CMAKE_COMMAND} -E make_directory ${PASTA_PACOTE}/licencas
+            COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:mitomagia> ${PASTA_PACOTE}
+            COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_CURRENT_SOURCE_DIR}/dados ${PASTA_PACOTE}/dados
+            COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_CURRENT_SOURCE_DIR}/pacote ${PASTA_PACOTE}
+            COMMAND ${CMAKE_COMMAND} -E copy
+                    ${CMAKE_CURRENT_SOURCE_DIR}/recursos/fontes/OFL_Cinzel.txt
+                    ${CMAKE_CURRENT_SOURCE_DIR}/recursos/fontes/OFL_Nunito.txt
+                    ${PASTA_PACOTE}/licencas
+            COMMAND $<TARGET_FILE:Qt6::windeployqt> --release --no-translations --no-system-d3d-compiler
+                    --no-system-dxc-compiler --no-opengl-sw ${PARTES_SEM_USO}
+                    --compiler-runtime ${PASTA_PACOTE}/$<TARGET_FILE_NAME:mitomagia>
+            COMMAND ${CMAKE_COMMAND} -E tar cf ${ZIP_PACOTE} --format=zip ${NOME_PACOTE}
+            WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+            DEPENDS mitomagia
+            COMMENT "Montando ${PASTA_PACOTE} e o zip"
+            VERBATIM
+        )
+    else()
+        # O Debug abre um console e precisa das DLLs de depuracao: nao serve para entregar.
+        add_custom_target(pacote
+            COMMAND ${CMAKE_COMMAND} -E echo "[pacote] So existe na configuracao Release; esta e a '${CMAKE_BUILD_TYPE}'."
+            COMMAND ${CMAKE_COMMAND} -E echo "[pacote] No Qt Creator: troque para Release, rode o CMake e compile o alvo pacote."
+            COMMAND ${CMAKE_COMMAND} -E false
+            COMMENT "Conferindo a configuracao do pacote"
+            VERBATIM
+        )
+    endif()
+elseif(UNIX AND NOT APPLE)
+    include(GNUInstallDirs)
+
+    install(TARGETS mitomagia RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+    install(CODE "execute_process(COMMAND \"${CMAKE_COMMAND}\" -E create_symlink MITOMAGIA \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_BINDIR}/mitomagia\")")
+    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/dados DESTINATION ${CMAKE_INSTALL_DATADIR}/mitomagia)
+    install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/recursos/icone/mitomagia.png
+            DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/256x256/apps)
+    install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/pacote_linux/mitomagia.desktop
+            DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+    install(FILES
+            ${CMAKE_CURRENT_SOURCE_DIR}/pacote_linux/LEIAME_LINUX.txt
+            ${CMAKE_CURRENT_SOURCE_DIR}/recursos/fontes/OFL_Cinzel.txt
+            ${CMAKE_CURRENT_SOURCE_DIR}/recursos/fontes/OFL_Nunito.txt
+            DESTINATION ${CMAKE_INSTALL_DATADIR}/doc/mitomagia)
+
+    # Configuracao do CPack para gerar o pacote .deb (Ubuntu e derivados)
+    set(CPACK_PACKAGE_NAME "mitomagia")
+    set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
+    set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Jogo de cartas por turnos da mitologia grega")
+    set(CPACK_PACKAGE_DESCRIPTION "MITOMAGIA e um jogo de cartas por turnos, ambientado na mitologia grega e com tom comico, em que voce enfrenta o computador.")
+    set(CPACK_PACKAGE_CONTACT "Henzo Gabriel Scheeffer <https://github.com/Scheeffer/MITOMAGIA>")
+    set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/Scheeffer/MITOMAGIA")
+    set(CPACK_DEBIAN_PACKAGE_SECTION "games")
+    set(CPACK_DEBIAN_PACKAGE_PRIORITY "optional")
+    set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+    set(CPACK_DEBIAN_PACKAGE_DEPENDS "qt6-qpa-plugins")
+    set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "qt6-wayland, qt6-gtk-platformtheme")
+    set(CPACK_DEBIAN_FILE_NAME "DEB-DEFAULT")
+    set(CPACK_PACKAGING_INSTALL_PREFIX "/usr")
+    set(CPACK_STRIP_FILES ON)
+    set(CPACK_GENERATOR "DEB")
+    include(CPack)
+
+    set(TAR_PACOTE ${CMAKE_CURRENT_BINARY_DIR}/${NOME_PACOTE}_linux.tar.gz)
+    # O .deb precisa dos dois: sem o dpkg-shlibdeps (pacote dpkg-dev), o CPack
+    # monta o pacote sem as bibliotecas do Qt nas dependencias, so com um aviso
+    find_program(DPKG_DEB_EXEC dpkg-deb)
+    find_program(DPKG_SHLIBDEPS_EXEC dpkg-shlibdeps)
+
+    if(CMAKE_BUILD_TYPE STREQUAL "Release")
+        set(COMANDO_DEB "")
+        if(DPKG_DEB_EXEC AND DPKG_SHLIBDEPS_EXEC)
+            set(COMANDO_DEB COMMAND ${CMAKE_CPACK_COMMAND} -G DEB)
+        elseif(DPKG_DEB_EXEC)
+            set(COMANDO_DEB COMMAND ${CMAKE_COMMAND} -E echo
+                "[pacote] .deb nao gerado: falta o dpkg-shlibdeps (sudo apt install dpkg-dev).")
+        endif()
+
+        add_custom_target(pacote
+            COMMAND ${CMAKE_COMMAND} -E remove_directory ${PASTA_PACOTE}
+            COMMAND ${CMAKE_COMMAND} -E rm -f ${TAR_PACOTE}
+            COMMAND ${CMAKE_COMMAND} -E make_directory ${PASTA_PACOTE}/licencas
+            COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:mitomagia> ${PASTA_PACOTE}
+            COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_CURRENT_SOURCE_DIR}/dados ${PASTA_PACOTE}/dados
+            COMMAND ${CMAKE_COMMAND} -E copy
+                    ${CMAKE_CURRENT_SOURCE_DIR}/recursos/icone/mitomagia.png
+                    ${CMAKE_CURRENT_SOURCE_DIR}/pacote_linux/LEIAME_LINUX.txt
+                    ${CMAKE_CURRENT_SOURCE_DIR}/pacote_linux/demo_semente_14174.sh
+                    ${CMAKE_CURRENT_SOURCE_DIR}/pacote_linux/criar_atalho.sh
+                    ${PASTA_PACOTE}
+            COMMAND ${CMAKE_COMMAND} -E copy
+                    ${CMAKE_CURRENT_SOURCE_DIR}/recursos/fontes/OFL_Cinzel.txt
+                    ${CMAKE_CURRENT_SOURCE_DIR}/recursos/fontes/OFL_Nunito.txt
+                    ${PASTA_PACOTE}/licencas
+            COMMAND ${CMAKE_COMMAND} -E tar czf ${TAR_PACOTE} ${NOME_PACOTE}
+            ${COMANDO_DEB}
+            WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+            DEPENDS mitomagia
+            COMMENT "Montando pacote Linux (.tar.gz e .deb)"
+            VERBATIM
+        )
+    else()
+        add_custom_target(pacote
+            COMMAND ${CMAKE_COMMAND} -E echo "[pacote] So existe na configuracao Release; esta e a '${CMAKE_BUILD_TYPE}'."
+            COMMAND ${CMAKE_COMMAND} -E echo "[pacote] Configure com -DCMAKE_BUILD_TYPE=Release e compile o alvo pacote."
+            COMMAND ${CMAKE_COMMAND} -E false
+            COMMENT "Conferindo a configuracao do pacote"
+            VERBATIM
+        )
+    endif()
 endif()

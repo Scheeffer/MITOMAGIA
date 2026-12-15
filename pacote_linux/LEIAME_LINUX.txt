@@ -1,0 +1,58 @@
+MITOMAGIA (Linux)
+=================
+
+Jogo de cartas por turnos com os deuses, semideuses e titãs da mitologia
+grega. Você contra o computador.
+
+REQUISITO
+Um sistema baseado no Ubuntu 24.04 ou mais novo (Zorin OS 18, Linux Mint 22,
+Pop!_OS 24.04). No Ubuntu 22.04, no Mint 21 e no Pop!_OS 22.04 o jogo não
+roda, nem pelo .deb nem pelo .tar.gz: as bibliotecas do sistema (glibc) são
+antigas demais.
+
+COMO JOGAR (PACOTE .DEB — UBUNTU, MINT, ZORIN OS, POP!_OS)
+1. Instale o pacote com dois cliques ou pelo terminal:
+     sudo apt install ./mitomagia_1.2_amd64.deb
+   O apt instala automaticamente as bibliotecas do Qt 6 necessárias.
+2. Abra o MITOMAGIA pelo menu de aplicativos ou rode "mitomagia" no terminal.
+
+COMO JOGAR (PACOTE PORTÁTIL .TAR.GZ)
+1. Extraia o arquivo .tar.gz numa pasta sua (ex.: Documentos).
+2. Garanta que o runtime do Qt 6 esteja instalado (no Ubuntu 24.04 / Zorin 18 /
+   Mint 22):
+     sudo apt install libqt6widgets6t64 qt6-qpa-plugins
+3. Rode ./MITOMAGIA ou dê dois cliques no arquivo.
+4. Opcional: rode ./criar_atalho.sh para adicionar o jogo ao menu de
+   aplicativos e à Área de Trabalho.
+
+ONDE FICAM O HISTÓRICO E AS OPÇÕES
+- Instalado via .deb: salvos em ~/.local/share/mitomagia/ (minúsculo).
+- Cópia local (instalar_ubuntu.sh): salvos em ~/.local/share/MITOMAGIA/.
+  São pastas separadas: apagar uma não apaga o histórico da outra.
+- Modo portátil (.tar.gz ou compilado localmente): salvos na própria pasta,
+  ao lado do executável MITOMAGIA.
+Para zerar o histórico, feche o jogo e apague historico.txt.
+
+SE O ATALHO NA ÁREA DE TRABALHO NÃO ABRIR NO DUPLO CLIQUE
+Clique com o botão direito no ícone MITOMAGIA na Área de Trabalho e escolha
+"Permitir iniciar" (ou "Allow Launching").
+
+PARA A APRESENTAÇÃO (SEMENTE FIXA)
+- Pelo terminal (se instalado via .deb):
+    mitomagia --semente 14174
+- No pacote portátil:
+    ./demo_semente_14174.sh
+- Escolha o Zeus e não troque cartas no começo. O computador será o Hércules,
+  você começa, e a sua mão terá Néctar Vencido, Sacerdote Dizimista e Hoplita
+  Estagiário.
+
+PARA QUEM QUISER MEXER NAS CARTAS
+Os números das cartas e dos heróis estão em dados/cartas.txt e dados/herois.txt
+(consulte dados/FORMATO.md). Em instalações via .deb, os dados originais ficam
+em /usr/share/mitomagia/dados/.
+
+CRÉDITOS E LICENÇAS
+- Projeto final de PRG203405 - Programação Orientada a Objetos (IFSC).
+- Código e documentação: https://github.com/Scheeffer/MITOMAGIA
+- Feito com o Qt 6, usado sob a licença LGPL v3: https://www.qt.io/licensing
+- Fontes Cinzel e Nunito, sob a SIL Open Font License (pasta "licencas").

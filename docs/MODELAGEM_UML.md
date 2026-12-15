@@ -806,7 +806,7 @@ Funções que não guardam estado não precisam ser classes. Elas ficam em cabe�
 | `src/persistencia/Campos.h` | Persistência | Separadores (`SEPARADOR_CAMPOS = ';'`, `SEPARADOR_LISTA = ','`, `SEPARADOR_EFEITOS = '\|'`, `SEPARADOR_PARTES_EFEITO = ':'`, `INICIO_COMENTARIO = '#'`, `CAMPO_VAZIO = "-"`); `separarCampos`, `limparEspacos`, `removerMarcaUtf8`, `linhaIgnoravel`, `lerInteiro` (confere o texto antes de converter, porque `std::stoi` lançaria exceção), `lerLinhasDoArquivo` e `avisarLinhaIgnorada` |
 | `src/interface/Estilo.h` | Interface | Fontes (`FAMILIA_TITULOS`, `FAMILIA_DESTAQUE`, `FAMILIA_TEXTO`, `fonteDoPapel`, `estiloDaFonte`); fundos (`CAMINHO_FUNDO_OLIMPO`, `CAMINHO_FUNDO_MESA`, `VEU_OLIMPO`, `novoPainel`); classes (`corDaClasse` e `nomeDaClasse`, sobrecarregadas para `ClasseCarta` e `ClasseHeroi`, e `identidadeDaClasse`); balões (`corDoEvento`); arte (`caminhoArteCarta`, `caminhoArteHeroi`, `retratoComMoldura`); folhas de estilo (`folhaDeEstilo`, `estiloDoHeroi`, com parâmetro padrão) |
 | `src/interface/JanelaPrincipal.h` | Interface | Constante `SEM_SEMENTE = -1` |
-| `src/main.cpp` | — | `lerSemente`, `registrarFonte`, `registrarFontes` e `main` |
+| `src/main.cpp` | — | `lerSemente`, `registrarFonte`, `registrarFontes`, `definirPastaDeTrabalho`, `usarPastaDoUsuario` (só no Linux) e `main` |
 
 ## 6. Relacionamentos
 

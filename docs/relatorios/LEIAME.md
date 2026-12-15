@@ -58,3 +58,9 @@ Prompt: [03_acabamento_v1_2.md](../prompts/desenvolvimento/03_acabamento_v1_2.md
 | [6 — UML completa e documentos](v1_2_etapa6_uml_documentos.md) | 10/12/2026 | UML reestruturada em fichas e conferida com o código (36 classes, 648 membros, 75 relações); 10 diagramas menores, gerados no Astah; Documento de Projeto 1.5, README, roteiro e os demais textos na v1.2 | `cfd5a77` |
 | [7 — Regressão e pacote candidato](v1_2_etapa7_regressao.md) | 11/12/2026 | Build do zero sem avisos; 218 testes; 45 mil partidas sem violação; nenhum recurso proibido nem vazamento; pacote igual ao publicado; 9 capturas de tela nos documentos | `fe467e4` |
 | [8 — Varredura do repositório](v1_2_etapa8_varredura.md) | 11/12/2026 | 5 rodadas de conferência, por programa e por leitura; 13 correções em comentários, documentos e índices; nenhuma linha de código mudou; 218 testes | (este commit) |
+
+## v1.2 — suporte ao Linux
+
+| Etapa | Data | Resumo | Commit |
+| --- | --- | --- | --- |
+| [Suporte ao Linux](v1_2_linux_suporte.md) | 15/12/2026 | Build, instalação, `.tar.gz` e `.deb` no Ubuntu e derivados; pacote do Windows isolado em `if(WIN32)`; pasta do usuário do `.deb` (`~/.local/share/mitomagia`) separada da cópia local; 218 testes | (este commit) |

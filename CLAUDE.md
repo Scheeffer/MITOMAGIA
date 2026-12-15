@@ -84,6 +84,7 @@ recursos/             recursos.qrc, mitomagia.rc.in (versão e ícone do .exe) e
   fontes/             Cinzel e Nunito (.ttf), com as licenças OFL
   icone/              mitomagia.ico (janela e .exe) e mitomagia.png
 pacote/               LEIAME.txt e demo_semente_14174.bat, copiados pelo alvo "pacote" do CMake (só no Release; gera a pasta e o .zip)
+pacote_linux/         instalar_ubuntu.sh, criar_atalho.sh, demo_semente_14174.sh, mitomagia.desktop e LEIAME_LINUX.txt (no Linux, o alvo "pacote" gera o .tar.gz e o .deb)
 arte_originais/       originais grandes da arte (fora do git); recursos/arte/preparar_arte.ps1 gera as versões do jogo (PNG e, nos fundos, JPG)
 testes/               testes do modelo, sem framework externo
 docs/                 documentação (atualize ao desviar da UML)
@@ -93,7 +94,7 @@ docs/                 documentação (atualize ao desviar da UML)
   uml/                MITOMAGIA.asta, gerar_uml_astah.js, HISTORICO_DA_MODELAGEM.md e diagramas/*.png
 ```
 
-Arquivos gerados em tempo de execução (`historico.txt`, `opcoes.txt`) ficam junto do executável e não entram no git.
+Arquivos gerados em tempo de execução (`historico.txt`, `opcoes.txt`) ficam junto do executável e não entram no git. Única exceção: no Linux, instalado pelo `.deb` (executável em `/usr/bin`, sem `dados/` ao lado), ficam em `~/.local/share/mitomagia/` (ver `definirPastaDeTrabalho` no `src/main.cpp`).
 
 ## Convenções de código
 

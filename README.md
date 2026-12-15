@@ -99,7 +99,14 @@ Para jogar no Windows, sem instalar o Qt nem compilar nada:
 2. Extraia o arquivo (botão direito → **Extrair Tudo**) e abra o `MITOMAGIA.exe`.
 3. Se aparecer "O Windows protegeu o computador", clique em **Mais informações → Executar assim mesmo**. O aviso existe porque o jogo não tem assinatura digital.
 
-O [LEIAME](pacote/LEIAME.txt) dentro do `.zip` explica onde ficam o histórico e as opções. As próximas seções são para quem quer ver ou mudar o código.
+O [LEIAME](pacote/LEIAME.txt) dentro do `.zip` explica onde ficam o histórico e as opções.
+
+Para jogar no **Linux (Ubuntu, Mint, Zorin OS, Pop!_OS)**. É preciso um sistema baseado no Ubuntu 24.04 ou mais novo: os pacotes prontos não rodam no Ubuntu 22.04, no Mint 21 nem no Pop!_OS 22.04, porque as bibliotecas do sistema (glibc) são antigas demais.
+
+- **Pelo pacote `.deb` (recomendado):** baixe `mitomagia_1.2_amd64.deb` nas [Releases](https://github.com/Scheeffer/MITOMAGIA/releases) e instale com dois cliques ou via `sudo apt install ./mitomagia_1.2_amd64.deb`. O `apt` instala as bibliotecas do Qt 6 necessárias, cria o atalho no menu de aplicativos e libera o comando `mitomagia` no terminal.
+- **Compilando direto do repositório:** rode `./pacote_linux/instalar_ubuntu.sh` (veja a [seção 4.8](#48-linux-ubuntu-e-derivados)).
+
+Mais detalhes em [pacote_linux/LEIAME_LINUX.txt](pacote_linux/LEIAME_LINUX.txt). As próximas seções são para quem quer ver ou mudar o código.
 
 ### 4.2 Instalar as ferramentas
 
@@ -158,7 +165,44 @@ Na pasta de build aparecem a pasta `MITOMAGIA_v1.2/` e o `MITOMAGIA_v1.2_windows
 - as pastas `dados/` e `licencas/` (as licenças das fontes);
 - o [LEIAME](pacote/LEIAME.txt) e o atalho `demo_semente_14174.bat`, que abre a demonstração.
 
-Eles não entram no git; gere de novo sempre que o código mudar.
+Eles não entram no git; gere de novo sempre que o código mudar. No Linux, o mesmo alvo `pacote` gera o portátil `MITOMAGIA_v1.2_linux.tar.gz` e, em sistemas com `dpkg-deb` e `dpkg-shlibdeps` (Ubuntu/Debian e derivados; instale com `sudo apt install dpkg-dev`), o instalador `mitomagia_1.2_amd64.deb`. Sem o `dpkg-shlibdeps`, o alvo gera só o `.tar.gz` e avisa o que falta.
+
+### 4.8 Linux (Ubuntu e derivados)
+
+Testado no Zorin OS 18 (base Ubuntu 24.04, Qt 6.4 dos repositórios oficiais, sem o Qt Online Installer). Deve funcionar nos outros derivados do Ubuntu 24.04, como o Linux Mint 22 e o Pop!_OS 24.04, mas eles não foram testados. Os pacotes prontos (`.deb` e `.tar.gz`) exigem o Ubuntu 24.04 ou mais novo (glibc 2.38). Compilar do código no Ubuntu 22.04 (Qt 6.2) não foi testado.
+
+**Jeito rápido (script automático):** instala `cmake`, `g++` e `qt6-base-dev`, compila em `Release`, roda os testes, instala uma cópia local em `~/.local/share/MITOMAGIA` e cria os atalhos "MITOMAGIA (cópia local)" no menu de aplicativos e na Área de Trabalho:
+
+```bash
+git clone https://github.com/Scheeffer/MITOMAGIA.git
+cd MITOMAGIA
+./pacote_linux/instalar_ubuntu.sh
+```
+
+**Passo a passo manual (linha de comando):**
+
+```bash
+sudo apt update && sudo apt install -y cmake g++ qt6-base-dev
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j$(nproc)
+ctest --test-dir build --output-on-failure
+```
+
+Para jogar ou rodar a demonstração com semente fixa:
+
+```bash
+./build/MITOMAGIA
+./build/MITOMAGIA --semente 14174
+```
+
+Para gerar os pacotes de distribuição Linux (`.tar.gz` e `.deb`) na pasta `build/`. O `.deb` precisa do `dpkg-dev`, que não vem com os pacotes acima:
+
+```bash
+sudo apt install -y dpkg-dev
+cmake --build build --target pacote
+```
+
+- **Onde ficam o histórico e as opções:** rodando da pasta `build/` ou do pacote portátil (`.tar.gz`), ficam ao lado do executável; na cópia local do script, em `~/.local/share/MITOMAGIA/`; instalado via `.deb`, em `~/.local/share/mitomagia/` (minúsculo). As duas pastas são separadas: dá para ter as duas instalações, e apagar uma não apaga o histórico da outra.
 
 ## 5. Como o repositório está organizado
 
@@ -176,7 +220,8 @@ MITOMAGIA/
 ├── testes/            testes das regras, rodados no terminal
 ├── dados/             cartas.txt e herois.txt, editáveis sem recompilar (formato em FORMATO.md)
 ├── recursos/          o que vai embutido no jogo: arte/ (cartas, heróis e fundos), fontes/ e icone/
-├── pacote/            LEIAME.txt e atalho da demo, copiados para o .zip que roda sem o Qt
+├── pacote/            LEIAME.txt e atalho da demo, copiados para o .zip do Windows
+├── pacote_linux/      scripts de instalação, atalho .desktop e LEIAME para Linux (Ubuntu e derivados)
 └── docs/              documentação, diagramas UML, relatórios, prompts e imagens
 ```
 

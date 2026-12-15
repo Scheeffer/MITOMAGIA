@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=MITOMAGIA
+Comment=Jogo de cartas por turnos da mitologia grega
+Exec=mitomagia
+Icon=mitomagia
+Terminal=false
+Categories=Game;CardGame;
+StartupWMClass=mitomagia

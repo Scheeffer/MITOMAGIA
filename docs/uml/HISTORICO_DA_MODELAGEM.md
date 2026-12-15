@@ -80,6 +80,12 @@ A modelagem original é de 28/11/2026. Cada linha abaixo é um desvio feito dura
 | 5 | `Historico` | `+podeGravar(caminho: const string&): bool` (const) | Saber se a pasta permite gravar antes da primeira partida. A persistência só responde; quem avisa é a janela |
 | 5 | `JanelaPrincipal` | `+conferirGravacao(): void`, chamada pelo `main.cpp`; `-avisarSemGravacao(): void`; `-avisouSemGravacao: bool` | Um aviso por execução, com a solução. Antes, as opções falhavam em silêncio e o histórico só avisava no fim de cada partida |
 
+## v1.2 — suporte ao Linux
+
+| Etapa | Classe | Mudança | Justificativa |
+| --- | --- | --- | --- |
+| Linux | `main.cpp` (funções livres) | `definirPastaDeTrabalho(): bool` substitui a chamada direta a `QDir::setCurrent`; `usarPastaDoUsuario(pastaExecutavel: const QString&): bool`, só no Linux | Instalado pelo `.deb`, o executável fica em `/usr/bin`, sem `dados/` ao lado e sem permissão de gravar. O jogo passa a trabalhar em `~/.local/share/mitomagia`, com `dados/` ligado a `/usr/share/mitomagia/dados`. No Windows e nas cópias portáteis nada muda. Nenhuma classe mudou |
+
 ## Correções na reestruturação da v1.2
 
 Ao reestruturar este documento (v1.2, Etapa 6), a modelagem foi conferida contra o código, e estes erros da versão anterior foram corrigidos:
